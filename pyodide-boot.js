@@ -63,6 +63,7 @@ def __stzb_dispatch(method, path, body_text):
   async function loadPyodideRuntime(){
     let last = null;
     const slow = setTimeout(()=>msg("正在加载 Python 运行环境（手机首次约需 20–40 秒）…"), 12000);
+    const stuck = setTimeout(()=>msg("加载较慢：若超过 60 秒仍卡住，请截图本页反馈（platform=" + (navigator.platform||"?") + "）"), 35000);
     try {
       for(const base of MIRRORS){
         try {
@@ -84,6 +85,7 @@ def __stzb_dispatch(method, path, body_text):
       throw last;
     } finally {
       clearTimeout(slow);
+      clearTimeout(stuck);
     }
   }
 
