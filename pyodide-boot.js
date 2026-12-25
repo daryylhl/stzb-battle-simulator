@@ -1,5 +1,6 @@
 /* 率土之滨对战模拟器 · GitHub Pages 静态版引导（Pyodide 浏览器内运行 Python + SQLite） */
 (function(){
+  const BUNDLE_REV = "20261225b";
   const MIRRORS = [
     new URL("pyodide/", location.href).href,
     "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/",
@@ -71,7 +72,7 @@ def __stzb_dispatch(method, path, body_text):
     try {
       const py = await loadPyodideRuntime();
       msg("正在下载战斗目录与 SQLite 数据库…");
-      const buf = await window.fetch("engine_bundle.zip");
+      const buf = await window.fetch("engine_bundle.zip?r=" + BUNDLE_REV);
       if(!buf.ok) throw new Error("engine_bundle.zip HTTP " + buf.status);
       py.FS.writeFile("/engine_bundle.zip", new Uint8Array(await buf.arrayBuffer()));
       msg("正在加载 SQLite 扩展…");
