@@ -1,6 +1,6 @@
 /* 率土之滨对战模拟器 · GitHub Pages 静态版引导（Pyodide 浏览器内运行 Python + SQLite） */
 (function(){
-  const BUNDLE_REV = "20261225d";
+  const BUNDLE_REV = "20261225e";
   // iOS 26 WebKit 兼容：CPython 通过 /iPad|iPhone|iPod/.test(navigator.platform)
   // 判断是否跳过 iOS 上有缺陷的 wasm-gc trampoline；新版本 iOS 上该值可能变为
   // MacIntel 导致误判并卡死在 loadPyodide，强制回退为 iPhone 走 JS trampoline。
@@ -13,9 +13,9 @@
   } catch(_) {}
 
   const MIRRORS = [
-    new URL("pyodide-0276/", location.href).href,
-    "https://cdn.jsdelivr.net/pyodide/v0.27.6/full/",
-    "https://fastly.jsdelivr.net/pyodide/v0.27.6/full/"
+    new URL("pyodide-0270/", location.href).href,
+    "https://cdn.jsdelivr.net/pyodide/v0.27.0/full/",
+    "https://fastly.jsdelivr.net/pyodide/v0.27.0/full/"
   ];
   const loader = document.createElement("div");
   loader.id = "stzb-loader";
