@@ -1,8 +1,19 @@
 /* 率土之滨对战模拟器 · GitHub Pages 静态版引导（Pyodide 浏览器内运行 Python + SQLite） */
 (function(){
-  const BUNDLE_REV = "20261225c";
+  const BUNDLE_REV = "20261225d";
+  // iOS 26 WebKit 兼容：CPython 通过 /iPad|iPhone|iPod/.test(navigator.platform)
+  // 判断是否跳过 iOS 上有缺陷的 wasm-gc trampoline；新版本 iOS 上该值可能变为
+  // MacIntel 导致误判并卡死在 loadPyodide，强制回退为 iPhone 走 JS trampoline。
+  try {
+    const ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+      Object.defineProperty(navigator, "platform", {value: "iPhone", configurable: true});
+    }
+  } catch(_) {}
+
   const MIRRORS = [
-    new URL("pyodide/", location.href).href,
+    new URL("pyodide-0276/", location.href).href,
     "https://cdn.jsdelivr.net/pyodide/v0.27.6/full/",
     "https://fastly.jsdelivr.net/pyodide/v0.27.6/full/"
   ];
@@ -51,21 +62,29 @@ def __stzb_dispatch(method, path, body_text):
 
   async function loadPyodideRuntime(){
     let last = null;
-    for(const base of MIRRORS){
-      try {
-        msg("正在加载 Python 运行环境…");
-        await new Promise((res, rej)=>{
-          const s = document.createElement("script");
-          s.src = base + "pyodide.js";
-          s.onload = res;
-          s.onerror = () => rej(new Error("script load failed"));
-          document.head.appendChild(s);
-        });
-        const py = await window.loadPyodide({indexURL: base});
-        return py;
-      } catch(e){ last = e; }
+    const slow = setTimeout(()=>msg("正在加载 Python 运行环境（手机首次约需 20–40 秒）…"), 12000);
+    try {
+      for(const base of MIRRORS){
+        try {
+          msg("正在加载 Python 运行环境…");
+          await new Promise((res, rej)=>{
+            const s = document.createElement("script");
+            s.src = base + "pyodide.js";
+            s.onload = res;
+            s.onerror = () => rej(new Error("script load failed"));
+            document.head.appendChild(s);
+          });
+          const py = await window.loadPyodide({indexURL: base});
+          return py;
+        } catch(e){
+          last = e;
+          console.warn("Pyodide mirror failed:", base, e);
+        }
+      }
+      throw last;
+    } finally {
+      clearTimeout(slow);
     }
-    throw last;
   }
 
   (async function(){
