@@ -1,10 +1,10 @@
 /* 率土之滨对战模拟器 · GitHub Pages 静态版引导（Pyodide 浏览器内运行 Python + SQLite） */
 (function(){
-  const BUNDLE_REV = "20261225b";
+  const BUNDLE_REV = "20261225c";
   const MIRRORS = [
     new URL("pyodide/", location.href).href,
-    "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/",
-    "https://fastly.jsdelivr.net/pyodide/v0.27.5/full/"
+    "https://cdn.jsdelivr.net/pyodide/v0.27.6/full/",
+    "https://fastly.jsdelivr.net/pyodide/v0.27.6/full/"
   ];
   const loader = document.createElement("div");
   loader.id = "stzb-loader";
