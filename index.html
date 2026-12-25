@@ -1,0 +1,2913 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+<title>率土之滨对战模拟器 · 本地版</title>
+<style>
+  :root{
+    --bg:#080d0b; --bg2:#0d1512; --card:#111c17; --card2:#16241e;
+    --line:#1f3329; --line2:#2a4437;
+    --txt:#e6f0ea; --sub:#8fa89b; --dim:#63786c;
+    --gold:#c9a24a; --gold2:#e5c274;
+    --green:#3fae7d; --red:#c4574f; --blue:#4a8fc9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  .hidden{display:none !important}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#25382e;border-radius:5px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* 布局与侧边栏 */
+  .app{display:flex;min-height:100vh}
+  .side{width:196px;flex:0 0 196px;background:var(--bg2);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+    transition:width .2s ease,flex-basis .2s ease;overflow:hidden;z-index:60}
+  body.collapsed .side{width:56px;flex-basis:56px}
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:6px;
+    padding:14px 12px 12px;border-bottom:1px solid var(--line)}
+  .brand-txt{min-width:0}
+  .brand h1{margin:0;font-size:14px;letter-spacing:.4px;color:var(--gold2);white-space:nowrap}
+  .brand p{margin:5px 0 0;font-size:10.5px;color:var(--dim);line-height:1.5}
+  .iconbtn{border:1px solid var(--line2);background:#14231d;color:var(--sub);border-radius:7px;
+    width:30px;height:30px;flex:0 0 30px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+  .iconbtn:hover{color:var(--gold2);border-color:var(--gold)}
+  .nav{padding:10px 8px;display:flex;flex-direction:column;gap:2px}
+  .nav button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+    padding:10px 12px;border:0;border-radius:8px;background:transparent;color:var(--sub);font-size:13px;white-space:nowrap}
+  .nav button:hover{background:#12211b;color:var(--txt)}
+  .nav button.on{background:linear-gradient(90deg,#173026,#12211b);color:var(--gold2);
+    box-shadow:inset 2px 0 0 var(--gold)}
+  .nav .ico{width:18px;text-align:center;opacity:.9;font-size:15px;flex:0 0 18px}
+  .meta{padding:10px 14px;margin-top:auto;border-top:1px solid var(--line);font-size:11px;color:var(--dim);line-height:1.7}
+  body.collapsed .brand-txt,body.collapsed .nav .lbl,body.collapsed .meta{display:none}
+  body.collapsed .nav button{justify-content:center;padding:11px 0}
+  body.collapsed .brand{justify-content:center;padding:12px 6px}
+  main{flex:1;min-width:0;padding:18px 22px 44px}
+  .pagetitle{margin:0 0 4px;font-size:19px}
+  .pagesub{margin:0 0 16px;font-size:12px;color:var(--sub);line-height:1.6}
+  .mobilebar{display:none}
+  .mask{display:none}
+
+  /* 通用 */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{border:1px solid var(--line2);background:#142520;color:var(--txt);
+    padding:8px 14px;border-radius:8px;font-size:13px}
+  .btn:hover{border-color:var(--gold);color:var(--gold2)}
+  .btn.primary{background:linear-gradient(180deg,#2f7a58,#256249);border-color:#3f9c72;color:#eafff5;font-weight:600}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.danger{border-color:#63302c;color:#e08e87}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;
+    background:#16261f;border:1px solid var(--line2);color:var(--sub);white-space:nowrap}
+  .tag.gold{color:var(--gold2);border-color:#4b3c1c;background:#221b0d}
+  .tag.green{color:#91d6b6;border-color:#255741;background:#122c21}
+  .muted{color:var(--sub)}
+  .mono{font-variant-numeric:tabular-nums;font-family:Consolas,"Courier New",monospace}
+  input[type=text],input[type=number],select,textarea{
+    background:#0d1a15;border:1px solid var(--line2);color:var(--txt);
+    border-radius:7px;padding:6px 9px;font-size:12.5px;font-family:inherit;outline:none;max-width:100%}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+  input[type=checkbox]{accent-color:var(--gold);width:14px;height:14px;cursor:pointer}
+  .field label{display:block;font-size:11px;color:var(--dim);margin-bottom:3px}
+  .field input,.field select{width:100%}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .troop-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ms{position:relative}
+  .ms-btn{width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ms-pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--bg2);
+    border:1px solid var(--line2);border-radius:8px;padding:7px 9px;max-height:250px;overflow:auto;
+    box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .ms-pop label{display:block;padding:5px 2px;border-bottom:1px dashed var(--line);font-size:11.5px;color:var(--sub);cursor:pointer}
+  .ms-pop label:last-child{border-bottom:0}
+  .ms-pop label.on{color:var(--gold2)}
+  .ms-pop label input{margin-right:6px;vertical-align:middle}
+  .ms-pop .ms-d{font-size:10.5px;color:var(--dim);margin-top:2px;padding-left:21px;line-height:1.4}
+  .ss{position:relative}
+  .ss-pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg2);
+    border:1px solid var(--line2);border-radius:8px;padding:6px;max-height:260px;overflow:auto;
+    box-shadow:0 10px 28px rgba(0,0,0,.55)}
+  .ss-item{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:5px;cursor:pointer;
+    font-size:12px;color:var(--txt)}
+  .ss-item:hover,.ss-item.on{background:rgba(201,162,74,.16)}
+  .ss-item .ss-q{font-weight:700;min-width:14px}
+  .ss-item .qS{color:var(--gold2)} .ss-item .qA{color:#7db6e8} .ss-item .qB{color:var(--sub)}
+  .ss-item .ss-t{font-size:10.5px;color:var(--dim);background:rgba(255,255,255,.06);
+    padding:1px 5px;border-radius:3px;white-space:nowrap}
+  .ss-item .ss-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ss-none{padding:9px 6px;color:var(--dim);font-size:11.5px;text-align:center}
+  .ex-box{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:7px;
+    padding:7px 10px;font-size:11.5px;color:var(--sub);line-height:1.65}
+  .ex-box b{color:var(--gold2);font-weight:600;margin-right:4px}
+  .ex-box .ex-hd{font-size:10.5px;color:var(--dim);margin-bottom:3px}
+  .ex-split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ex-col + .ex-col{border-left:1px solid var(--line);padding-left:10px}
+  @media(max-width:760px){
+    .ex-split{grid-template-columns:1fr}
+    .ex-col + .ex-col{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:7px}
+  }
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .toast{position:fixed;right:18px;bottom:18px;z-index:90;background:#1b3026;border:1px solid var(--gold);
+    color:var(--gold2);padding:10px 16px;border-radius:9px;font-size:12.5px;max-width:min(420px,90vw);
+    box-shadow:0 8px 30px rgba(0,0,0,.5)}
+
+  /* 对战页 */
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:1180px){.teams{grid-template-columns:1fr}}
+  .teamhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    padding:12px 14px;border-bottom:1px solid var(--line)}
+  .teamhead b{font-size:14px}
+  .teamhead select{max-width:170px}
+  /* 对战页只读阵容选择（配置均在阵容库完成） */
+  .pickteams{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media(max-width:1180px){.pickteams{grid-template-columns:1fr}}
+  .pickteam{padding:11px 13px}
+  .pt-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pt-head select{flex:1;min-width:130px}
+  .pt-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+  @media(max-width:480px){.pt-preview{grid-template-columns:1fr}}
+  .pt-h{display:flex;align-items:center;gap:6px;min-width:0;background:var(--card2);
+    border:1px solid var(--line);border-radius:8px;padding:5px 7px}
+  .pt-h img{width:30px;height:40px;object-fit:cover;object-position:top center;border-radius:3px;flex:0 0 auto}
+  .pt-h .nm{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pt-h .mt{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slots{padding:12px;display:flex;flex-direction:column;gap:10px}
+  .slot{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .slot .pos{font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .slot .heroline{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+  .slot .thumb,.tslot .thumb{width:42px;height:56px;border-radius:6px;background:#0b1512;border:1px solid var(--line2);
+    object-fit:cover;object-position:top center;flex:0 0 42px}
+  .tslot .heroline{margin-bottom:10px}
+  .slot .hname{font-size:13.5px;font-weight:600}
+  .slot .hmeta{font-size:11px;color:var(--sub);margin-top:3px}
+  .attrs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px;
+    padding-top:9px;border-top:1px dashed var(--line)}
+  .attrs div{text-align:center}
+  .attrs .k{font-size:10px;color:var(--dim)}
+  .attrs .v{font-size:13px;color:var(--gold2)}
+  .attr-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+    margin:10px 0 0;font-size:11.5px;color:var(--sub)}
+  .attr-bar b{color:var(--gold2)}
+  .v-row{display:flex;align-items:center;justify-content:center;gap:4px}
+  .attr-step{border:1px solid var(--line2);background:#193026;color:var(--gold2);border-radius:4px;
+    width:18px;height:18px;line-height:15px;padding:0;font-size:13px;flex:0 0 18px;
+    user-select:none;touch-action:manipulation}
+  .attr-step:hover:not(:disabled){border-color:var(--gold);background:#244034}
+  .attr-step:disabled{opacity:.3;cursor:not-allowed}
+  .ap-sub{font-size:10px;color:var(--dim);margin-top:2px}
+  .ap-bonus{font-size:9.5px;color:#7fd3a8;margin-top:1px;line-height:1.3;word-break:break-all}
+  .tb-bar{margin:0 0 12px;padding:9px 11px;border:1px solid var(--line2);border-radius:8px;background:#12241d}
+  .tb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--sub)}
+  .tb-row b{color:var(--gold2);font-size:12px}
+  .tb-lv{padding:2px 6px;font-size:11px;width:auto;min-width:66px}
+  .tb-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+  .tb-tag{font-size:10.5px;padding:3px 8px;border-radius:5px;background:#0d1a15;border:1px solid var(--line);color:var(--dim)}
+  .tb-tag.on{color:#b7ecd0;border-color:#2d6b4d;background:#173327}
+  .simbar{margin-top:16px;padding:14px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+  .result{margin-top:16px;padding:16px}
+  .winbar{height:26px;border-radius:8px;overflow:hidden;display:flex;border:1px solid var(--line2);background:#0c1512}
+  .winbar i{display:block;height:100%}
+  .winA{background:linear-gradient(180deg,#3fae7d,#2c7d59)}
+  .winB{background:linear-gradient(180deg,#c4574f,#8e3c36)}
+  .winD{background:#3a4a42}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  .stats .box{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+  .stats .k{font-size:11px;color:var(--dim)}
+  .stats .v{font-size:18px;color:var(--gold2);margin-top:4px}
+  .logbox{margin-top:14px;max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+  .logrow{display:grid;grid-template-columns:76px 88px 84px 1fr 72px 82px;gap:8px;min-width:620px;
+    padding:6px 10px;font-size:11.5px;border-bottom:1px solid #14211b}
+  .logrow.h{background:#101d18;color:var(--dim);position:sticky;top:0}
+  .logrow .r{color:var(--gold)}
+  .logrow .d{text-align:right;color:#e2a56a}
+  .logrow .hp{text-align:right;color:var(--sub)}
+  /* 对战双页签与战报 */
+  .btabs{display:flex;gap:8px;margin:12px 0 14px;border-bottom:1px solid var(--line)}
+  .btab{background:transparent;border:0;border-bottom:2px solid transparent;color:var(--sub);
+    padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:color .15s,border-color .15s}
+  .btab:hover{color:var(--gold2)}
+  .btab.on{color:var(--gold2);border-bottom-color:var(--gold)}
+  .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+  .kpi .box{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:11px 14px;text-align:center}
+  .kpi .k{font-size:11px;color:var(--dim)}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:4px}
+  .kpi .v.a{color:#5fd39c} .kpi .v.d{color:#a6b3ac} .kpi .v.b{color:#e2736a}
+  .kpi2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}
+  @media(max-width:1000px){.kpi2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:560px){.kpi2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .kpi2 .box{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;text-align:center}
+  .kpi2 .k{font-size:10.5px;color:var(--dim);line-height:1.3}
+  .kpi2 .v{font-size:16px;color:var(--gold2);margin-top:4px;font-weight:600}
+  .prepgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:1000px){.prepgrid{grid-template-columns:1fr}}
+  .prepcol{border:1px solid var(--line);border-radius:9px;background:var(--card2);padding:10px 12px}
+  .prepcol h4{margin:0 0 8px;font-size:13px;color:var(--gold2)}
+  .prepstep{padding:6px 0;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.55}
+  .prepstep:first-of-type{border-top:0}
+  .prepstep b{color:var(--gold2);margin-right:5px}
+  .prepstep span{color:var(--sub)}
+  .rndhdr{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:12.5px;color:var(--gold2);font-weight:600}
+  .rndhdr .line{flex:1;height:1px;background:var(--line)}
+  .logbox.tall{max-height:560px}
+  .logrow .st{color:#7fd3a8;font-size:10.5px}
+  .logrow .sk{color:var(--gold2)}
+  /* 网易风格详细战报文本流 */
+  .brlog{background:#0c1311;border:1px solid var(--line);border-radius:8px;padding:8px 12px;
+    margin-top:4px;max-height:560px;overflow:auto;font-size:12px;line-height:1.85;color:#d6e1da}
+  .brline{white-space:pre-wrap;padding:1px 0}
+  .brline.act{color:#eae7de}.brline.prep{color:#d7be84}.brline.dmg{color:#f0c47a}
+  .brline.dead{color:#e88d83;font-weight:700}.brline.ctrl{color:#bda2ec}
+  .brline.heal{color:#8cd8aa}.brline.hdr{color:var(--gold2);font-weight:700}
+  .brline.phase{color:var(--gold2);font-weight:700;margin-top:6px}
+  .brline.muted{color:var(--sub)}
+  .brline.rate{color:#9bb8c9;font-size:11px}
+  .brline.miss{color:#9aa5a0;font-style:italic}
+  .brline.buff{color:#b9cfa8}
+  .brline.split{color:#d7c18a}
+  .brline.combo{color:#f0cf7a;font-weight:700}
+  .brline .calc{color:#8aa09a;font-size:10.5px;margin-left:6px}
+  .brline.modline{color:#d9c98c;font-size:12px}
+  .brline.ind1{padding-left:2em;position:relative}
+  .brline.ind1::before{content:"";position:absolute;left:.7em;top:0;bottom:0;border-left:1px solid rgba(210,190,130,.22)}
+  .modlink{color:var(--gold2);border-bottom:1px dashed currentColor;cursor:pointer;font-weight:700}
+  .modlink:hover{color:#fff}
+  .modbox{background:#141d1b;border:1px solid #33433e;border-radius:10px;padding:14px 16px;color:#e6e2d8}
+  .modgrp+.modgrp{margin-top:18px;padding-top:14px;border-top:1px solid #33433e}
+  .modgh{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#e8e2d2;margin-bottom:8px}
+  .modgh b{font-size:16px;font-weight:700}
+  .modgh b.up{color:#f28b82}.modgh b.down{color:#8cd8aa}
+  .modrow{font-size:13px;line-height:1.95}
+  .modrow .who{color:#e8736a;margin-right:5px}
+  .modgrp.down .modrow .who{color:#8cd8aa}
+  .modrow .sk{color:#e8cf8b;margin-right:5px}
+  .modrow .val{color:#efe9dc}
+  .modnote{margin-top:10px;font-size:11.5px;color:var(--sub);line-height:1.6}
+  .weakbox{margin-top:12px;background:#16261e;border:1px solid #2d5b43;border-radius:9px;padding:10px 14px;font-size:12px;line-height:1.7}
+  .weakbox b{color:var(--gold2)}
+  .weakbox ul{margin:5px 0 0;padding-left:18px;color:var(--sub)}
+  .ruleslist{font-size:12.5px;line-height:1.8;color:var(--sub)}
+  .ruleslist h4{color:var(--gold2);margin:12px 0 4px;font-size:13px}
+  .ruleslist ol,.ruleslist ul{margin:4px 0;padding-left:20px}
+  .ruleslist code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;color:var(--gold2)}
+
+  /* 单次对战 · 游戏战报结算页 */
+  .br-wrap{position:relative;overflow:hidden;border:1px solid #3a423d;border-radius:12px;padding:14px 16px 12px;
+    background:radial-gradient(ellipse at 50% 22%,rgba(120,132,126,.16),transparent 58%),
+      linear-gradient(180deg,#1c2323 0%,#161c1d 52%,#101617 100%)}
+  .br-wrap::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+    background:linear-gradient(90deg,rgba(24,46,64,.32),transparent 34%,transparent 68%,rgba(94,34,28,.3))}
+  .br-wrap>*{position:relative;z-index:1}
+  .br-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
+  .br-sidebar{min-width:0}
+  .br-barline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;color:#cfd8d4;margin-bottom:4px}
+  .br-barline .who{font-weight:700;color:#f0eee6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .br-barline .num{font-family:Consolas,monospace;font-size:11.5px;color:#dfe7e3;white-space:nowrap}
+  .br-statsbar{height:12px;border:1px solid rgba(255,255,255,.14);border-radius:3px;overflow:hidden;background:#0a0f10;display:flex}
+  .br-statsbar.A{justify-content:flex-start}.br-statsbar.B{justify-content:flex-end}
+  .br-statsbar i{display:block;height:100%}
+  .br-statsbar.A i{background:linear-gradient(180deg,#567e96,#37596e)}
+  .br-statsbar.B i{background:linear-gradient(180deg,#b85b4d,#83362e)}
+  .br-tagline{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10.5px;color:#a9b5b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .br-tagline .chip{background:rgba(10,16,17,.72);border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:1px 6px;color:#d6c392}
+  .br-verdict{display:flex;align-items:center;gap:9px;justify-content:center;text-align:center}
+  .br-dia{width:11px;height:11px;transform:rotate(45deg);background:linear-gradient(135deg,#ebd79c,#8d6f31);border:1px solid #f2dfa6;box-shadow:0 0 6px rgba(0,0,0,.7)}
+  .br-word{font-family:"STKaiti","KaiTi","Microsoft YaHei",serif;font-size:54px;line-height:1;font-weight:800;
+    color:#f4f2ea;letter-spacing:3px;text-shadow:0 3px 8px #000,0 0 18px rgba(0,0,0,.8)}
+  .br-word.win{color:#f6e4ad;text-shadow:0 3px 8px #000,0 0 18px rgba(201,162,74,.45)}
+  .br-word.lose{color:#f2d9d4;text-shadow:0 3px 8px #000,0 0 18px rgba(196,87,79,.45)}
+  .br-word.draw{color:#dce3df}
+  .br-field{display:grid;grid-template-columns:minmax(0,1fr) 210px minmax(0,1fr);gap:10px;align-items:start}
+  .br-result-body{max-height:2600px;opacity:1;overflow:hidden;transition:max-height .28s ease,opacity .22s ease}
+  .br-wrap.field-collapsed .br-result-body{max-height:0;opacity:0;pointer-events:none}
+  .br-foldbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-height:24px}
+  .br-foldbar .br-btn{margin-left:auto}
+  .br-fold{white-space:nowrap}
+  .br-fold-summary{display:none;font-size:11.5px;color:#e6dfcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .br-wrap.field-collapsed .br-fold-summary{display:inline-block}
+  .br-wrap.field-collapsed .br-foldbar .br-btn{margin-left:0;margin-right:auto}
+  .br-wrap.field-collapsed .br-bottom{border-top-color:rgba(255,255,255,.18)}
+  .br-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:390px;width:100%;margin:0 auto}
+  .br-side.right{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .br-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .br-pos{text-align:center;font-size:10.5px;color:#d5d0c0;background:rgba(12,17,18,.82);
+    border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:2px 0;letter-spacing:2px;white-space:nowrap}
+  .brcard{position:relative;overflow:hidden;border:1px solid rgba(222,190,120,.55);border-radius:4px;
+    background:#0b1011;box-shadow:0 2px 9px rgba(0,0,0,.6)}
+  .brcard.dead{filter:grayscale(.88) brightness(.72);border-color:rgba(150,150,150,.4)}
+  .brcard.camp-han{--cc:#b478e8;--cb:#6a3996}
+  .brcard.camp-wei{--cc:#5fb3f0;--cb:#235d96}
+  .brcard.camp-shu{--cc:#68cf7d;--cb:#246c3b}
+  .brcard.camp-wu{--cc:#f06a5a;--cb:#962a24}
+  .brcard.camp-qun{--cc:#b5bac2;--cb:#5c636d}
+  .brcard.camp-jin{--cc:#55d6d0;--cb:#1f7d7a}
+  .brcard img{width:100%;aspect-ratio:3/4.25;object-fit:cover;object-position:top center;display:block}
+  .brcard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;pointer-events:none;
+    background:linear-gradient(0deg,rgba(3,6,7,.97),rgba(3,6,7,.6) 55%,transparent)}
+  .br-stars{position:absolute;right:3px;top:3px;z-index:2;font-size:11px;letter-spacing:-.5px;line-height:1;
+    text-shadow:0 1px 2px #000;white-space:nowrap}
+  .br-stars b{color:#f04e3e;font-weight:700}
+  .br-stars i{color:#5d5e5d;font-style:normal}
+  .br-info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:3px 4px 2px;color:#fff;font-size:10px;line-height:1.35}
+  .br-nm{display:flex;align-items:center;gap:3px;font-weight:700;white-space:nowrap;overflow:hidden}
+  .br-camp{display:inline-block;flex:0 0 auto;background:var(--cb);color:var(--cc);font-size:9.5px;
+    font-weight:800;padding:0 2px;border-radius:2px;border:1px solid rgba(255,255,255,.22);line-height:1.35}
+  .br-nm .diamond{font-size:8px;color:#e9c571;margin-left:auto}
+  .br-troops{display:flex;justify-content:space-between;gap:2px;border-top:1px solid rgba(255,255,255,.12);margin-top:2px;padding-top:1px}
+  .br-troops .loss{color:#f0c46b;font-family:Consolas,monospace}
+  .br-lv{display:flex;justify-content:space-between;gap:2px;color:#cfd8d4;font-size:9px}
+  .br-lv .out{color:#9fd3b8;font-family:Consolas,monospace}
+  .br-tags{display:flex;gap:2px;margin-top:2px;flex-wrap:nowrap;overflow:hidden}
+  .br-tags span{flex:0 0 auto;background:rgba(26,52,46,.9);border:1px solid rgba(140,190,165,.3);
+    color:#b8e5cf;border-radius:2px;padding:0 3px;font-size:8.5px;line-height:1.4}
+  .br-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;
+    background:linear-gradient(180deg,rgba(10,15,16,.78),rgba(10,15,16,.62));border:1px solid rgba(255,255,255,.1);border-radius:8px}
+  .br-mid .hd{color:#e9c571;font-size:11.5px;font-weight:700;letter-spacing:1px;margin-bottom:6px}
+  .br-mid .ln{width:100%;display:flex;justify-content:space-between;font-size:11px;color:#b9c5c0;gap:6px}
+  .br-mid .ln b{font-family:Consolas,monospace;color:#f0eee6;font-weight:600}
+  .br-mid .ln b.g{color:#8ad8ad}.br-mid .ln b.r{color:#e88d83}
+  .br-replay{margin-top:8px;background:linear-gradient(180deg,#3d4c45,#25322c);border:1px solid #6e7f74;
+    color:#f0eee6;border-radius:4px;padding:5px 14px;font-size:11.5px;font-weight:600;letter-spacing:1px}
+  .br-replay:hover{background:linear-gradient(180deg,#4f6259,#2f4038)}
+  .br-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;
+    border-top:1px solid rgba(255,255,255,.1);padding-top:9px}
+  .br-morale{display:inline-flex;align-items:center;gap:4px;color:#8cd8aa;font-size:11px;background:rgba(18,48,34,.7);
+    border:1px solid rgba(90,175,125,.4);border-radius:4px;padding:3px 8px}
+  .br-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .br-btn{background:rgba(10,16,17,.8);border:1px solid rgba(255,255,255,.2);color:#e8e6de;
+    border-radius:3px;padding:5px 12px;font-size:11.5px;font-family:inherit}
+  .br-btn:hover{border-color:var(--gold);color:var(--gold2)}
+  .br-btn.on{background:linear-gradient(180deg,#f0eee6,#c8c6bc);color:#1b2220;border-color:#fff;font-weight:700}
+  .br-detail{margin-top:12px;border:1px solid var(--line2);border-radius:9px;background:var(--card);padding:12px 14px}
+  .br-detailTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  /* 战报统计 · 网易战报风格 */
+  .stat-shell{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;
+    background:linear-gradient(180deg,#252a30,#1c2126);border:1px solid rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
+  .stat-rail{display:flex;flex-direction:column;gap:4px;padding:10px 4px;background:rgba(0,0,0,.28);border-right:1px solid rgba(255,255,255,.1)}
+  .stat-rail button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 5px;
+    border:1px solid transparent;border-radius:4px;background:transparent;color:#9aa5a0;
+    font-size:12px;font-family:inherit;cursor:pointer}
+  .stat-rail button .vt{writing-mode:vertical-rl;letter-spacing:3px}
+  .stat-rail button .ico{font-size:13px;line-height:1}
+  .stat-rail button:hover{color:#e8d7a8}
+  .stat-rail button.on{background:linear-gradient(180deg,#7a2b24,#4e1d19);border-color:#a65a4a;color:#f0e6cf;
+    box-shadow:inset 0 0 10px rgba(0,0,0,.4)}
+  .stat-main{min-width:0;overflow-x:auto}
+  .hstat-head,.hstat-row{display:grid;grid-template-columns:172px repeat(7,minmax(72px,1fr));align-items:center;min-width:680px}
+  .hstat-head{background:#1a1f24;color:#d8c495;font-size:11.5px;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .hstat-head span{text-align:center;padding:9px 4px}
+  .hstat-head span:first-child{text-align:left;padding-left:10px}
+  .hstat-group + .hstat-group{margin-top:12px;border-top:1px solid rgba(233,197,113,.35);padding-top:8px}
+  .hstat-row{min-height:68px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .hstat-row:nth-child(even){background:rgba(255,255,255,.025)}
+  .hstat-cell{text-align:center;font:13px/1.2 Consolas,Monaco,monospace;color:#f0eee6}
+  .hstat-cell.red{color:#e26454}
+  .hstat-hero{display:flex;align-items:stretch;gap:4px;padding:4px 6px;min-width:0}
+  .hstat-hero.camp-han{--cc:#b478e8;--cb:#6a3996}
+  .hstat-hero.camp-wei{--cc:#5fb3f0;--cb:#235d96}
+  .hstat-hero.camp-shu{--cc:#68cf7d;--cb:#246c3b}
+  .hstat-hero.camp-wu{--cc:#f06a5a;--cb:#962a24}
+  .hstat-hero.camp-qun{--cc:#b5bac2;--cb:#5c636d}
+  .hstat-hero.camp-jin{--cc:#55d6d0;--cb:#1f7d7a}
+  .hstat-band{width:14px;flex:0 0 14px;background:var(--cb,#555);color:var(--cc,#ddd);font-size:9px;
+    writing-mode:vertical-rl;letter-spacing:2px;display:flex;align-items:center;justify-content:center;border-radius:2px;
+    border:1px solid rgba(255,255,255,.2)}
+  .hstat-pos{writing-mode:vertical-rl;font-size:10px;color:#cfd6d1;letter-spacing:2px;display:flex;align-items:center;justify-content:center;
+    padding:0 2px;border-right:1px solid rgba(255,255,255,.1)}
+  .hstat-pic{position:relative;width:46px;height:58px;flex:0 0 46px;border:1px solid rgba(233,197,113,.45);border-radius:2px;overflow:hidden;background:#151a1c}
+  .hstat-pic img{width:100%;height:100%;object-fit:cover;object-position:top center}
+  .hstat-pic .st{position:absolute;right:1px;top:1px;font-size:7.5px;line-height:1;text-shadow:0 1px 2px #000}
+  .hstat-pic .st b{color:#f04e3e}.hstat-pic .st i{color:#666;font-style:normal}
+  .hstat-pic .lv{position:absolute;left:0;right:0;bottom:0;text-align:center;font:8.5px/1.4 Consolas,monospace;
+    color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+  .hstat-name{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding-left:2px}
+  .hstat-name b{font-size:12px;color:#f2eee4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hstat-name em{font-style:normal;font-size:9px;color:var(--cc,#a9b5b0)}
+  .sstat-row{display:grid;grid-template-columns:172px minmax(0,1fr);align-items:center;border-bottom:1px solid rgba(255,255,255,.08);min-height:68px}
+  .sstat-row:nth-child(even){background:rgba(255,255,255,.025)}
+  .sstat-cells{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px}
+  .skillcell{flex:1 1 150px;min-width:132px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:3px;padding:5px 8px}
+  .skillcell .l1{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#f0eee6;white-space:nowrap}
+  .skillcell .q{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;flex:0 0 15px;
+    border-radius:50%;font-size:9px;font-weight:800;border:1px solid rgba(255,255,255,.3)}
+  .skillcell .q.S{background:#6d3227;color:#f6cf75;border-color:#d5a456}
+  .skillcell .q.A{background:#4a386e;color:#e2c3ff;border-color:#9a7ec9}
+  .skillcell .q.B{background:#2b4d5c;color:#a8dff0;border-color:#6da9c0}
+  .skillcell .q.C{background:#3c4a3a;color:#c8dfb4;border-color:#7f9b72}
+  .skillcell .ic{color:#9ed6b4;font-size:12px}
+  .skillcell .nm{overflow:hidden;text-overflow:ellipsis}
+  .skillcell .cnt{margin-left:auto;color:#e8e6de;font:11.5px/1.2 Consolas,monospace}
+  .skillcell .l2{margin-top:3px;font-size:10.5px;color:#9fb0a8;display:flex;gap:4px;align-items:center}
+  .skillcell .l2 b{font-family:Consolas,monospace;color:#f0eee6;font-weight:600}
+  .skillcell .l2.heal b{color:#e26454}
+  @media(max-width:640px){
+    .stat-shell{grid-template-columns:44px minmax(0,1fr)}
+    .stat-rail button{font-size:10px;letter-spacing:2px;padding:8px 2px}
+    .sstat-row{grid-template-columns:132px minmax(0,1fr)}
+    .hstat-hero{gap:2px;padding:3px}
+    .hstat-pic{width:38px;height:50px;flex-basis:38px}
+    .hstat-name{display:none}
+  }
+  @media(max-width:900px){
+    .br-head{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px}
+    .br-word{font-size:34px}.br-dia{width:8px;height:8px}
+    .br-field{grid-template-columns:1fr 1fr;gap:8px}
+    .br-mid{grid-column:1/-1;grid-row:1;flex-direction:row;flex-wrap:wrap;justify-content:space-around;gap:6px 12px;padding:8px}
+    .br-mid .hd{width:100%;margin-bottom:0;text-align:center}
+    .br-mid .ln{width:auto}.br-replay{margin-top:0}
+    .br-side,.br-side.right{max-width:none;gap:4px}
+    .brcard img{aspect-ratio:3/4}
+    .br-info{font-size:8.5px;padding:2px 3px}.br-nm{font-size:9px}
+    .br-stars{font-size:9px}.br-lv{font-size:8px}.br-tags span{font-size:7.5px}
+  }
+  @media(max-width:480px){
+    .br-wrap{padding:10px 8px}
+    .br-barline{font-size:10px}.br-barline .num{font-size:10px}
+    .br-tagline{font-size:9px}
+    .br-field{grid-template-columns:1fr;gap:10px}
+    .br-mid{grid-row:auto}
+    .br-side,.br-side.right{max-width:360px}
+    .br-word{font-size:40px}
+    .br-info{font-size:10px}.br-nm{font-size:10.5px}.br-stars{font-size:10.5px}
+    .br-lv{font-size:9px}.br-tags span{font-size:8.5px}
+  }
+
+  /* 阵容库 */
+  .teamlib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media(max-width:1000px){.teamlib{grid-template-columns:1fr}}
+  .tlib{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .tlib .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+  .tlib .nm{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--gold2);font-family:inherit;
+    background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 6px;margin:-2px -6px;
+    outline:none;cursor:text;transition:border-color .15s,background .15s}
+  .tlib .nm:hover{border-color:var(--line2);background:rgba(255,255,255,.03)}
+  .tlib .nm:focus{border-color:var(--gold);background:rgba(8,15,12,.92);box-shadow:0 0 0 2px rgba(185,146,66,.16)}
+  .tlib .heroes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:11px}
+  /* 游戏风武将卡 */
+  .gcard{position:relative;overflow:hidden;border:none;border-radius:5px;background:#0a1310;
+    box-shadow:0 2px 10px rgba(0,0,0,.45);cursor:default}
+  /* --cc 阵营亮色（阵营字） / --cb 阵营深色（透明渐变底纹起点） */
+  .gcard.camp-han,.hcard.camp-han{--cc:#b478e8;--cb:#6a3996}
+  .gcard.camp-wei,.hcard.camp-wei{--cc:#5fb3f0;--cb:#235d96}
+  .gcard.camp-shu,.hcard.camp-shu{--cc:#68cf7d;--cb:#246c3b}
+  .gcard.camp-wu,.hcard.camp-wu{--cc:#f06a5a;--cb:#962a24}
+  .gcard.camp-qun,.hcard.camp-qun{--cc:#b5bac2;--cb:#5c636d}
+  .gcard.camp-jin,.hcard.camp-jin{--cc:#55d6d0;--cb:#1f7d7a}
+  .gcard .art{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top center;display:block;background:#0a1310}
+  .gcard::before{content:"";position:absolute;left:0;right:0;top:0;height:36%;pointer-events:none;
+    background:linear-gradient(180deg,rgba(3,7,5,.72),rgba(3,7,5,0))}
+  .gcard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;pointer-events:none;
+    background:linear-gradient(0deg,rgba(3,7,5,.92),rgba(3,7,5,0))}
+  .gcard .gc-top{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;padding:4px 5px 0 0}
+  .gcard .gc-name{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:24px;max-width:32px;
+    margin-top:5px;background:linear-gradient(180deg,var(--cb) 0%,rgba(8,14,12,.55) 45%,rgba(8,14,12,0) 100%);
+    padding:4px 5px 16px;border-radius:0 0 9px 0}
+  .gcard .gc-camp{writing-mode:vertical-rl;line-height:1;color:var(--cc);font-size:13px;font-weight:800;
+    text-shadow:0 1px 3px #000}
+  .gcard .gc-hero{color:#fff;font-size:11px;font-weight:700;writing-mode:vertical-rl;letter-spacing:1px;
+    text-shadow:0 1px 3px #000;max-height:62px;overflow:hidden}
+  .gcard .gc-rt{text-align:right;padding-top:1px}
+  .gcard .gc-stars{font-size:13px;font-weight:700;letter-spacing:.5px;color:#f0b73b;
+    text-shadow:0 1px 2px #000;white-space:nowrap;line-height:1.15}
+  .gcard .gc-stars b{color:#ef4a3d;font-weight:700;text-shadow:0 1px 2px #000,0 0 6px rgba(239,74,61,.65)}
+  .gcard .gc-stars i{color:#f0b73b;font-style:normal}
+  .gcard .gc-bot{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;
+    justify-content:space-between;gap:3px;padding:4px 6px;font-size:10px;color:#fff;
+    background:linear-gradient(0deg,rgba(3,7,5,.9),rgba(3,7,5,.3));border-top:1px solid rgba(255,255,255,.1)}
+  .gcard .gc-lv{font-weight:700;text-shadow:0 1px 2px #000}
+  .gcard .gc-cost{color:#f0cf7a;font-weight:700}
+  .gcard .gc-cost em{font-style:normal;color:#c9a24a;margin-right:2px}
+  .gcard.emptyh{border:1px dashed #4b5a4e;display:flex;align-items:center;justify-content:center;
+    min-height:170px;color:var(--dim);font-size:11.5px;text-align:center;line-height:1.8;cursor:default}
+  .gcard.emptyh::before,.gcard.emptyh::after{display:none}
+  .gcard.large{width:280px;max-width:100%;cursor:default}
+  .gcard.large .gc-name{min-width:36px;max-width:50px;margin-top:7px;gap:9px;padding:6px 8px 24px}
+  .gcard.large .gc-camp{font-size:19px}
+  .gcard.large .gc-hero{font-size:18px;max-height:118px}
+  .gcard.large .gc-stars{font-size:20px}
+  .gcard.large .gc-bot{font-size:13px;padding:6px 9px}
+  .tlib .acts{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+  .tslot{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+  .tslot .th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .tslot .th b{color:var(--gold2);font-size:13px}
+  .tswarn{font-size:11.5px;color:#e5b06b;margin-top:8px}
+
+  /* 库页：侧边栏 + 网格 */
+  .lib{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+  @media(max-width:980px){.lib{grid-template-columns:1fr}}
+  aside.filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;
+    position:sticky;top:14px}
+  aside.filters h4{margin:0 0 8px;font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.5px}
+  aside.filters .grp{margin-bottom:14px}
+  aside.filters .opt{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:6px;
+    font-size:12.5px;color:var(--sub);cursor:pointer}
+  aside.filters .opt:hover{background:#13221c;color:var(--txt)}
+  aside.filters .opt.on{color:var(--gold2)}
+  aside.filters select{width:100%}
+  .hero-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+  @media(max-width:1300px){.hero-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(max-width:900px){.hero-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .hcard{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;transition:.15s}
+  .hcard:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .hcard .art{position:relative;width:100%;aspect-ratio:3/4;background:#0a1310 center top/cover no-repeat}
+  .hbadge{position:absolute;inset:0;pointer-events:none}
+  .hbadge .camp-name{position:absolute;left:0;top:6px;display:flex;flex-direction:column;align-items:center;gap:7px;
+    min-width:23px;max-width:31px;background:linear-gradient(180deg,var(--cb) 0%,rgba(8,14,12,.55) 45%,rgba(8,14,12,0) 100%);
+    padding:4px 5px 14px;border-radius:0 0 9px 0}
+  .hbadge .camp-tag{writing-mode:vertical-rl;line-height:1;color:var(--cc);font-size:12px;font-weight:800;
+    text-shadow:0 1px 3px #000}
+  .hbadge .hero-name{writing-mode:vertical-rl;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:1px;
+    text-shadow:0 1px 3px #000;max-height:68px;overflow:hidden}
+  .hbadge .star{position:absolute;right:6px;top:6px;font-size:16px;font-weight:700;letter-spacing:.5px;color:#f0b73b;
+    text-shadow:0 1px 3px #000,0 0 5px rgba(0,0,0,.9)}
+  .hbadge .star b{color:#ef4a3d;font-weight:700;text-shadow:0 1px 2px #000,0 0 6px rgba(239,74,61,.65)}
+  .hbadge .star i{color:#f0b73b;font-style:normal}
+  .hcard .info{padding:8px 9px 9px}
+  .hcard .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hcard .sub{font-size:11px;color:var(--sub);margin-top:3px;display:flex;justify-content:space-between;gap:4px}
+  .hcard .avail{margin-top:5px;display:flex;gap:4px;flex-wrap:wrap}
+  .hcard .avail .tag{font-size:10px;padding:1px 5px}
+
+  .list{display:flex;flex-direction:column;gap:9px}
+  .srow{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer}
+  .srow:hover{border-color:var(--gold)}
+  .srow .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .srow .nm{font-size:13.5px;font-weight:600}
+  .srow .eff{margin-top:6px;font-size:11.5px;color:var(--sub);line-height:1.6}
+  .srow .range{color:var(--gold2)}
+
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .tcard .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:7px;gap:5px 6px}
+  .tcard .nm{font-size:13.5px;font-weight:600;line-height:1.5}
+  .tcard .tc-attrs{font-size:11.5px;font-weight:500;color:var(--gold2)}
+  .tcard .tc-sec{font-size:11px;color:var(--dim);margin:6px 0 3px}
+  .tcard ul{margin:0;padding-left:0;list-style:none;font-size:11.5px;color:var(--sub);line-height:1.75}
+  .tcard li b{color:var(--gold2);font-weight:600}
+  .enh-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--line);font-size:11.5px;color:var(--sub)}
+  .enh-row .enh-nm{color:var(--gold2);font-weight:600;min-width:42px}
+  .enh-row .enh-desc{flex:1 1 210px;line-height:1.5}
+  .enh-row .enh-ctl{display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .enh-row .enh-ctl button{width:24px;height:24px;padding:0;line-height:1;text-align:center}
+  .enh-row .enh-ctl b{display:inline-block;min-width:44px;text-align:center;color:var(--gold2);font-size:11px}
+  .forge-range{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
+  .forge-range input[type=range]{flex:1 1 160px;min-width:120px;accent-color:var(--gold)}
+  .forge-range input[type=number]{width:88px;flex:none}
+  .forge-range .fr-hint{font-size:11px;color:var(--dim)}
+  .tg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media(max-width:1100px){.tg-grid{grid-template-columns:1fr}}
+  .clsbox{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .clsbox .h{display:flex;justify-content:space-between;padding:10px 13px;background:#101d18;font-size:12.5px}
+  .clsbox .h b{color:var(--gold2)}
+  .clsbox .b{padding:6px 13px 10px;font-size:11.5px;color:var(--sub);line-height:1.7;max-height:260px;overflow:auto}
+  .clsbox .b div{padding:3px 0;border-bottom:1px dashed #14211b}
+  .clsbox .b em{color:var(--gold2);font-style:normal}
+
+  /* 兵种库 */
+  .troop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  @media(max-width:1100px){.troop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:760px){.troop-grid{grid-template-columns:1fr}}
+  .troop-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--tc,#3fae7d);
+    border-radius:11px;padding:12px 13px}
+  .troop-card .tc-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:6px}
+  .troop-card .tc-nm{font-size:15px;font-weight:700;line-height:1.5}
+  .troop-card .tc-attrs{font-size:12.5px;font-weight:500;color:var(--gold2)}
+  .troop-card .tc-tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .troop-card .tc-sec{font-size:11px;color:var(--dim);margin:8px 0 3px}
+  .troop-card .tc-line{font-size:11.5px;color:var(--sub);line-height:1.6}
+  .troop-card .tc-line b{color:var(--gold2);font-weight:600}
+  .troop-card .tc-set{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+  .tc-pill{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;margin:2px 4px 2px 0;
+    background:#173026;border:1px solid #2c6149;color:#a8e2c4}
+  .tc-pill.custom{background:#221b0d;border-color:#4b3c1c;color:var(--gold2)}
+  .tc-none{color:var(--dim);font-size:11.5px}
+  .trait-opt{display:block;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:7px;
+    cursor:pointer;background:#0f1a15;transition:.15s}
+  .trait-opt:hover{border-color:var(--line2)}
+  .trait-opt.on{border-color:var(--gold);background:#1a2618}
+  .trait-opt .to-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+  .trait-opt .to-d{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.5;padding-left:22px}
+  .tattr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;margin-bottom:8px}
+  .tattr-row .sel-all{grid-column:1/-1}
+  @media(max-width:560px){.tattr-row{grid-template-columns:1fr}}
+
+  /* 弹层：二级弹层（选将 / 详情）必须高于一级弹层（阵容配置） */
+  .modal{position:fixed;inset:0;background:rgba(3,7,5,.78);display:flex;align-items:center;justify-content:center;z-index:70;padding:20px}
+  .modal.sub{z-index:80;background:rgba(3,7,5,.86)}
+  #detailModal.sub{z-index:82}
+  .modal .panel{background:var(--bg2);border:1px solid var(--line2);border-radius:14px;
+    width:min(880px,96vw);max-height:88vh;overflow:auto}
+  .modal .panel.wide{width:min(1020px,96vw)}
+  .modal .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg2);z-index:2}
+  .modal .pb{padding:16px 18px}
+  .modal .pf{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+    padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg2)}
+  .pkbar{font-size:12px;color:var(--sub);background:#101d18;border:1px solid var(--line);border-radius:8px;
+    padding:8px 11px;margin-bottom:10px;line-height:1.6}
+  .pkbar b{color:var(--gold2)}
+  .pkfilters{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .pkfilters input[type=text]{flex:1 1 150px;min-width:120px}
+  .pkfilters select{flex:0 1 auto;min-width:104px;width:auto}
+  .pkcheck{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--sub);white-space:nowrap;cursor:pointer}
+  .pk-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+  @media(max-width:900px){.pk-grid{grid-template-columns:repeat(5,1fr)}}
+  .pk{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer}
+  .pk:hover{border-color:var(--gold)}
+  .pk.disabled{opacity:.38;filter:grayscale(.6);cursor:not-allowed}
+  .pk.disabled:hover{border-color:var(--line)}
+  .pk img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top center;display:block;background:#0a1310}
+  .pk div{padding:4px 5px;text-align:center;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pk div small{display:block;color:var(--dim);font-size:9.5px}
+  .pk div em{display:block;color:#e5b06b;font-style:normal;font-size:9px}
+  .detail-art{width:180px;aspect-ratio:3/4;border-radius:10px;object-fit:cover;object-position:top center;background:#0a1310}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;font-size:12.5px}
+  .kv .k{color:var(--dim)}
+  .kv .v{color:var(--txt)}
+  .four{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+  .four .b{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;text-align:center}
+  .four .b .k{font-size:11px;color:var(--dim)}
+  .four .b .v{font-size:15px;color:var(--gold2);margin-top:3px}
+  .four .b .g{font-size:10.5px;color:var(--sub);margin-top:2px}
+  .empty{padding:36px;text-align:center;color:var(--dim);font-size:13px}
+  .rule{font-size:11.5px;color:var(--sub);line-height:1.7;background:#101d18;border:1px solid var(--line);
+    border-radius:8px;padding:9px 11px;margin-top:12px}
+  .sk-sec{margin-top:14px}
+  .sk-sec>h4{font-size:12px;color:var(--gold2);margin:0 0 7px;letter-spacing:.5px}
+  .sk-box{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:8px}
+  .sk-box .hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+  .sk-box .hd .nm{font-size:13px;font-weight:700;color:var(--txt)}
+  .sk-box .hd .nm.go{cursor:pointer;color:var(--gold2);text-decoration:underline dotted;text-underline-offset:3px}
+  .sk-box .line{font-size:12px;line-height:1.75;color:var(--sub);margin-top:3px}
+  .sk-box .line b{color:var(--gold2);font-weight:600}
+  .sk-box .desc{font-size:11.5px;line-height:1.7;color:var(--dim);margin-top:6px;
+    border-top:1px dashed var(--line);padding-top:6px}
+  .sk-box .policydesc{font-size:12px;line-height:1.75;color:var(--sub)}
+
+  /* 手机端 */
+  @media(max-width:760px){
+    .mobilebar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;
+      background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 12px}
+    .mobilebar b{font-size:14px;color:var(--gold2);flex:1}
+    .side{position:fixed;left:0;top:0;bottom:0;width:230px;flex-basis:230px;
+      transform:translateX(-100%);transition:transform .22s ease;box-shadow:8px 0 30px rgba(0,0,0,.5)}
+    body.drawer .side{transform:translateX(0)}
+    body.collapsed .side{width:230px;flex-basis:230px}
+    body.collapsed .brand-txt,body.collapsed .nav .lbl,body.collapsed .meta{display:block}
+    body.collapsed .nav button{justify-content:flex-start;padding:10px 12px}
+    body.collapsed .brand{justify-content:space-between;padding:14px 12px 12px}
+    body.drawer .mask{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+    main{padding:12px 12px 36px}
+    .pagetitle{font-size:17px}
+    .pagesub{font-size:11.5px;margin-bottom:12px}
+    .slot .grid2,.tslot .grid2{grid-template-columns:1fr 1fr}
+    .hero-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .hcard .info{padding:6px 7px 7px}
+    .hcard .nm{font-size:12px}
+    .hcard .sub,.hcard .avail .tag{font-size:10px}
+    .hbadge .camp-name{top:4px;min-width:18px;max-width:24px;gap:5px;padding:3px 4px 10px}
+    .hbadge .camp-tag{font-size:9.5px}
+    .hbadge .hero-name{font-size:9px;max-height:52px}
+    .hbadge .star{font-size:13px}
+    .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+    .stats .v{font-size:16px}
+    .simbar{padding:12px;gap:10px}
+    .simbar .field{flex:1 1 130px !important;width:auto !important}
+    .simbar .btn{width:100%}
+    .modal{padding:8px}
+    .modal .panel,.modal .panel.wide{width:100%;max-height:94vh;border-radius:10px}
+    .modal .ph,.modal .pb,.modal .pf{padding:11px 12px}
+    .pk-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+    .pkfilters select{flex:1 1 44%}
+    .pkcheck{flex:1 1 100%}
+    .tlib{padding:10px}
+    .tlib .heroes{gap:5px}
+    .gcard .gc-name{min-width:19px;max-width:25px;margin-top:3px;gap:5px;padding:3px 4px 10px}
+    .gcard .gc-camp{font-size:10px}
+    .gcard .gc-hero{font-size:9px;max-height:46px}
+    .gcard .gc-stars{font-size:10px}
+    .gcard .gc-bot{font-size:8.5px;padding:3px 4px}
+    .gcard.emptyh{min-height:130px;font-size:10px}
+    .detail-art{width:110px}
+    .four{grid-template-columns:repeat(2,1fr)}
+    .kv{grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12px}
+    .tlib .acts .btn{flex:1 1 auto;text-align:center}
+    .tslot .grid2{grid-template-columns:1fr}
+    input[type=text],input[type=number],select,textarea{font-size:16px}
+    .btn{min-height:36px}
+  }
+  @media(max-width:420px){
+    .slot .grid2{grid-template-columns:1fr}
+    .hcard .avail .tag:nth-child(n+3){display:none}
+  }
+</style>
+  <script src="pyodide-boot.js"></script>
+</head>
+<body>
+<div class="mobilebar">
+  <button class="iconbtn" id="btnMenu" aria-label="菜单">☰</button>
+  <b>率土 · 对战模拟器</b>
+  <button class="btn sm" data-jump="teams">阵容</button>
+</div>
+<div class="mask" id="sideMask"></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-txt">
+        <h1>率土 · 对战模拟器</h1>
+        <p>本地版 · 官方数据直连<br/>回合制 + 蒙特卡洛胜率</p>
+      </div>
+      <button class="iconbtn" id="sideToggle" title="收缩/展开侧边栏">«</button>
+    </div>
+    <nav class="nav">
+      <button data-page="battle" class="on" title="对战"><span class="ico">⚔</span><span class="lbl">对战</span></button>
+      <button data-page="teams" title="阵容库"><span class="ico">阵</span><span class="lbl">阵容库</span></button>
+      <button data-page="heroes" title="武将库"><span class="ico">将</span><span class="lbl">武将库</span></button>
+      <button data-page="skills" title="战法库"><span class="ico">法</span><span class="lbl">战法库</span></button>
+      <button data-page="treasures" title="宝物库"><span class="ico">宝</span><span class="lbl">宝物库</span></button>
+      <button data-page="troops" title="兵种库"><span class="ico">兵</span><span class="lbl">兵种库</span></button>
+    </nav>
+    <div class="meta" id="metaBox">载入中…</div>
+  </aside>
+
+  <main>
+    <!-- ============ 对战 ============ -->
+    <section id="page-battle">
+      <div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+        <h2 class="pagetitle" style="margin:0">对战</h2>
+        <button class="btn sm" id="btnBattleRules">战斗规则说明</button>
+      </div>
+      <p class="pagesub">遵循网易战斗流程：战前准备阶段 → 战前准备回合（指挥战法）→ 正式回合 1~8 → 结果判定（以大营兵力归 0 判胜负）。</p>
+
+      <div class="btabs">
+        <button class="btab on" data-btab="sim">⚔ 对战模拟</button>
+        <button class="btab" data-btab="single">📜 单次对战</button>
+      </div>
+
+      <div class="pickteams">
+        <div class="card pickteam">
+          <div class="pt-head"><b style="color:var(--green)">我方阵容</b>
+            <select id="loadTeamA" data-loadside="A"></select>
+            <span class="muted mono" id="costA"></span></div>
+          <div class="pt-preview" id="slotsA"></div>
+        </div>
+        <div class="card pickteam">
+          <div class="pt-head"><b style="color:var(--red)">敌方阵容</b>
+            <select id="loadTeamB" data-loadside="B"></select>
+            <span class="muted mono" id="costB"></span></div>
+          <div class="pt-preview" id="slotsB"></div>
+        </div>
+      </div>
+
+      <div class="card simbar">
+        <div class="field" style="width:140px"><label>模拟次数</label>
+          <select id="iterations">
+            <option value="1000">1,000</option>
+            <option value="10000" selected>10,000</option>
+            <option value="50000">50,000</option>
+            <option value="100000">100,000</option>
+          </select></div>
+        <div class="field" style="width:130px"><label>战法等级</label>
+          <select id="skillLevel">
+            <option value="10" selected>10 级（满级）</option>
+            <option value="9">9 级</option><option value="8">8 级</option>
+            <option value="6">6 级</option><option value="1">1 级</option>
+          </select></div>
+        <div class="field" style="width:150px"><label>随机种子（可留空）</label>
+          <input type="number" id="seed" placeholder="自动生成" /></div>
+        <div class="field" style="width:125px"><label>攻防态势</label>
+          <select id="battleDefender">
+            <option value="B" selected>我方进攻</option>
+            <option value="A">我方防守</option>
+          </select></div>
+        <button class="btn primary" id="btnSim">开始对战模拟</button>
+        <button class="btn" id="btnSingle">开始单次对战</button>
+        <span class="muted" id="simHint" style="font-size:12px"></span>
+      </div>
+
+      <div id="btab-sim"><div class="card result hidden" id="resultBox"></div></div>
+      <div id="btab-single" class="hidden"><div class="card result hidden" id="singleBox"></div></div>
+    </section>
+
+    <!-- ============ 阵容库 ============ -->
+    <section id="page-teams" class="hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <h2 class="pagetitle" style="margin:0">阵容库</h2>
+        <button class="btn primary" id="btnNewTeam">+ 新增阵容</button>
+      </div>
+      <p class="pagesub">按率土编成配置前锋 / 中军 / 大营三名武将（总 COST ≤ 10、不可重复）；点击「配置详情」设置等级、星级（0~5★）、宝物、战法与兵种，可一键载入对战。</p>
+      <div class="teamlib" id="teamList"></div>
+    </section>
+
+    <!-- ============ 武将库 ============ -->
+    <section id="page-heroes" class="hidden">
+      <h2 class="pagetitle">武将库</h2>
+      <p class="pagesub" id="heroSub">仅显示五星武将 · 含基础兵种与官方可转高级兵种</p>
+      <div class="lib">
+        <aside class="filters" id="heroFilters"></aside>
+        <div class="hero-grid" id="heroGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 战法库 ============ -->
+    <section id="page-skills" class="hidden">
+      <h2 class="pagetitle">战法库</h2>
+      <p class="pagesub" id="skillSub">可拆解与典籍/典藏战法，数值按 1 级 → 10 级范围展示</p>
+      <div class="lib">
+        <aside class="filters" id="skillFilters"></aside>
+        <div><div class="list" id="skillList"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ 宝物库 ============ -->
+    <section id="page-treasures" class="hidden">
+      <h2 class="pagetitle">宝物库</h2>
+      <p class="pagesub" id="treasureSub">按官网口径仅收录「稀世」宝物 42 件，仅展示已配置强化/锻造的实例（同一宝物可无限新增）。强化等级 0~10：前 5 级只能强化第 1 条，第 6~10 级可选第 1 或第 2 条；每次强化所选词条主数值 +基础值（回合数与条件阈值不变）；满 10 级激活不可强化的第 3 条基础词条与锻造效果。锻造需强化 10 级，从官方 6~7 种词条中淬火固定 1 种并可在官方区间调整（淬火后不可更换/进阶）；宝物授予门槛为武将等级 ≥20 级，宝物类型仅用于战法分支判定、不限制装备兵种；政策/资源类锻造词条按约定忽略。</p>
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn primary sm" id="btnTreasureAdd">＋ 新增宝物</button>
+        <button class="btn" id="tabTreasure" style="border-color:var(--gold);color:var(--gold2)">稀世宝物</button>
+        <button class="btn" id="tabEffects">属性效果总览</button>
+      </div>
+      <div id="treasureView">
+        <div class="lib">
+          <aside class="filters" id="treasureFilters"></aside>
+          <div class="tg-grid" id="treasureGrid"></div>
+        </div>
+      </div>
+      <div id="effectsView" class="hidden">
+        <div class="tg-grid" id="effectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 兵种库 ============ -->
+    <section id="page-troops" class="hidden">
+      <h2 class="pagetitle">兵种库</h2>
+      <p class="pagesub">全部 21 个高级兵种（步 / 骑 / 弓 各 7 个），每个兵种从本兵系现行 5 项基础属性中选 2 项，穷举全部 10 种搭配，共 210 条；其中连弩兵、火矢兵、无当飞军为赛季军备兵种，当前可选武将均不可转，已标注「赛季·不可选」并从阵容选择列表过滤。剩余 18 个兵种的 180 条搭配可在阵容配置中下拉选用并参与结算。</p>
+      <div class="row" style="margin-bottom:14px">
+        <input type="text" id="troopSearch" placeholder="搜索兵种或属性…" style="width:190px"/>
+        <select id="troopBranch"><option value="">全部兵系</option><option value="步">步兵系</option><option value="骑">骑兵系</option><option value="弓">弓兵系</option></select>
+        <select id="troopName"><option value="">全部高级兵种</option></select>
+        <span class="muted" id="troopCount" style="font-size:12px"></span>
+      </div>
+      <div class="troop-grid" id="troopGrid"></div>
+      <div class="rule" style="margin-top:14px">特性口径：15 条通用特性 + 34 条专属词条已按战法 / 宝物同一 EffectSpec 标准落地 59 行（catalog_trait_effect），引擎不再保留硬编码表。通用特性按 2025-06-25 调整后的三大兵系各 5 项穷举 2 项（每兵种 10 种，已移除步兵固阵/近战、骑兵乱阵/侧击、弓兵射马/伪装）；高级兵种专属特性默认自带，不占 2 项名额。地形天气忽略（固定非建筑领地）；「攻防态势」参与守备防守额外减伤等条件判定。战法格默认 2 个、武将默认全觉醒；弓骑兵默认可选弓兵与骑兵通用战法，无其他逻辑。</div>
+    </section>
+  </main>
+</div>
+
+<!-- 宝物锻造属性配置弹层 -->
+<div class="modal sub hidden" id="treasureCfgModal">
+  <div class="panel" style="width:min(640px,96vw)">
+    <div class="ph"><b id="treasureCfgTitle">配置宝物属性</b>
+      <button class="btn sm" data-close="treasureCfgModal">关闭</button></div>
+    <div class="pb" id="treasureCfgBody"></div>
+  </div>
+</div>
+
+<!-- 战斗规则说明弹层 -->
+<div class="modal sub hidden" id="rulesModal">
+  <div class="panel wide">
+    <div class="ph"><b>战斗规则（网易口径 · 已确认版）</b>
+      <button class="btn sm" data-close="rulesModal">关闭</button></div>
+    <div class="pb ruleslist" id="rulesBody"></div>
+  </div>
+</div>
+
+<!-- 选择武将弹层 -->
+<div class="modal sub hidden" id="pickerModal">
+  <div class="panel wide">
+    <div class="ph"><b id="pickerTitle">选择武将</b>
+      <button class="btn sm" data-close="pickerModal">关闭</button></div>
+    <div class="pb">
+      <div class="pkbar" id="pickerBar"></div>
+      <div class="pkfilters">
+        <input type="text" id="pickerSearch" placeholder="搜索武将名…" />
+        <select id="pkCamp"><option value="">全部阵营</option></select>
+        <select id="pkTroop"><option value="">全部基础兵种</option><option value="步">步兵</option><option value="骑">骑兵</option><option value="弓">弓兵</option></select>
+        <select id="pkAdv"><option value="">全部可转兵种</option></select>
+        <select id="pkSort"><option value="costAsc">COST 从低到高</option><option value="costDesc">COST 从高到低</option><option value="default">默认顺序</option></select>
+        <label class="pkcheck"><input type="checkbox" id="pkOnlyAvail"/>仅看可选</label>
+      </div>
+      <div class="pk-grid" id="pickerGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 详情弹层（武将 / 战法） -->
+<div class="modal sub hidden" id="detailModal">
+  <div class="panel">
+    <div class="ph"><b id="detailTitle">详情</b>
+      <button class="btn sm" data-close="detailModal">关闭</button></div>
+    <div class="pb" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- 增减伤明细弹层 -->
+<div class="modal sub hidden" id="modModal" style="z-index:84">
+  <div class="panel" style="width:min(460px,94vw)">
+    <div class="ph"><b id="modTitle">增减伤明细</b>
+      <button class="btn sm" data-close="modModal">关闭</button></div>
+    <div class="pb" id="modBody"></div>
+  </div>
+</div>
+
+<!-- 阵容详情配置弹层 -->
+<div class="modal hidden" id="teamEditorModal">
+  <div class="panel wide">
+    <div class="ph"><b id="teamEditorTitle">配置阵容</b>
+      <button class="btn sm" data-close="teamEditorModal">关闭</button></div>
+    <div class="pb" id="teamEditorBody"></div>
+    <div class="pf">
+      <button class="btn danger sm" id="btnDelEditing">删除阵容</button>
+      <button class="btn sm" data-loadedit="A">载入我方对战</button>
+      <button class="btn sm" data-loadedit="B">载入敌方对战</button>
+      <button class="btn primary" id="btnSaveTeam">保存阵容</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+const POS = ["前锋","中军","大营"];
+const S = {
+  meta:{}, heroes:[], heroMap:{}, skills:[], skillMap:{},
+  treasures:[], treasureMap:{}, treasureCatalog:[], catalogMap:{}, treasureGroups:{},
+  effects:null, templates:[], teams:[], editingTeam:null,
+  troopLib:{troops:[], commonTraits:{}}, troopTraitName:null, troopPicked:[],
+  teamA:emptyTeam(), teamB:emptyTeam(), teamCommandLevel:{A:10,B:10}, selTeamA:"", selTeamB:"",
+  finalAttrOn:{0:true,1:true,2:true},
+  heroFilter:{camp:"全部", sex:"全部", troops:[], adv:""},
+  skillFilter:{types:[], quals:[]},
+  treasureFilter:{types:[]},
+  simRunning:false,
+  brFieldCollapsed:localStorage.getItem("stzb_br_field_collapsed")==="1"
+};
+
+function emptySlot(){ return {position:"", heroId:null, level:50, advance:0,
+  troop:"", skills:[null,null], treasureId:null, troops:10000,
+  alloc:{atk:0,def:0,int:0,spd:0}}; }
+function emptyTeam(){ return POS.map(p=>({...emptySlot(), position:p})); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* ---------- 通用 ---------- */
+async function api(path, opt){
+  const r = await fetch(path, opt);
+  let d;
+  try{ d = await r.json(); }catch(_){ throw new Error("HTTP "+r.status); }
+  if(!r.ok) throw new Error(d.error || "HTTP "+r.status);
+  return d;
+}
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html!=null) e.innerHTML = html;
+  return e;
+}
+function fmt(n, d){ return Number(n||0).toFixed(d==null?1:d); }
+function fmtNum(v){ const x=Number(v||0); return Math.abs(x-Math.round(x))<1e-9 ? String(Math.round(x)) : x.toFixed(1).replace(/0+$/,""); }
+function pct(n){ return (n*100).toFixed(1)+"%"; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.add("hidden"), 3200);
+}
+function attrPointLimit(s, h){
+  const sex = (h && h.sex) || "男";
+  return Math.floor((Number(s.level)||50)/10) * (sex==="女"?15:10) + (Number(s.advance)||0)*10;
+}
+function attrAlloc(s){
+  if(!s.alloc || typeof s.alloc!=="object") s.alloc = {atk:0,def:0,int:0,spd:0};
+  return s.alloc;
+}
+function attrUsed(s){
+  const a = attrAlloc(s);
+  return ["atk","def","int","spd"].reduce((n,k)=>n+(Number(a[k])||0),0);
+}
+// ---- 网易官方部队加成：阵营加成（点将台）+ 兵种加成 ----
+// 阵营加成：点将台 L 级，2 同阵营四维 +(3%+0.5%L)，3 同阵营 +(5%+0.5%L)；满级 10 级为 8% / 10%
+// 兵种加成：同兵系 2 人 +5%、3 人 +10%，步→攻/防、骑→攻/速、弓→防/速
+// 两项均以面板属性为基准独立相加，再叠加宝物与兵种固有 / 特性属性修正
+const TROOP_BONUS_ATTRS = {"步":["atk","def"],"骑":["atk","spd"],"弓":["def","spd"]};
+const ATTR_KEYS = ["atk","def","int","spd"];
+function campBonusRate(n, lv){
+  n=Math.max(0,Math.min(3,Number(n)||0)); lv=Math.max(1,Math.min(10,Number(lv)||10));
+  return n<2 ? 0 : Number(((n===2?0.03:0.05)+0.005*lv).toFixed(4));
+}
+function troopBonusRate(n){
+  n=Math.max(0,Math.min(3,Number(n)||0));
+  return n<2 ? 0 : (n===2?0.05:0.10);
+}
+function teamBonus(slots, level){
+  const lv=Math.max(1,Math.min(10,Number(level)||10));
+  const campCounts={}, branchCounts={}, info=[];
+  (slots||[]).forEach(s=>{
+    const h=s&&s.heroId?S.heroMap[s.heroId]:null;
+    if(!h){info.push(null);return;}
+    const adv=s.troop?(S.troopLib.allTroops||[]).find(t=>t.name===s.troop):null;
+    const branch=adv?adv.branch:(h.troopBranch||{"步":"步","骑":"骑","弓":"弓"}[h.troop]||"");
+    info.push({camp:h.camp||"",branch});
+    if(h.camp) campCounts[h.camp]=(campCounts[h.camp]||0)+1;
+    if(branch) branchCounts[branch]=(branchCounts[branch]||0)+1;
+  });
+  const campActive={}, branchActive={};
+  Object.keys(campCounts).forEach(c=>{const r=campBonusRate(campCounts[c],lv); if(r>0) campActive[c]=r;});
+  Object.keys(branchCounts).forEach(b=>{
+    const r=troopBonusRate(branchCounts[b]);
+    if(r>0) branchActive[b]={rate:r,attrs:TROOP_BONUS_ATTRS[b]||[]};
+  });
+  const perSlot=info.map(x=>x?{
+    camp:x.camp, branch:x.branch, campRate:campActive[x.camp]||0,
+    troopRate:branchActive[x.branch]?branchActive[x.branch].rate:0,
+    troopAttrs:branchActive[x.branch]?branchActive[x.branch].attrs:[]
+  }:null);
+  return {level:lv,campCounts,branchCounts,campActive,branchActive,perSlot};
+}
+const CITY_ATTR_BONUS = 20;
+function treasureAttrBonus(slot){
+  const out={atk:0,def:0,int:0,spd:0};
+  const tr=resolveTreasure(slot&&slot.treasureId);
+  if(!tr||!tr.attrBonus) return out;
+  ATTR_KEYS.forEach(k=>{out[k]=Number(tr.attrBonus[k])||0;});
+  return out;
+}
+function treasureAttrRate(slot){
+  const out={atk:0,def:0,int:0,spd:0};
+  const tr=resolveTreasure(slot&&slot.treasureId);
+  if(!tr||!tr.attrRate) return out;
+  ATTR_KEYS.forEach(k=>{out[k]=Number(tr.attrRate[k])||0;});
+  return out;
+}
+function traitAttrBonus(slot, h){
+  const out={atk:0,def:0,int:0,spd:0};
+  if(!slot) return out;
+  const t=slot.troop||"";
+  if(t==="重步兵") out.spd-=15;
+  if(t==="轻骑兵") out.spd+=15;
+  if(t==="死士"){out.atk+=18;out.def+=18;out.int+=18;}
+  const picked=Array.isArray(slot.troopTraits)?slot.troopTraits:[];
+  if(picked.includes("利刃")){
+    let n=0;
+    const ms=h&&h.methodId?S.skillMap[Number(h.methodId)]:null;
+    if(ms&&ms.type!=="主动") n++;
+    (slot.skills||[]).forEach(id=>{const sk=S.skillMap[Number(id)]; if(sk&&sk.type!=="主动") n++;});
+    out.atk+=22*n;
+  }
+  if(picked.includes("地利")){
+    if(slot.position==="前锋") out.def+=24;
+    else if(slot.position==="中军"){out.def+=10;out.int+=10;}
+    else if(slot.position==="大营"){out.atk+=6;out.def+=6;out.int+=6;}
+  }
+  return out;
+}
+function calcContext(slots, level){
+  const inEditor = !!S.editingTeam;
+  const arr = slots || (inEditor ? S.editingTeam.slots : []);
+  const lv = level || (inEditor ? S.editingTeam.commandLevel : (S.teamCommandLevel.A||10));
+  return {arr, lv, tb:teamBonus(arr, lv)};
+}
+const trunc2 = v => Math.floor((Number(v)||0)*100 + 1e-9)/100;
+function calcDetail(h, slot, key, slots, level){
+  const ctx=calcContext(slots, level);
+  const init=h[key]||0, grow=h[key+"Grow"]||0;
+  // 基础面板 = 等级成长 + 自由属性点，阵营/兵种/宝物百分比均以此为基数，不含宝物固定值
+  const panel = init + grow*((slot.level||50)-1) + (Number(attrAlloc(slot)[key])||0);
+  const treasure = trunc2((treasureAttrBonus(slot)[key]||0) + trunc2(panel*(treasureAttrRate(slot)[key]||0)));
+  const idx=ctx.arr.findIndex(x=>x && (x===slot || (x.heroId&&x.heroId===slot.heroId&&x.position===slot.position)));
+  const b=idx>=0?ctx.tb.perSlot[idx]:null;
+  const campRate=b?b.campRate:0;
+  const troopRate=(b&&b.troopAttrs.includes(key))?b.troopRate:0;
+  const camp=trunc2(panel*campRate), troop=trunc2(panel*troopRate), trait=traitAttrBonus(slot,h)[key]||0;
+  const city=CITY_ATTR_BONUS;
+  return {panel,treasure,camp,troop,city,trait,
+          final:panel+treasure+camp+troop+city+trait,campRate,troopRate};
+}
+function calc(h, slot, key, slots, level){
+  return calcDetail(h,slot,key,slots,level).final;
+}
+function fmtBonus(v){ return Number((Number(v)||0).toFixed(2)); }
+function bonusDetailText(d){
+  const t=[];
+  if(Math.abs(d.troop)>0.05) t.push(`兵种 +${fmtBonus(d.troop)}`);
+  if(Math.abs(d.camp)>0.05) t.push(`阵营 +${fmtBonus(d.camp)}`);
+  if(Math.abs(d.treasure)>0.05) t.push(`宝物 ${d.treasure>0?"+":""}${fmtBonus(d.treasure)}`);
+  if(Math.abs(d.city)>0.05) t.push(`城池 +${fmtBonus(d.city)}`);
+  if(Math.abs(d.trait)>0.05) t.push(`兵种特性 ${d.trait>0?"+":""}${fmtBonus(d.trait)}`);
+  return t.length ? t.join(" · ") : "";
+}
+function troopSelectOptions(h, cur){
+  if(!h) return `<option value="">未选武将</option>`;
+  const opts = h.troopOptions||[];
+  const one = o=>{
+    const val = o.advanced ? o.name : "";
+    const sel = (cur===val) || (!cur && !o.advanced) ? "selected" : "";
+    return `<option value="${esc(o.name)}" data-val="${esc(val)}" data-adv="${o.advanced?1:0}" ${sel}>${esc(o.name)}</option>`;
+  };
+  const base = opts.filter(o=>!o.advanced), adv = opts.filter(o=>o.advanced);
+  return `<optgroup label="基础兵种">${base.map(one).join("")}</optgroup>` +
+    (adv.length ? `<optgroup label="高级兵种">${adv.map(one).join("")}</optgroup>` : "");
+}
+const SKILL_TYPE_ORDER = {"指挥":0,"被动":1,"主动":2,"追击":3};
+const SKILL_QUALITY_ORDER = {"S":0,"A":1,"B":2};
+function skillLabel(s){
+  return s ? `[${s.quality}/${s.type}] ${s.name}` : "— 不带 —";
+}
+function skillPickerHtml(cur, ctx){
+  const s = cur ? S.skillMap[Number(cur)] : null;
+  return `<div class="ss" data-ss='${esc(JSON.stringify(ctx))}' data-cur="${cur||""}">
+    <input type="text" class="ss-in" value="${esc(skillLabel(s))}" placeholder="搜索战法…"
+      autocomplete="off" data-selected="1"/>
+    <div class="ss-pop hidden"></div></div>`;
+}
+function renderSkillPop(box, kw){
+  const q = (kw||"").trim().toLowerCase();
+  const sorted = [...S.skills].sort((a,b)=>
+    ((SKILL_TYPE_ORDER[a.type]??9)-(SKILL_TYPE_ORDER[b.type]??9)) ||
+    ((SKILL_QUALITY_ORDER[a.quality]??9)-(SKILL_QUALITY_ORDER[b.quality]??9)) ||
+    a.name.localeCompare(b.name,"zh"));
+  const list = sorted.filter(s=>!q || s.name.toLowerCase().includes(q) ||
+    (s.type||"").includes(q) || (s.quality||"").toLowerCase()===q ||
+    (s.descLevel1||"").toLowerCase().includes(q));
+  const cur = Number(box.dataset.cur)||0;
+  const pop = box.querySelector(".ss-pop");
+  pop.innerHTML = `<div class="ss-item ${cur===0?"on":""}" data-sid="0">— 不带 —</div>` +
+    list.map(s=>`<div class="ss-item ${cur===s.id?"on":""}" data-sid="${s.id}" title="${esc(s.descLevel1||"")}">
+      <span class="ss-q q${esc(s.quality)}">${esc(s.quality)}</span><span class="ss-t">${esc(s.type)}</span>
+      <span class="ss-n">${esc(s.name)}</span></div>`).join("") +
+    (list.length ? "" : `<div class="ss-none">未找到匹配战法</div>`);
+  pop.classList.remove("hidden");
+}
+function closeSkillPops(except){
+  document.querySelectorAll(".ss").forEach(box=>{
+    if(box===except) return;
+    box.querySelector(".ss-pop").classList.add("hidden");
+    const inp = box.querySelector(".ss-in");
+    inp.value = skillLabel(Number(box.dataset.cur) ? S.skillMap[Number(box.dataset.cur)] : null);
+    inp.dataset.selected = "1";
+  });
+}
+document.addEventListener("focusin", e=>{
+  const inp = e.target.closest(".ss-in");
+  if(!inp){ if(!e.target.closest(".ss")) closeSkillPops(); return; }
+  const box = inp.closest(".ss");
+  closeSkillPops(box);
+  if(inp.dataset.selected==="1"){
+    inp.value = "";
+    inp.dataset.selected = "";
+    inp.placeholder = "搜索战法名称 / 类型 / 品质…";
+  }
+  renderSkillPop(box, inp.value);
+});
+document.addEventListener("input", e=>{
+  const inp = e.target.closest(".ss-in");
+  if(!inp) return;
+  inp.dataset.selected = "";
+  renderSkillPop(inp.closest(".ss"), inp.value);
+});
+document.addEventListener("keydown", e=>{
+  const inp = e.target.closest(".ss-in");
+  if(!inp) return;
+  if(e.key==="Escape"){ closeSkillPops(); inp.blur(); }
+  else if(e.key==="Enter"){
+    const first = inp.closest(".ss").querySelector(".ss-pop .ss-item");
+    if(first){ e.preventDefault(); first.click(); }
+  }
+});
+document.addEventListener("click", e=>{
+  const item = e.target.closest(".ss-item");
+  if(item){
+    const box = item.closest(".ss"), ctx = JSON.parse(box.dataset.ss);
+    const val = Number(item.dataset.sid) || null;
+    if(ctx.scope==="battle"){
+      const arr = ctx.side==="A" ? S.teamA : S.teamB;
+      arr[ctx.i].skills[ctx.idx] = val;
+      renderTeam(ctx.side);
+    }else{
+      S.editingTeam.slots[ctx.i].skills[ctx.idx] = val;
+      const wrap = document.getElementById("edSlots");
+      const old = wrap.querySelector(`[data-eslot="${ctx.i}"]`);
+      if(old){
+        old.outerHTML = renderEditorSlot(S.editingTeam.slots[ctx.i], ctx.i);
+        bindOneSlot(wrap.querySelector(`[data-eslot="${ctx.i}"]`));
+      }
+      refreshAllEditorAttrs();
+    }
+    return;
+  }
+  if(!e.target.closest(".ss")) closeSkillPops();
+});
+function treasureAttrText(t){
+  if(!t) return "";
+  const a = [];
+  if(t.forge) a.push("锻造·" + t.forge.name);
+  const e = t.enhance || [0,0];
+  if((e[0]||0) + (e[1]||0) > 0) a.push(`强化${e[0]||0}+${e[1]||0}`);
+  return a.join("，");
+}
+const TREASURE_TYPE_ORDER = {"刀":0,"剑":1,"长兵":2,"弓":3,"扇":4,"其他":5};
+function sortedTreasures(){
+  return [...(S.treasures||[])].sort((a,b)=>
+    ((TREASURE_TYPE_ORDER[a.type]??9)-(TREASURE_TYPE_ORDER[b.type]??9)) ||
+    (a.name||"").localeCompare(b.name||"","zh") ||
+    String(a.uid||"").localeCompare(String(b.uid||"")));
+}
+function resolveTreasure(val){
+  if(val===null || val===undefined || val==="") return null;
+  const s=String(val);
+  if(S.treasureMap[s]) return S.treasureMap[s];
+  const tid=Number(s);
+  if(Number.isFinite(tid)){
+    const hit=sortedTreasures().find(t=>Number(t.id)===tid);
+    if(hit) return hit;
+  }
+  return null;
+}
+function treasureOptions(cur, onlyConfigured, level){
+  const lv = Number(level||50);
+  const list = sortedTreasures().filter(t=>(!onlyConfigured || t.configured)
+    && lv >= Number(t.conditionLevel||20));
+  const curT = resolveTreasure(cur);
+  return `<option value="">不装备</option>` + list.map(t=>{
+    const a = t.configured ? treasureAttrText(t) : "";
+    const sel = curT && String(curT.uid)===String(t.uid) ? "selected" : "";
+    return `<option value="${esc(t.uid)}" ${sel}>${esc(t.label||t.name)}（${esc(t.type)}）${a?"（"+esc(a)+"）":""}</option>`;
+  }).join("");
+}
+function starLabel(a){
+  return `${Number(a||0)}★`;
+}
+
+/* ---------- 侧边栏收缩 / 手机抽屉 ---------- */
+function initSidebar(){
+  if(localStorage.getItem("stzb_side_collapsed")==="1") document.body.classList.add("collapsed");
+  document.getElementById("sideToggle").addEventListener("click", ()=>{
+    document.body.classList.toggle("collapsed");
+    localStorage.setItem("stzb_side_collapsed", document.body.classList.contains("collapsed") ? "1" : "0");
+  });
+  document.getElementById("btnMenu").addEventListener("click", ()=>document.body.classList.toggle("drawer"));
+  document.getElementById("sideMask").addEventListener("click", ()=>document.body.classList.remove("drawer"));
+  document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.jump)));
+}
+function switchPage(p){
+  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on", x.dataset.page===p));
+  ["battle","teams","heroes","skills","treasures","troops"].forEach(k=>{
+    document.getElementById("page-"+k).classList.toggle("hidden", k!==p);
+  });
+  document.body.classList.remove("drawer");
+  if(p==="teams") renderTeams();
+  if(p==="heroes") renderHeroes();
+  if(p==="skills") renderSkills();
+  if(p==="treasures") renderTreasures();
+  if(p==="troops") renderTroops();
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
+document.querySelectorAll("[data-close]").forEach(b=>{
+  b.addEventListener("click", ()=>document.getElementById(b.dataset.close).classList.add("hidden"));
+});
+
+/* ---------- 初始化 ---------- */
+async function boot(){
+  initSidebar();
+  try{
+    S.meta = await api("/api/meta");
+    document.getElementById("metaBox").innerHTML =
+      `武将 <b style="color:var(--gold2)">${S.meta.heroes}</b><br/>战法 <b style="color:var(--gold2)">${S.meta.skills}</b><br/>`+
+      `稀世宝物 <b style="color:var(--gold2)">${S.meta.treasures}</b><br/>效果种类 <b style="color:var(--gold2)">${S.meta.effects}</b>`;
+    const [heroes, skills, treasures, catalog, treasureCfg, tpl, teams, troopLib] = await Promise.all([
+      api("/api/heroes"), api("/api/skills"), api("/api/treasures"), api("/api/treasure-catalog"),
+      api("/api/treasure-config"), api("/api/templates"), api("/api/teams"), api("/api/troops")
+    ]);
+    S.heroes = heroes; S.heroMap = Object.fromEntries(heroes.map(h=>[h.id,h]));
+    S.skills = skills; S.skillMap = Object.fromEntries(skills.map(s=>[s.id,s]));
+    S.treasures = treasures; S.treasureMap = Object.fromEntries(treasures.map(t=>[String(t.uid),t]));
+    S.treasureCatalog = catalog || []; S.catalogMap = Object.fromEntries(S.treasureCatalog.map(t=>[t.id,t]));
+    S.treasureGroups = treasureCfg.groups || {};
+    S.troopLib = troopLib || {troops:[], allTroops:[], commonTraits:{}};
+    refreshTroopNameOptions("");
+    S.templates = tpl || [];
+    S.teams = teams || [];
+    document.getElementById("heroSub").textContent =
+      `仅显示五星武将 · 共 ${heroes.length} 名 · 标注性别与官方可转高级兵种（男将每10级+10属性点 / 女将+15）`;
+    document.getElementById("skillSub").textContent =
+      `可拆解与典籍/典藏战法 · 共 ${skills.length} 个，数值按 1 级 → 10 级范围展示`;
+    document.getElementById("treasureSub").textContent = `仅展示稀世阶段效果 · 共 ${treasures.length} 件`;
+    renderTeamLoaders();
+    renderBattle();
+    const initPage = (location.hash||"").replace("#","") || location.pathname.replace(/^\//,"");
+    if(["battle","teams","heroes","skills","treasures","troops"].includes(initPage)) switchPage(initPage);
+  }catch(e){
+    document.getElementById("metaBox").textContent = "载入失败：" + e.message;
+  }
+}
+function applyTeam(side, slots){
+  const arr = side==="A" ? S.teamA : S.teamB;
+  const fresh = emptyTeam();
+  (slots||[]).forEach((s,i)=>{
+    if(!s || i>2) return;
+    let alloc = s.alloc ? {...s.alloc} : null;
+    if(!alloc){
+      const h = s.heroId ? S.heroMap[s.heroId] : null;
+      const each = h ? attrPointLimit(s, h)/4 : 0;
+      alloc = {atk:each, def:each, int:each, spd:each};
+    }
+    fresh[i] = {position:POS[i], heroId:s.heroId||null, level:s.level||50,
+      advance:s.advance||0, troop:s.troop||"", treasureId:s.treasureId||null,
+      skills:[s.skills?.[0]||null, s.skills?.[1]||null], troops:s.troops||10000,
+      alloc, troopTraits:Array.isArray(s.troopTraits)?[...s.troopTraits]:undefined};
+  });
+  if(side==="A") S.teamA = fresh; else S.teamB = fresh;
+}
+function renderTeamLoaders(){
+  const saved = S.teams.filter(t=>(t.slots||[]).some(s=>s.heroId));
+  ["A","B"].forEach(side=>{
+    const sel = document.getElementById("loadTeam"+side);
+    const opts = `<option value="">请选择阵容</option>` +
+      (saved.length ? `<optgroup label="阵容库">${saved.map(t=>`<option value="t${t.id}">${esc(t.name)}</option>`).join("")}</optgroup>` : "") +
+      (S.templates.length ? `<optgroup label="示例模板">${S.templates.map((t,i)=>`<option value="p${i}">${esc(t.name)}</option>`).join("")}</optgroup>` : "");
+    if(sel.innerHTML !== opts) sel.innerHTML = opts;
+    const cur = side==="A" ? S.selTeamA : S.selTeamB;
+    if(cur && [...sel.options].some(o=>o.value===cur)) sel.value = cur;
+    else if(saved.length) selectTeam(side, "t"+saved[side==="A"?0:Math.min(1,saved.length-1)].id, true);
+  });
+}
+function selectTeam(side, v, silent){
+  const sel = document.getElementById("loadTeam"+side);
+  let t = null;
+  if(v && v.startsWith("t")) t = S.teams.find(x=>x.id===Number(v.slice(1)));
+  else if(v && v.startsWith("p")) t = S.templates[Number(v.slice(1))];
+  if(!t) return;
+  if(side==="A") S.selTeamA = v; else S.selTeamB = v;
+  if(sel) sel.value = v;
+  const lv = t.commandLevel || 10;
+  S.teamCommandLevel[side] = lv;
+  applyTeam(side, t.slots);
+  renderTeam(side);
+  if(!silent) toast(`已选择「${t.name}」为${side==="A"?"我方":"敌方"}`);
+}
+document.querySelectorAll("[data-loadside]").forEach(sel=>{
+  sel.addEventListener("change", ()=>{ if(sel.value) selectTeam(sel.dataset.loadside, sel.value); });
+});
+
+/* ---------- 对战页渲染 ---------- */
+function renderBattle(){ renderTeam("A"); renderTeam("B"); }
+function renderTeam(side){
+  const arr = side==="A" ? S.teamA : S.teamB;
+  const box = document.getElementById("slots"+side);
+  let cost = 0;
+  box.innerHTML = arr.map((slot, i)=>{
+    const h = slot.heroId ? S.heroMap[slot.heroId] : null;
+    if(h) cost += h.cost;
+    if(!h) return `<div class="pt-h"><div class="nm">${POS[i]} · 未配置</div></div>`;
+    const tr = slot.troop || h.troop || "";
+    return `<div class="pt-h">
+      <img src="${h.imgSmall}" loading="lazy" onerror="this.style.opacity=.2"/>
+      <div style="min-width:0"><div class="nm">${esc(h.name)} <span class="muted" style="font-weight:400">${POS[i]} · Lv.${slot.level} · ${Number(slot.advance||0)}★</span></div>
+        <div class="mt">${esc(h.camp)} · ${esc(tr)} · C${h.cost}${slot.treasureId?" · "+esc((S.treasureMap[slot.treasureId]||{}).name||"宝物"):""}</div></div>
+    </div>`;
+  }).join("");
+  document.getElementById("cost"+side).textContent = `COST ${fmt(cost,1)} · 点将台 Lv.${S.teamCommandLevel[side]||10}`;
+}
+
+/* ---------- 选武将（COST ≤ 10 / 不重复 / 多维过滤） ---------- */
+const MAX_COST = 10;
+let pickCtx = null;
+function initPickerFilters(){
+  const camp = document.getElementById("pkCamp");
+  if(camp.options.length <= 1){
+    [...new Set(S.heroes.map(h=>h.camp))].sort().forEach(c=>camp.add(new Option(c, c)));
+  }
+  const adv = document.getElementById("pkAdv");
+  if(adv.options.length <= 1){
+    const sel = new Set(S.troopLib.selectableTroops||[]);
+    [...new Set(S.heroes.flatMap(h=>h.troopAvailableList||[]))]
+      .filter(t=>!sel.size || sel.has(t)).sort().forEach(t=>adv.add(new Option(t, t)));
+  }
+}
+function pickerSlots(){
+  return pickCtx.mode==="team" ? S.editingTeam.slots : (pickCtx.side==="A" ? S.teamA : S.teamB);
+}
+function openHeroPicker(ctx){
+  pickCtx = ctx;
+  initPickerFilters();
+  const title = ctx.mode==="team"
+    ? `为阵容「${POS[ctx.i]}」选择武将`
+    : `选择 ${ctx.side==="A"?"我方":"敌方"} · ${POS[ctx.i]}`;
+  document.getElementById("pickerTitle").textContent = title;
+  document.getElementById("pickerModal").classList.remove("hidden");
+  document.getElementById("pickerSearch").value = "";
+  renderPicker();
+}
+["pickerSearch","pkCamp","pkTroop","pkAdv","pkSort","pkOnlyAvail"].forEach(id=>{
+  const e = document.getElementById(id);
+  e.addEventListener(e.type==="checkbox" ? "change" : "input", ()=>renderPicker());
+});
+document.getElementById("pickerModal").addEventListener("click", e=>{
+  if(e.target.id === "pickerModal") e.currentTarget.classList.add("hidden");
+});
+function renderPicker(){
+  if(!pickCtx) return;
+  const slots = pickerSlots();
+  const usedNames = new Set(slots.filter((s,i)=>i!==pickCtx.i && s.heroId).map(s=>S.heroMap[s.heroId]?.name).filter(Boolean));
+  const usedCost = slots.reduce((n,s,i)=> i!==pickCtx.i && s.heroId ? n+Number(S.heroMap[s.heroId]?.cost||0) : n, 0);
+  const remain = Math.round((MAX_COST - usedCost)*10)/10;
+  const q = document.getElementById("pickerSearch").value.trim();
+  const camp = document.getElementById("pkCamp").value;
+  const troop = document.getElementById("pkTroop").value;
+  const adv = document.getElementById("pkAdv").value;
+  const sort = document.getElementById("pkSort").value;
+  const onlyAvail = document.getElementById("pkOnlyAvail").checked;
+  const reason = h => usedNames.has(h.name) ? "已在队中"
+    : (usedCost + Number(h.cost) > MAX_COST + 1e-9 ? "COST 超出" : "");
+  let list = S.heroes.filter(h=>{
+    if(q && !h.name.includes(q)) return false;
+    if(camp && h.camp!==camp) return false;
+    if(troop && h.troop!==troop) return false;
+    if(adv && !(h.troopAvailableList||[]).includes(adv)) return false;
+    return true;
+  });
+  if(sort==="costAsc") list.sort((a,b)=>a.cost-b.cost || a.id-b.id);
+  else if(sort==="costDesc") list.sort((a,b)=>b.cost-a.cost || a.id-b.id);
+  const avail = list.filter(h=>!reason(h)).length;
+  document.getElementById("pickerBar").innerHTML =
+    `已选 <b>${slots.filter(s=>s.heroId).length}/3</b> 将 · 已用 COST <b>${fmt(usedCost,1)} / ${MAX_COST}</b>（剩余 <b>${fmt(remain,1)}</b>）`+
+    ` · 匹配 <b>${list.length}</b> 名，可选 <b>${avail}</b> 名 · 同队武将不可重复`;
+  const cards = list.map(h=>{
+    const block = reason(h);
+    if(block && onlyAvail) return "";
+    return `<div class="pk ${block?"disabled":""}" data-hid="${h.id}">
+      <img src="${h.imgSmall}" loading="lazy" onerror="this.style.opacity=.15"/>
+      <div>${esc(h.name)}<small>${esc(h.camp)}·${esc(h.troop)} C${h.cost}</small>${block?`<em>${block}</em>`:""}</div></div>`;
+  }).join("");
+  const g = document.getElementById("pickerGrid");
+  g.innerHTML = cards || `<div class="empty" style="grid-column:1/-1">没有匹配的武将</div>`;
+  g.querySelectorAll("[data-hid]").forEach(x=>{
+    x.addEventListener("click", ()=>{
+      const id = Number(x.dataset.hid);
+      const block = reason(S.heroMap[id]);
+      if(block){ toast(block); return; }
+      if(pickCtx.mode==="team"){
+        const s = S.editingTeam.slots[pickCtx.i];
+        s.heroId = id; s.troop = ""; s.skills = [null,null]; s.treasureId = null;
+        renderTeamEditor();
+      }else{
+        const arr = pickCtx.side==="A" ? S.teamA : S.teamB;
+        arr[pickCtx.i].heroId = id; arr[pickCtx.i].troop = "";
+        const each = attrPointLimit(arr[pickCtx.i], S.heroMap[id])/4;
+        arr[pickCtx.i].alloc = {atk:each, def:each, int:each, spd:each};
+        arr[pickCtx.i].troopTraits = undefined;
+        renderTeam(pickCtx.side);
+      }
+      document.getElementById("pickerModal").classList.add("hidden");
+    });
+  });
+}
+
+/* ---------- 对战：双页签 / 批量模拟 / 单次战报 ---------- */
+let BTAB = "sim";
+function setBattleTab(t){
+  BTAB = t;
+  document.querySelectorAll(".btab").forEach(b=>b.classList.toggle("on", b.dataset.btab===t));
+  document.getElementById("btab-sim").classList.toggle("hidden", t!=="sim");
+  document.getElementById("btab-single").classList.toggle("hidden", t!=="single");
+  document.getElementById("btnSim").classList.toggle("primary", t==="sim");
+  document.getElementById("btnSingle").classList.toggle("primary", t==="single");
+}
+document.querySelectorAll(".btab").forEach(b=>b.addEventListener("click",()=>setBattleTab(b.dataset.btab)));
+document.getElementById("btnBattleRules").addEventListener("click", ()=>{
+  document.getElementById("rulesBody").innerHTML = `
+    <h4>战斗时间轴</h4><div>战前准备阶段（必然事件） → 战前准备回合（指挥战法） → 正式回合 1~8 → 结果判定</div>
+    <h4>战前准备阶段（按网易顺序）</h4>
+    <ol><li>5.1 双方阵容与兵力</li><li>5.2 城池设施加成（四大营满级四维各 +20；点将台等级；满级额外效果：疾风营首回合全体速度+10、铁壁营单体免疫首次伤害、军机营首回合单体洞察、尚武营单体首次攻击无视相克）</li>
+      <li>5.3 阵营加成（2 同阵营 3%+0.5%×点将台等级，3 同阵营 5%+0.5%×等级）</li>
+      <li>5.4 称号加成（官网 army_extra 42 组武将组合，按星级构成给固定属性，不参与百分比放大）</li>
+      <li>5.5 兵种加成（同兵系 2 人 +5%、3 人 +10%）</li>
+      <li>5.6 宝物效果（固定值与百分比分开，百分比以基础面板为基数）</li>
+      <li>5.7 兵种固有属性与兵种特性（重步 −15 速度 / 轻骑 +15 速度 / 死士 +18 / 利刃 / 地利 24·10·6）</li>
+      <li>5.8 被动战法（全部必然生效，按战法栏顺序）</li></ol>
+    <h4>正式回合行动顺序与阶段</h4>
+    <div>先手组按速度降序 → 无先手组按速度降序 → 同速按「攻方大营→中军→前锋→守方前锋→中军→大营」；回合内速度变化不改变本回合顺序。</div>
+    <div>每回合：回合开始（持续伤害/状态倒计时/叠加） → 逐武将「主动战法 → 普攻（命中后反击，随后分兵与追击）」；普攻被规避后不触发分兵与追击。</div>
+    <h4>战法类型顺序与优先级</h4>
+    <div><code>被动 → 指挥 → 主动 → 普攻 → 追击</code>；准备回合支持 1~2 回合准备；同类按战法栏从左到右。</div>
+    <h4>士气与状态冲突（官网口径）</h4>
+    <div>初始士气 110，100 为基准 ×1.000，100 以上每点 +0.6%（110→+6.0%、130→+18.0%、160→+36.0%），100 以下按实测锚点线性插值，60 以下 / 160 以上士气忽略（×1.000）；同时作用于战法发动率、战法几率增益与效果生效几率，宝物发动率增益不受士气增幅。士气档位：≥100「士气高昂」、80~100「士气一般」、&lt;80「士气低落」，移除士气如虹。战斗内士气变化可叠加、无冲突、镇静/看破无法清除、战末恢复战前（相关战法如强军猛进、心战为上、谋议宏图、徽言龙凤、广陵绝唱、及锋而试等）；自身兵力低于敌军总兵力 8% 时陷入士气低落（士气=0），全部战法不生效。</div>
+    <h4>受属性影响口径（官网逐战法隐藏增长率）</h4>
+    <div>描述中的「（受攻击/防御/谋略/速度属性影响）」没有统一公式：物理伤害率默认不受属性影响（令明负榇受速度、鹤翼分兵受谋略为例外）；策略伤害率＝基础伤害率（谋略=80）+ 伤害率增长率×(施法者谋略−80)，每个战法的增长率不同。逐条阈值公式＝<code>实际值 = 初始值 + 增长率 × (当前主属性 − 基准属性)</code>，按四舍五入取整（1 个百分点）或保留一位小数取舍；官网已校准优先（锋矢基准速度 100、方圆防御 95、攻其不备速度 80、驱虎吞狼/众谋不懈谋略 80），其余基准默认 80。图片 106 行中 85 行有明确增长率，已全部拆为独立 EffectSpec 行并参与结算（含 6 条官网校准：44 行新增独立效果行、2 行改挂既有人工行、39 行直挂原效果行；支持百分点/绝对点/概率三类缩放及四舍五入取整/保留一位小数）；奉令护蜀普攻伤害初始值以官网 35.0% 为准；徽言龙凤 0.025%、疲兵沮意 0.050%、裸衣鏖战 0.125% 3 条同档初估增长率已由用户确认采用。规则唯一出处为 <code>catalog/rules.json.attrInfluence.thresholdTable</code>，拆分映射见 <code>split_composite_effects.py</code> 与 <code>data/effect_manual.json</code>；其余未确认条文按描述基础值结算（不臆造缩放），清单见 data/attr_influence_pending.json；结算流水记录每条影响的属性、当前值、初始/实际值与倍率。</div>
+    <h4>战法格、觉醒与弓骑兵</h4>
+    <div>战法格默认 2 个，武将默认全觉醒；弓骑兵默认可选弓兵与骑兵通用战法，无其他额外逻辑。地形天气忽略（固定非建筑领地）；政策/资源类效果忽略。</div>
+    <h4>宝物强化锻造与复杂触发</h4>
+    <div>稀世宝物强化 0~10 级（1~5 级仅第 1 条，6~10 级可选第 1/2 条，满 10 激活不可强化第 3 词条与锻造效果），锻造需 10 级并在官方区间淬火固定；42 件宝物 220 条词条已按 EffectSpec 结构化 214 条（含 23 条复杂触发，余 6 条政策/资源类按约定忽略）。</div>
+    <div>规避/洞察/援护/分兵/先手/连击/反击/挑衅不可叠加；同类战法同种增减伤与持续伤害按数值替换，仅明确「每回合叠加」的效果逐回合累加；洞察免疫混乱、犹豫、怯战、暴走与挑衅；援护无视距离，挑衅优先于援护。</div>
+    <h4>胜负与统计口径</h4>
+    <div>以大营兵力归 0 判胜负（敌方大营 0 我方胜 / 己方大营 0 我方败 / 同时 0 同归于尽），8 回合双方大营均未破判平。</div>
+    <div>战损交换比 = 敌方总损失兵力 ÷ 我方总损失兵力；前 3 / 前 4 回合胜概率 = 第 1~3 / 1~4 回合内结束且我方胜的占比。</div>
+    <h4>战法建模与规则热补丁</h4>
+    <div>全局数值唯一出处 <code>SQLite · catalog_rule</code>（导入自 <code>catalog/rules.json</code>），COST 上限、相克特例、士气、状态冲突、伤兵与低兵力阈值均可热补丁即时生效；战法库已补齐 323 条（含全部 5★主战法与可拆战法），效果当前由官方描述解析，后续逐条编译为 EffectSpec。</div>
+    <div>兵种通用特性「直射」按距离每+1减伤2%、「散射」首次普攻40%分兵；21 个高级兵种专属特性已全量补齐并按官网公告结算。</div>
+    <h4>数据存储（SQLite）</h4>
+    <div>运行库 <code>data/stzb.sqlite3</code>：Catalog 官方目录、Instance 阵容与宝物实例、Calibration 规则补丁、Output 每次战报与模拟统计统一落库；<code>/api/db/stats</code> 可查各表行数与数据版本，<code>/api/db/reports</code> 可回看历史战报。</div>`;
+  document.getElementById("rulesModal").classList.remove("hidden");
+});
+function battlePayload(){
+  const payloadOf = arr=>arr.map(s=>({
+    heroId:s.heroId, level:s.level, advance:s.advance,
+    position:s.position, alloc:s.alloc||undefined, troopTraits:s.troopTraits||undefined,
+    troop:s.troop || (S.heroMap[s.heroId] ? S.heroMap[s.heroId].troop : ""),
+    skills:s.skills.filter(Boolean), treasureId:s.treasureId, troops:s.troops
+  }));
+  const seedRaw = document.getElementById("seed").value;
+  return {
+    teamA:payloadOf(S.teamA), teamB:payloadOf(S.teamB),
+    commandLevelA: S.teamCommandLevel.A||10, commandLevelB: S.teamCommandLevel.B||10,
+    skillLevel: Number(document.getElementById("skillLevel").value),
+    seed: seedRaw ? Number(seedRaw) : null,
+    iterations: Number(document.getElementById("iterations").value),
+    terrain: "nonBuilding",
+    defender: document.getElementById("battleDefender").value
+  };
+}
+function checkBattleReady(){
+  if(S.teamA.some(s=>!s.heroId) || S.teamB.some(s=>!s.heroId)){
+    document.getElementById("simHint").textContent = "请先在阵容库配置阵容，并在此选择对阵双方";
+    return false;
+  }
+  return true;
+}
+const postJSON = (url, body)=>api(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+document.getElementById("btnSim").addEventListener("click", async ()=>{
+  if(S.simRunning || !checkBattleReady()) return;
+  setBattleTab("sim");
+  S.simRunning = true;
+  const btn = document.getElementById("btnSim"), hint = document.getElementById("simHint");
+  btn.disabled = true; btn.textContent = "模拟中…";
+  try{
+    const p = battlePayload();
+    const total = p.iterations, batchSize = 10000;
+    const agg = {iterations:total, seed:p.seed, winA:0, winB:0, draw:0, rounds:0,
+      lossA:0, lossB:0, dmgA:0, dmgB:0, win3A:0, win4A:0, win3B:0, win4B:0};
+    for(let done=0; done<total; done+=batchSize){
+      const n = Math.min(batchSize, total-done);
+      const r = await postJSON("/api/simulate", {...p, iterations:n,
+        seed: p.seed==null ? null : p.seed + done*1000003});
+      agg.winA += r.winRateA*n; agg.winB += r.winRateB*n; agg.draw += r.drawRate*n;
+      agg.rounds += r.avgRounds*n; agg.lossA += r.avgLossA*n; agg.lossB += r.avgLossB*n;
+      agg.dmgA += r.avgDmgA*n; agg.dmgB += r.avgDmgB*n;
+      agg.win3A += r.winRateByRound3A*n; agg.win4A += r.winRateByRound4A*n;
+      agg.win3B += r.winRateByRound3B*n; agg.win4B += r.winRateByRound4B*n;
+      hint.textContent = `模拟中 ${Math.min(done+n,total).toLocaleString()} / ${total.toLocaleString()}…`;
+    }
+    const N = total;
+    renderResult({iterations:N, seed:p.seed,
+      winRateA:agg.winA/N, winRateB:agg.winB/N, drawRate:agg.draw/N,
+      avgRounds:agg.rounds/N, avgLossA:agg.lossA/N, avgLossB:agg.lossB/N,
+      avgDmgA:agg.dmgA/N, avgDmgB:agg.dmgB/N,
+      damageExchangeRatio: agg.lossA>0.001 ? Math.min(999, agg.lossB/agg.lossA) : 999,
+      winRateByRound3A:agg.win3A/N, winRateByRound4A:agg.win4A/N,
+      winRateByRound3B:agg.win3B/N, winRateByRound4B:agg.win4B/N});
+    hint.textContent = `已完成 ${N.toLocaleString()} 次对战模拟`;
+  }catch(e){ hint.textContent = "模拟失败：" + e.message; }
+  finally{ S.simRunning = false; btn.disabled = false; btn.textContent = "开始对战模拟"; }
+});
+function renderResult(r){
+  const box = document.getElementById("resultBox");
+  box.classList.remove("hidden");
+  const wa = r.winRateA, wb = r.winRateB, wd = r.drawRate;
+  const verdict = wa>0.65 ? "我方优势明显" : wa>0.55 ? "我方略有优势"
+    : wb>0.65 ? "敌方优势明显" : wb>0.55 ? "敌方略有优势" : "双方势均力敌";
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <h3 style="margin:0;font-size:15px">对战模拟结果</h3>
+      <span class="muted" style="font-size:12px">${r.iterations.toLocaleString()} 次 · 结论：<b style="color:var(--gold2)">${verdict}</b></span>
+    </div>
+    <div class="winbar">
+      <i class="winA" style="width:${wa*100}%"></i><i class="winD" style="width:${wd*100}%"></i><i class="winB" style="width:${wb*100}%"></i>
+    </div>
+    <div class="kpi">
+      <div class="box"><div class="k">我方胜率</div><div class="v a mono">${pct(wa)}</div></div>
+      <div class="box"><div class="k">战平概率</div><div class="v d mono">${pct(wd)}</div></div>
+      <div class="box"><div class="k">战败概率</div><div class="v b mono">${pct(wb)}</div></div>
+    </div>
+    <div class="kpi2">
+      <div class="box"><div class="k">战损交换比<br/><small>敌损 ÷ 我损</small></div><div class="v mono">${fmt(r.damageExchangeRatio,2)}</div></div>
+      <div class="box"><div class="k">前 3 回合胜概率</div><div class="v mono">${pct(r.winRateByRound3A)}</div></div>
+      <div class="box"><div class="k">前 4 回合胜概率</div><div class="v mono">${pct(r.winRateByRound4A)}</div></div>
+      <div class="box"><div class="k">平均回合</div><div class="v mono">${fmt(r.avgRounds,2)}</div></div>
+      <div class="box"><div class="k">我方平均战损</div><div class="v mono">${Math.round(r.avgLossA).toLocaleString()}</div></div>
+      <div class="box"><div class="k">敌方平均战损</div><div class="v mono">${Math.round(r.avgLossB).toLocaleString()}</div></div>
+    </div>`;
+}
+document.getElementById("btnSingle").addEventListener("click", async ()=>{
+  if(S.simRunning || !checkBattleReady()) return;
+  setBattleTab("single");
+  const btn = document.getElementById("btnSingle"), hint = document.getElementById("simHint");
+  btn.disabled = true; btn.textContent = "对战中…"; hint.textContent = "";
+  try{
+    const p = battlePayload();
+    const r = await postJSON("/api/battle/single", {...p, seed:p.seed});
+    renderSingle(r);
+    hint.textContent = `单次对战完成 · ${r.endRound} 回合`;
+  }catch(e){ hint.textContent = "对战失败：" + e.message; }
+  finally{ btn.disabled = false; btn.textContent = "开始单次对战"; }
+});
+function brTeamName(slots, fallback){
+  const k = (slots||[]).map(s=>`${s.heroId}:${s.position}`).join("|");
+  const t = (S.teams||[]).find(x=>(x.slots||[]).map(s=>`${s.heroId}:${s.position}`).join("|")===k);
+  return t ? t.name : fallback;
+}
+function brDetailHtml(r, tab){
+  if(!["heroStat","skillStat"].includes(tab)) tab = "log";
+  const groups = {};
+  (r.events||[]).forEach(e=>{ const k=Number(e.round)||0; (groups[k] ||= []).push(e); });
+  const rounds = Object.keys(groups).map(Number).sort((a,b)=>a-b);
+  const modStore = [];
+  const renderBrLine = e=>{
+    if(e.cls==="phase" && e.stage==="战前准备") return "";
+    let txt = esc(e.text||"");
+    if(e.cls==="modline" && e.modInfo){
+      const idx = modStore.push(e.modInfo) - 1;
+      txt = txt.replace(/(\d+)%/, (m,p)=>`<span class="modlink" data-mod="${idx}">${p}%</span>`);
+    }
+    const tip = e.timing?` title="阶段:${esc(e.phase||"")} · 关联战法时机:${esc(e.timing)}"`:"";
+    const ind = Number(e.indent)||0;
+    return `<div class="brline ${esc(e.cls||"")}${ind?` ind${ind}`:""}"${tip}>${txt}${e.calcNote?`<span class="calc">${esc(e.calcNote)}</span>`:""}</div>`;
+  };
+  S.modStore = modStore;
+  const moraleFactorText = (m,f)=>{
+    f = Number(f);
+    if(!f){ const m2=Number(m)||110; f = (m2<60||m2>160)?1:(m2>=100?1+0.006*(m2-100):Math.max(0.5,1-0.0072*(100-m2))); }
+    const pct = Math.abs((f-1)*100).toFixed(1);
+    return `${f>=1?"增幅":"降幅"}为${pct}%(变为原几率的${(f*100).toFixed(1)}%)`;
+  };
+  const preludeLines = ["A","B"].map(side=>{
+    const p = r.prep[side], who = side==="A"?"攻方":"守方";
+    const lines = [`<div class="brline hdr">【${who}阵容】</div>`];
+    (p.units||[]).forEach(u=>{
+      const posOrder = {"大营":0,"中军":1,"前锋":2};
+      lines.push({pos:posOrder[u.position]??9, html:`<div class="brline">(${esc(u.position)})【${esc(u.name)}】Lv.${u.level} 兵力:${(r.rows||[]).find(x=>x.side===side&&x.name===u.name)?.initial?.toLocaleString()||"10000"}</div>`});
+    });
+    lines.push(...lines.splice(1).sort((a,b)=>a.pos-b.pos).map(x=>x.html));
+    lines.push(`<div class="brline muted">${who}士气为${p.morale}（士气${esc(p.moraleTier||(p.morale>=100?"高昂":p.morale>=80?"一般":"低落"))}）,战法发动率与效果生效几率${moraleFactorText(p.morale,p.moraleFactor)}</div>`);
+    lines.push(`<div class="brline muted">尚武营/铁壁营/军机营/疾风营满级使部队获得强化（四维各 +20；首回合全体速度+10；铁壁营/军机营/尚武营在己方三名武将中随机一名生效，铁壁营实际为免疫首次伤害、播报展示规避）；点将台 Lv.${p.commandLevel}</div>`);
+    Object.entries(p.campActive||{}).forEach(([c,v])=>
+      lines.push(`<div class="brline muted">部队获得${esc(c)}阵营加成（+${(v*100).toFixed(1)}%）</div>`));
+    const CN_ATTR={atk:"攻击",def:"防御",int:"谋略",spd:"速度"};
+    Object.entries(p.branchActive||{}).forEach(([b,v])=>
+      lines.push(`<div class="brline muted">部队获得${(v.attrs||[]).map(a=>CN_ATTR[a]||a).join("、")}属性加成（+${(v.rate*100).toFixed(1)}%）</div>`));
+    (p.units||[]).forEach(u=>{
+      if(u.treasureName) lines.push(`<div class="brline muted">【${esc(u.name)}】的宝物【${esc(u.treasureName)}】生效!</div>`);
+      const ts=[...(u.exclusive||[]).map(x=>x.name),...(u.traits||[])];
+      if(ts.length) lines.push(`<div class="brline muted">【${esc(u.name)}】获得${ts.map(t=>"【"+esc(t)+"】").join("")}</div>`);
+    });
+    return lines.join("");
+  }).join("");
+  const verdictLine = r.winner==="A" ? "【我方胜利】" : r.winner==="B" ? "【我方战败】" : "【未分胜负,继续战斗】";
+  const log = `<div class="brlog">
+      ${preludeLines}
+      <div class="brline hdr">战前准备回合</div>
+      ${rounds.map(rn=>groups[rn].map(renderBrLine).join("")).join("")}
+      <div class="brline hdr">${verdictLine} 战后结束于第 ${r.endRound} 回合 · 我方战损 -${r.summary.lossA.toLocaleString()} · 敌方战损 -${r.summary.lossB.toLocaleString()}</div>
+    </div>`;
+  const tabs = [["log","战况回放"],["heroStat","武将统计"],["skillStat","战法统计"],["flow","结算流水"]]
+    .map(([k,n])=>`<button class="br-btn ${tab===k?"on":""}" data-br-tab="${k}">${n}</button>`).join("");
+  let body = "";
+  if(tab==="flow"){
+    body = `<div class="rndhdr" style="margin-top:0"><span>准备回合结算流水 · 结构化表</span><span class="line"></span><span class="muted">来源 battle_modifier / battle_attr_delta / battle_status / battle_guard</span></div>
+      <div id="brFlow" class="brlog"><div class="brline muted">正在读取结算流水…</div></div>`;
+  }else if(tab==="log"){
+    body = `<div class="rndhdr" style="margin-top:0"><span>战况回放 · 详细战报</span><span class="line"></span><span class="muted">共 ${(r.events||[]).length} 条 · 第 ${r.endRound} 回合结束 · 种子 ${r.seed==null?"随机":r.seed}</span></div>${log}`;
+  }else{
+    const byName = Object.fromEntries((S.heroes||[]).map(h=>[h.name,h]));
+    const posOrder = {"大营":0,"中军":1,"前锋":2};
+    const groupsStat = ["A","B"].map(side=>{
+      const uMap = Object.fromEntries((r.prep[side].units||[]).map(u=>[u.position,u]));
+      const arr = (r.rows||[]).filter(x=>x.side===side)
+        .sort((a,b)=>(posOrder[a.position]??9)-(posOrder[b.position]??9));
+      if(side==="B") arr.reverse();
+      return arr.map(x=>({x, u:uMap[x.position]||{}}));
+    });
+    const heroMini = ({x,u})=>{
+      const h = byName[x.name]||{};
+      const camp = u.camp || h.camp || "";
+      return `<div class="hstat-hero camp-${CAMP_KEY[camp]||"han"}">
+        <div class="hstat-band">${esc(camp)}</div>
+        <div class="hstat-pos">${esc(x.position||u.position||"")}</div>
+        <div class="hstat-pic"><img src="${h.img||""}" alt="${esc(x.name)}" loading="lazy" onerror="this.style.opacity=.15"/>
+          <div class="st">${starMarkup(u.advance||0)}</div><div class="lv">Lv.${u.level||50}</div></div>
+        <div class="hstat-name"><b>${esc(x.name)}</b><em>${esc(u.troop||"")}</em></div>
+      </div>`;
+    };
+    const rail = [["heroStat","武将统计","▤"],["skillStat","战法统计","▦"]]
+      .map(([k,n,ic])=>`<button type="button" class="${tab===k?"on":""}" data-br-tab="${k}">
+        <span class="ico">${ic}</span><span class="vt">${n}</span></button>`).join("");
+    let main = "";
+    if(tab==="heroStat"){
+      main = `<div class="hstat-head"><span>武将</span><span>普通杀伤</span><span>战法杀伤</span><span>战法释放</span>
+        <span>救援</span><span>损失</span><span>本场伤兵</span><span>总伤兵</span></div>
+        ${groupsStat.map(gr=>`<div class="hstat-group">${gr.map(({x,u})=>`<div class="hstat-row">
+          ${heroMini({x,u})}
+          <div class="hstat-cell">${(x.normalDmg||0).toLocaleString()}</div>
+          <div class="hstat-cell">${(x.skillDmg||0).toLocaleString()}</div>
+          <div class="hstat-cell">${x.skillCasts||0}</div>
+          <div class="hstat-cell">${(x.rescue||0).toLocaleString()}</div>
+          <div class="hstat-cell red">${(x.loss||0).toLocaleString()}</div>
+          <div class="hstat-cell red">${(x.wounded||0).toLocaleString()}</div>
+          <div class="hstat-cell red">${(x.totalWounded||0).toLocaleString()}</div>
+        </div>`).join("")}</div>`).join("")}`;
+    }else{
+      main = groupsStat.map(gr=>`<div class="hstat-group">${gr.map(({x,u})=>`<div class="sstat-row">
+        ${heroMini({x,u})}
+        <div class="sstat-cells">${(x.skillStats||[]).map(s=>{
+          const q = s.quality ? `<span class="q ${esc(s.quality)}">${esc(s.quality)}</span>` : `<span class="ic">▸</span>`;
+          const sub = s.dmg>0 ? `<span class="l2">杀伤 <b>${s.dmg.toLocaleString()}</b></span>`
+            : s.heal>0 ? `<span class="l2 heal">救援 <b>${s.heal.toLocaleString()}</b></span>` : "";
+          return `<div class="skillcell"><div class="l1">${q}<span class="nm">${esc(s.name)}</span>
+            <span class="cnt">${s.casts||0}次</span></div>${sub}</div>`;
+        }).join("")}</div>
+      </div>`).join("")}</div>`).join("");
+    }
+    body = `<div class="stat-shell"><div class="stat-rail">${rail}</div><div class="stat-main">${main}</div></div>`;
+  }
+  return `<div class="br-detailTabs">${tabs}</div>${body}`;
+}
+function renderSingle(r){
+  const box = document.getElementById("singleBox");
+  box.classList.remove("hidden");
+  S.lastSingle = r;
+  if(!["log","heroStat","skillStat"].includes(S.brTab)) S.brTab = "log";
+  const byName = Object.fromEntries((S.heroes||[]).map(h=>[h.name,h]));
+  const rowMap = Object.fromEntries((r.rows||[]).map(x=>[`${x.side}-${x.position}`,x]));
+  const unitMap = {};
+  ["A","B"].forEach(side=>(r.prep[side].units||[]).forEach(u=>{unitMap[`${side}-${u.position}`]=u;}));
+  const sm = r.summary;
+  const infoOf = side=>{
+    const p = r.prep[side];
+    const init = side==="A"?sm.initialA:sm.initialB;
+    const loss = side==="A"?sm.lossA:sm.lossB;
+    const remain = Math.max(0, init-loss);
+    const left = init>0 ? Math.max(0,Math.min(100,remain/init*100)) : 0;
+    const camps = Object.entries(p.campActive||{}).map(([k,v])=>`${k}+${Math.round(v*100)}%`).join(" ");
+    const brs = Object.entries(p.branchActive||{}).map(([k,v])=>`${k}+${Math.round(v.rate*100)}%`).join(" ");
+    return {p,init,loss,remain,left,
+      title:brTeamName(side==="A"?S.teamA:S.teamB, side==="A"?"我方阵容":"敌方阵容"),
+      tag:`点将台 Lv.${p.commandLevel} · 士气 ${p.morale}${camps?" · "+camps:""}${brs?" · "+brs:""}`};
+  };
+  const barHtml = side=>{
+    const x = infoOf(side);
+    return `<div class="br-sidebar">
+      <div class="br-barline"><span class="who">${esc(x.title)}</span><span class="num">${x.remain.toLocaleString()}/${x.init.toLocaleString()}</span></div>
+      <div class="br-statsbar ${side}"><i style="width:${x.left}%"></i></div>
+      <div class="br-tagline"><span class="chip">${side==="A"?"我方":"敌方"}</span>${esc(x.tag)}</div>
+    </div>`;
+  };
+  const cardHtml = (side,pos)=>{
+    const u = unitMap[`${side}-${pos}`] || {};
+    const row = rowMap[`${side}-${pos}`] || {};
+    const h = byName[u.name] || {};
+    const dead = (row.remaining||0) <= 0;
+    const tags = [u.troop,...(u.exclusive||[]).map(x=>x.name),...(u.traits||[]).slice(0,1)].filter(Boolean).slice(0,3);
+    return `<div class="br-col"><div class="br-pos">${esc(pos)}</div>
+      <div class="brcard ${dead?"dead":""} camp-${CAMP_KEY[u.camp]||"han"}">
+        <img src="${h.img||""}" alt="${esc(u.name||"")}" loading="lazy" onerror="this.style.opacity=.15"/>
+        <div class="br-stars">${starMarkup(u.advance||0)}</div>
+        <div class="br-info">
+          <div class="br-nm"><span class="br-camp">${esc(u.camp||"")}</span><span>${esc(u.name||"")}</span><span class="diamond">◆</span></div>
+          <div class="br-troops"><span>兵力${Math.round(row.remaining||0)}</span><span class="loss">${row.loss?Math.round(row.loss).toLocaleString():"0"}</span></div>
+          <div class="br-lv"><span>Lv.${u.level||50}</span><span class="out">输出 ${Math.round(row.dmgDone||0).toLocaleString()}</span></div>
+          <div class="br-tags">${tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+        </div>
+      </div></div>`;
+  };
+  const vd = r.winner==="A" ? {word:"胜",cls:"win",tag:"[ 我方胜利 ]"}
+    : r.winner==="B" ? {word:"败",cls:"lose",tag:"[ 我方战败 ]"}
+    : {word:"平",cls:"draw",tag:"[ 双方战平 ]"};
+  box.innerHTML = `<div class="br-wrap ${S.brFieldCollapsed?"field-collapsed":""}">
+    <div class="br-foldbar">
+      <span class="br-fold-summary">${vd.tag} · 我方剩余 ${infoOf("A").remain.toLocaleString()}/${infoOf("A").init.toLocaleString()} · 敌方剩余 ${infoOf("B").remain.toLocaleString()}/${infoOf("B").init.toLocaleString()} · 第 ${r.endRound} 回合</span>
+      <button type="button" class="br-btn br-fold" data-br-fold="1">${S.brFieldCollapsed?"▼ 展开武将结果":"▲ 收起武将结果"}</button>
+    </div>
+    <div class="br-result-body">
+    <div class="br-head">${barHtml("A")}
+      <div class="br-verdict"><i class="br-dia"></i><div style="text-align:center"><div class="br-word ${vd.cls}">${vd.word}</div><div style="font-size:10px;color:#e0c88b;margin-top:4px;white-space:nowrap">${vd.tag}</div></div><i class="br-dia"></i></div>
+      ${barHtml("B")}</div>
+    <div class="br-field">
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0">
+        <div class="br-side">${["大营","中军","前锋"].map(pos=>cardHtml("A",pos)).join("")}</div>
+        <span class="br-morale">◆ 士气高昂 ${r.prep.A.morale}</span>
+      </div>
+      <div class="br-mid">
+        <div class="hd">${vd.tag}</div>
+        <div class="ln"><span>我方战损</span><b class="r">-${sm.lossA.toLocaleString()}</b></div>
+        <div class="ln"><span>敌方战损</span><b class="g">-${sm.lossB.toLocaleString()}</b></div>
+        <div class="ln"><span>我方输出</span><b>${sm.dmgA.toLocaleString()}</b></div>
+        <div class="ln"><span>敌方输出</span><b>${sm.dmgB.toLocaleString()}</b></div>
+        <div class="ln"><span>战法释放</span><b>${sm.castsA} : ${sm.castsB}</b></div>
+        <div class="ln"><span>战损交换比</span><b>${fmt(sm.exchangeRatio,2)}</b></div>
+        <div class="ln"><span>对战回合</span><b>第 ${r.endRound} 回合</b></div>
+        <button type="button" class="br-replay" data-br-scroll="1">▼ 定位到战况回放</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0">
+        <div class="br-side right">${["前锋","中军","大营"].map(pos=>cardHtml("B",pos)).join("")}</div>
+        <span class="br-morale">◆ 士气高昂 ${r.prep.B.morale}</span>
+      </div>
+    </div>
+    </div>
+    <div class="br-bottom">
+      <span class="muted" style="font-size:11px;color:#a9b5b0">种子 ${r.seed==null?"随机":r.seed} · 按网易战报流程生成</span>
+      <div class="br-tools">
+        <button type="button" class="br-btn ${S.brTab==="log"?"on":""}" data-br-tab="log">战况回放</button>
+        <button type="button" class="br-btn ${S.brTab==="heroStat"?"on":""}" data-br-tab="heroStat">武将统计</button>
+        <button type="button" class="br-btn ${S.brTab==="skillStat"?"on":""}" data-br-tab="skillStat">战法统计</button>
+        <button type="button" class="br-btn ${S.brTab==="flow"?"on":""}" data-br-tab="flow">结算流水</button>
+      </div>
+    </div>
+    <div id="brDetail" class="br-detail">${brDetailHtml(r,S.brTab)}</div>
+  </div>`;
+  if(S.brTab==="flow" && r.matchId) loadBrFlow(r.matchId);
+}
+async function loadBrFlow(mid){
+  const box = document.getElementById("brFlow");
+  if(!box) return;
+  try{
+    const d = await (await fetch(`/api/battle/record/${mid}`)).json();
+    if(d.error){ box.innerHTML = `<div class="brline muted">${esc(d.error)}</div>`; return; }
+    const byMod = {};
+    (d.deltas||[]).forEach(x=>{ (byMod[x.modifier_id] ||= []).push(x); });
+    const order = ["设施加成","阵营加成","称号加成","兵种加成","兵种特性加成","宝物效果","被动战法","指挥战法","准备回合效果","战斗效果"];
+    const mods = d.modifiers||[];
+    const html = order.filter(s=>mods.some(m=>m.section===s)).map(s=>{
+      const rows = mods.filter(m=>m.section===s).slice(0,120);
+      return `<div class="brline hdr">${esc(s)}（${mods.filter(m=>m.section===s).length} 条）</div>` +
+        rows.map(m=>{
+          const ds = byMod[m.id]||[];
+          const dtext = ds.length ? `<span class="calc">${ds.map(x=>`${x.attr} ${x.delta>0?"+":""}${x.delta}`).join(" · ")}</span>` : "";
+          return `<div class="brline ${s==="设施加成"?"prep":"buff"}">#${m.seq} ${esc(m.text||"")}${dtext}</div>`;
+        }).join("");
+    }).join("");
+    const extra = `<div class="brline hdr">状态与援护</div>
+      <div class="brline muted">状态实例 ${(d.statuses||[]).length} 条 · 援护关系 ${(d.guards||[]).length} 条 · 属性增量 ${(d.deltas||[]).length} 条 · 战报事件 ${(d.events||[]).length} 条</div>` +
+      (d.guards||[]).map(g=>`<div class="brline buff">【${esc(g.guardian_unit)}】援护【${esc(g.protected_unit)}】（${esc(g.source_id||"")}）</div>`).join("");
+    box.innerHTML = html + extra;
+  }catch(e){ box.innerHTML = `<div class="brline muted">读取失败：${esc(String(e))}</div>`; }
+}
+function showModDetail(mi){
+  if(!mi) return;
+  const grp = (title, arr, total, cls, arrow)=>`
+    <div class="modgrp ${cls}">
+      <div class="modgh"><span>${title}</span><b class="${cls}">${total}% ${arrow}</b></div>
+      ${(arr||[]).length ? arr.map(x=>`<div class="modrow"><span class="who">【${esc(x.owner)}】</span><span class="sk">【${esc(x.name)}】</span>伤害${cls==="up"?"提升":"降低"}<span class="val">${x.pct}%</span></div>`).join("")
+        : `<div class="modrow muted">无</div>`}
+    </div>`;
+  const notes = [];
+  if(mi.counter) notes.push(`兵种相克：伤害额外降低 ${mi.counter}%`);
+  if(mi.floor) notes.push("增减伤合计触及下限 10%");
+  document.getElementById("modTitle").textContent = "增减伤明细";
+  document.getElementById("modBody").innerHTML =
+    `<div class="modbox">${grp("伤害提升合计", mi.up, Number(mi.upTotal)||0, "up", "▲")}${grp("伤害降低合计", mi.down, Number(mi.downTotal)||0, "down", "▼")}${notes.length?`<div class="modnote">${notes.map(esc).join(" · ")}</div>`:""}</div>`;
+  document.getElementById("modModal").classList.remove("hidden");
+}
+document.getElementById("singleBox").addEventListener("click", e=>{
+  const r = S.lastSingle;
+  if(!r) return;
+  const modLink = e.target.closest(".modlink");
+  if(modLink){ showModDetail((S.modStore||[])[Number(modLink.dataset.mod)]); return; }
+  const foldBtn = e.target.closest("[data-br-fold]");
+  if(foldBtn){ S.brFieldCollapsed = !S.brFieldCollapsed;
+    localStorage.setItem("stzb_br_field_collapsed", S.brFieldCollapsed?"1":"0");
+    renderSingle(r); return; }
+  const scrollBtn = e.target.closest("[data-br-scroll]");
+  const tab = e.target.closest("[data-br-tab]");
+  if(scrollBtn){ S.brTab = "log"; renderSingle(r);
+    document.getElementById("brDetail").scrollIntoView({behavior:"smooth",block:"start"}); }
+  else if(tab){ S.brTab = tab.dataset.brTab; renderSingle(r);
+    if(S.brTab==="flow" && r.matchId) loadBrFlow(r.matchId);
+    document.getElementById("brDetail").scrollIntoView({behavior:"smooth",block:"nearest"}); }
+});
+
+/* ---------- 阵容库 · 游戏风武将卡 ---------- */
+const CAMP_KEY = {"汉":"han","魏":"wei","蜀":"shu","吴":"wu","群":"qun","晋":"jin"};
+function starMarkup(n){
+  const k = Math.max(0, Math.min(5, Number(n||0)));
+  return "<b>" + "★".repeat(k) + "</b><i>" + "★".repeat(5-k) + "</i>";
+}
+function renderCard(h, s){
+  return `<div class="gcard camp-${CAMP_KEY[h.camp]||"han"}">
+    <img class="art" src="${h.img}" loading="lazy" onerror="this.style.opacity=.2"/>
+    <div class="gc-top">
+      <div class="gc-name"><span class="gc-camp">${esc(h.camp)}</span><span class="gc-hero">${esc(h.name)}</span></div>
+      <div class="gc-rt"><div class="gc-stars">${starMarkup(s.advance)}</div></div>
+    </div>
+    <div class="gc-bot"><span class="gc-lv">Lv.${s.level}</span>
+      <span class="gc-cost"><em>◎</em>${h.cost}</span></div>
+  </div>`;
+}
+async function loadTeams(){
+  S.teams = await api("/api/teams");
+  renderTeamLoaders();
+  renderTeams();
+}
+function teamCost(t){
+  return (t.slots||[]).reduce((n,s)=>n+(S.heroMap[s.heroId]?.cost||0),0);
+}
+function renderTeams(){
+  const box = document.getElementById("teamList");
+  if(!S.teams.length){
+    box.innerHTML = `<div class="empty" style="grid-column:1/-1">还没有阵容，点击右上角「+ 新增阵容」开始配置</div>`;
+    return;
+  }
+  box.innerHTML = S.teams.map((t,ti)=>{
+    const rows = (t.slots||[]).map((s,i)=>{
+      const h = S.heroMap[s.heroId];
+      if(!h) return `<div class="gcard emptyh"><div>${POS[i]}<br/>未配置</div></div>`;
+      return renderCard(h, s);
+    }).join("");
+    const warn = (t.warnings||[]).length ? `<div class="tswarn">提示：${esc(t.warnings.join("；"))}</div>` : "";
+    return `<div class="tlib" data-tid="${t.id}">
+      <div class="top">
+        <input type="text" class="nm" data-name-id="${t.id}" value="${esc(t.name)}" maxlength="40"
+          placeholder="阵容名称" title="点击直接修改名称，回车或失焦自动保存" aria-label="阵容名称"/>
+        <span class="tag gold">COST ${fmt(teamCost(t),1)}</span></div>
+      <div class="heroes">${rows}</div>
+      ${warn}
+      <div class="acts">
+        <button class="btn sm" data-act="edit" data-id="${t.id}">配置详情</button>
+        <button class="btn sm" data-act="A" data-id="${t.id}">载入我方</button>
+        <button class="btn sm" data-act="B" data-id="${t.id}">载入敌方</button>
+        <button class="btn sm" data-act="copy" data-id="${t.id}">复制</button>
+        <button class="btn danger sm" data-act="del" data-id="${t.id}">删除</button>
+      </div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-name-id]").forEach(inp=>{
+    const id = Number(inp.dataset.nameId);
+    let saving = false;
+    const commit = async ()=>{
+      if(saving) return;
+      const t = S.teams.find(x=>x.id===id);
+      if(!t) return;
+      const val = inp.value.trim() || "未命名阵容";
+      if(val === t.name){ inp.value = t.name; return; }
+      saving = true;
+      inp.disabled = true;
+      try{
+        await api("/api/teams", {method:"PUT", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({id, name:val, slots:t.slots})});
+        t.name = val;
+        inp.value = val;
+        renderTeamLoaders();
+        toast("阵容名称已保存");
+      }catch(e){
+        inp.value = t.name;
+        toast("保存名称失败："+e.message);
+      }finally{
+        saving = false;
+        inp.disabled = false;
+      }
+    };
+    inp.addEventListener("blur", commit);
+    inp.addEventListener("keydown", e=>{
+      if(e.key==="Enter"){ e.preventDefault(); commit(); inp.blur(); }
+      else if(e.key==="Escape"){
+        const t = S.teams.find(x=>x.id===id);
+        if(t) inp.value = t.name;
+        inp.blur();
+      }
+    });
+  });
+  box.querySelectorAll("[data-act]").forEach(b=>{
+    b.addEventListener("click", async ()=>{
+      const id = Number(b.dataset.id), act = b.dataset.act;
+      const t = S.teams.find(x=>x.id===id);
+      if(!t) return;
+      if(act==="edit") openTeamEditor(id);
+      else if(act==="A" || act==="B"){
+        selectTeam(act, "t"+t.id, true); switchPage("battle");
+        toast(`已将「${t.name}」载入${act==="A"?"我方":"敌方"}`);
+      }else if(act==="copy"){
+        try{
+          await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({name:t.name+"（副本）", note:"", commandLevel:t.commandLevel||10, slots:t.slots})});
+          await loadTeams(); toast("已复制阵容");
+        }catch(e){ toast("复制失败："+e.message); }
+      }else if(act==="del"){
+        if(!confirm(`确定删除阵容「${t.name}」？`)) return;
+        try{
+          await api("/api/teams/"+id, {method:"DELETE"});
+          await loadTeams(); toast("已删除阵容");
+        }catch(e){ toast("删除失败："+e.message); }
+      }
+    });
+  });
+}
+function openTeamEditor(id){
+  const src = id ? S.teams.find(x=>x.id===id) : null;
+  const fresh = emptyTeam();
+  S.editingTeam = src
+    ? {id:src.id, name:src.name, note:src.note||"", commandLevel:src.commandLevel||10,
+       slots:fresh.map((f,i)=>({...f, ...clone((src.slots||[])[i]||{}), position:POS[i]}))}
+    : {id:null, name:"新阵容", note:"", commandLevel:10, slots:fresh};
+  renderTeamEditor();
+  document.getElementById("teamEditorModal").classList.remove("hidden");
+}
+function renderTeamEditor(){
+  const t = S.editingTeam;
+  document.getElementById("teamEditorTitle").textContent = t.id ? `配置阵容 · ${t.name}` : "新增阵容";
+  document.getElementById("teamEditorBody").innerHTML = `
+    <div class="field" style="margin-bottom:10px"><label>阵容名称</label><input type="text" id="edName" value="${esc(t.name)}"/></div>
+    <div class="tb-bar" id="edTeamBonusBar"></div>
+    <div id="edSlots">${t.slots.map((s,i)=>renderEditorSlot(s,i)).join("")}</div>
+    <div class="rule">编成与兵种 / 宝物口径：总 COST 不超过 10，同队三名武将不可重复；兵种分基础兵种与高级兵种，高级兵种仅限该武将卡官方可转兵种，选择后自带该兵种的兵种特征属性，并从兵种库中为该兵种穷举的 10 种基础属性搭配中下拉任选 1 种（与特征属性独立计算，共同参与结算）；宝物仅可选用宝物库中已新增/配置的稀世宝物。相克按步 / 骑 / 弓体系，仅属性类词条计入属性加成。星级为 0~5★；属性点按性别发放：等级每提升 10 级男将 +10 点、女将 +15 点（50 级男 50 / 女 75），每星 +10 点（5★ 50 点），即男将最多 100 点、女将最多 125 点，可在四维数值两侧的「− / +」自行分配，长按可连续加减。<br>部队加成（网易官方口径）：<b>阵营加成</b>按点将台等级，满级 10 级时 2 名同阵营四维 +8%、3 名同阵营四维 +10%（每级 ±0.5%）；<b>兵种加成</b>按基础兵系，2 名同兵系 +5%、3 名同兵系 +10%（步→攻击/防御、骑→攻击/速度、弓→防御/速度）。两项与宝物百分比词条均以「基础面板（等级成长 + 自由属性点，不含宝物固定值）」为基准各自独立计算后相加（非复利）；宝物固定值、宝物百分比（如「谋略、速度属性提高5.0%」按基础面板计）、兵种固有/特性属性修正（如轻骑速度 +15、重步速度 −15、死士攻防谋 +18、利刃、地利）及城池加成（尚武营/铁壁营/军机营/疾风营满级，四维各 +20）均独立加在后面，即为最终四维属性（与游戏内属性详情口径一致）。战法格默认 2 个、武将默认全觉醒、弓骑兵默认可选弓兵与骑兵通用战法且无其他逻辑；地形天气与政策忽略。关闭「最终属性」开关则仅显示基础面板。</div>`;
+  document.getElementById("edName").addEventListener("input", e=>t.name=e.target.value);
+  bindEditorSlots();
+  renderTeamBonusBar();
+}
+function renderTeamBonusBar(){
+  const bar = document.getElementById("edTeamBonusBar");
+  if(!bar || !S.editingTeam) return;
+  const t = S.editingTeam, tb = teamBonus(t.slots, t.commandLevel);
+  const cn = {"步":"攻击 / 防御","骑":"攻击 / 速度","弓":"防御 / 速度"};
+  const pct = v => `${Number((v*100).toFixed(1))}%`;
+  const campTxt = Object.keys(tb.campActive).length
+    ? Object.keys(tb.campActive).map(c=>`${esc(c)}阵营 ${tb.campCounts[c]} 人：四维 +${pct(tb.campActive[c])}`).join("；")
+    : "未激活（需 2 名及以上同阵营武将）";
+  const brTxt = Object.keys(tb.branchActive).length
+    ? Object.keys(tb.branchActive).map(b=>`${b}兵系 ${tb.branchCounts[b]} 人：${cn[b]} +${pct(tb.branchActive[b].rate)}`).join("；")
+    : "未激活（需 2 名及以上同兵系武将）";
+  if(!bar.querySelector("#edCmdLevel")){
+    bar.innerHTML = `
+      <div class="tb-row"><b>部队加成</b><span>点将台等级</span>
+        <select id="edCmdLevel" class="tb-lv">${[1,2,3,4,5,6,7,8,9,10].map(n=>
+          `<option value="${n}" ${Number(t.commandLevel)===n?"selected":""}>${n} 级</option>`).join("")}</select>
+        <span class="muted" style="font-size:11px">每升 1 级阵营加成 +0.5%，满级 10 级</span></div>
+      <div class="tb-tags" id="edBonusTags"></div>`;
+    document.getElementById("edCmdLevel").addEventListener("change", e=>{
+      t.commandLevel = Number(e.target.value)||10;
+      refreshAllEditorAttrs();
+    });
+  }else{
+    document.getElementById("edCmdLevel").value = String(Number(t.commandLevel)||10);
+  }
+  document.getElementById("edBonusTags").innerHTML = `
+      <span class="tb-tag ${Object.keys(tb.campActive).length?"on":""}">阵营加成 · ${campTxt}</span>
+      <span class="tb-tag ${Object.keys(tb.branchActive).length?"on":""}">兵种加成 · ${brTxt}</span>`;
+}
+function refreshAllEditorAttrs(){
+  if(!S.editingTeam) return;
+  renderTeamBonusBar();
+  S.editingTeam.slots.forEach((_,i)=>refreshAttrUI(i));
+}
+function slotTraitInfo(h, s){
+  const advTroop = (S.troopLib.allTroops||[]).find(t=>t.name===s.troop);
+  const branch = advTroop ? advTroop.branch : (h ? h.troopBranch : "");
+  const branchName = {"步":"步兵","骑":"骑兵","弓":"弓兵"}[branch] || branch;
+  // 下拉基础属性联动：显示兵种库中该高级兵种穷举出的全部 10 种 2 项搭配
+  const combos = advTroop ? (S.troopLib.troops||[]).filter(t=>t.name===s.troop) : [];
+  const pool = (S.troopLib.commonTraits||{})[branch] || [];
+  const options = combos.map(c=>{
+    const names = (c.traits||[]).filter(Boolean);
+    const desc = names.map(n=>{
+      const o = pool.find(x=>x.name===n);
+      return o ? `${n}：${o.desc}` : n;
+    }).join("；");
+    return {key:names.join("、"), names, desc};
+  });
+  const explicit = Array.isArray(s.troopTraits) && s.troopTraits.length === 2;
+  const curKey = explicit ? s.troopTraits.slice(0,2).join("、")
+    : ((advTroop && advTroop.traits ? advTroop.traits : []).join("、"));
+  const matched = options.find(o=>o.key===curKey) || options[0] || null;
+  const picked = matched ? matched.names : [];
+  const pickedLines = picked.map(n=>{
+    const o = pool.find(x=>x.name===n);
+    return {name:n, desc:o ? o.desc : ""};
+  });
+  return {adv: !!advTroop, branch, branchName, options, picked, pickedLines,
+          pickedKey: matched ? matched.key : "", configured: picked,
+          source: explicit ? "custom" : (advTroop && advTroop.traits ? "default" : "fallback"),
+          exclusive: advTroop ? (advTroop.exclusive||[]) : []};
+}
+function slotMetaText(h, s){
+  const info = slotTraitInfo(h, s);
+  const ex = info.exclusive.map(e=>e.name);
+  const base = s.troopTraits || [];
+  const parts = [];
+  if(info.adv && ex.length) parts.push(`特征 ${ex.join("、")}`);
+  if(base.length) parts.push(`基础 ${base.join("、")}`);
+  const tail = parts.length ? `（${parts.join("；")}）` : "";
+  return `${esc(h.camp)} · ${esc(h.sex||"男")} · 兵种 ${esc(s.troop||h.troop)}${tail} · 主战法 ${esc(h.mainSkill||"-")}`;
+}
+function renderExclusiveBox(info, s){
+  const left = info.exclusive.length
+    ? `<div class="ex-hd">默认自带，不占用基础属性名额（部分机制类简化结算）</div>` +
+      info.exclusive.map(e=>`<div><b>${esc(e.name)}</b>：${esc(e.desc)}</div>`).join("")
+    : `<div class="ex-hd">${info.adv ? "该兵种无默认特征属性" : "选择高级兵种后显示其默认特征属性"}</div>`;
+  const srcTag = info.source === "default" ? "（当前沿用兵种库默认，可在下方下拉改为自定义）"
+    : info.source === "custom" ? "（当前为阵容自定义，优先于兵种库默认）" : "";
+  const right = info.pickedLines.length
+    ? `<div class="ex-hd">已选 ${info.pickedLines.length}/2 项${esc(srcTag)}</div>` +
+      info.pickedLines.map(o=>`<div><b>${esc(o.name)}</b>：${esc(o.desc)}</div>`).join("")
+    : `<div class="ex-hd">选择高级兵种后显示所选基础属性</div>`;
+  return `<div class="field" style="grid-column:1/-1"><label>兵种特性与基础属性（${esc(s.troop||"基础兵种")}）</label>
+    <div class="ex-box ex-split">
+      <div class="ex-col"><div class="ex-hd" style="color:var(--gold2)">高级兵种特性</div>${left}</div>
+      <div class="ex-col"><div class="ex-hd" style="color:var(--gold2)">兵种基础属性</div>${right}</div>
+    </div></div>`;
+}
+function renderTraitMulti(s, i, h){
+  const info = slotTraitInfo(h, s);
+  const nm = info.branchName || "对应兵系";
+  const disabled = info.adv && info.options.length ? "" : "disabled";
+  const label = !info.adv ? "请先选择高级兵种" : "该兵种无可选搭配";
+  return `<div class="field"><label>${nm}基础属性搭配（兵种库穷举 10 选 1）</label>
+    <select data-ef="troopCombo" data-i="${i}" style="width:100%" ${disabled} title="悬停查看 2 项属性详情">
+      ${info.options.length
+        ? info.options.map(o=>`<option value="${esc(o.key)}" ${o.key===info.pickedKey?"selected":""} title="${esc(o.desc)}">${esc(o.key)}</option>`).join("")
+        : `<option value="">${esc(label)}</option>`}
+    </select></div>`;
+}
+function renderEditorSlot(s, i){
+  const h = s.heroId ? S.heroMap[s.heroId] : null;
+  if(h && s.troop && !(h.troopOptions||[]).some(o=>o.advanced && o.name===s.troop)){
+    s.troop = ""; s.troopTraits = [];
+  }
+  const adv = h ? (h.troopAvailableList||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join(" ") : "";
+  const tinfo = h ? slotTraitInfo(h, s) : {adv:false, picked:[], options:[], exclusive:[]};
+  s.troopTraits = tinfo.picked;
+  const tr = resolveTreasure(s.treasureId);
+  return `<div class="tslot" data-eslot="${i}">
+    <div class="th"><b>${POS[i]}</b>
+      <span class="muted" style="font-size:11px">${h?`推荐站位：${esc(h.position||"不限")} · 可转：${adv||"-"}`:""}</span>
+      <button class="btn sm" data-epick="${i}">${h?"更换武将":"选择武将"}</button></div>
+    ${h ? `
+    <div class="heroline" style="margin-bottom:10px">
+      <img class="thumb" src="${h.imgSmall}" loading="lazy" onerror="this.style.opacity=.2"/>
+      <div><div class="hname">${esc(h.name)} <span class="tag gold">五星将 · C${h.cost}</span></div>
+        <div class="hmeta">${slotMetaText(h, s)}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>等级（1~50）</label><input type="number" min="1" max="50" value="${s.level}" data-ef="level" data-i="${i}"/></div>
+      <div class="field"><label>星级（0~5★）</label><select data-ef="advance" data-i="${i}">
+        ${[0,1,2,3,4,5].map(a=>`<option value="${a}" ${Number(s.advance||0)===a?"selected":""}>${starLabel(a)}</option>`).join("")}
+      </select></div>
+      <div class="troop-row" style="grid-column:1/-1">
+        <div class="field"><label>兵种（仅本将可转）</label><select data-ef="troop" data-i="${i}">
+          ${troopSelectOptions(h, s.troop)}
+        </select></div>
+        ${renderTraitMulti(s, i, h)}
+      </div>
+      ${renderExclusiveBox(tinfo, s)}
+      <div class="field" style="grid-column:1/-1"><label>宝物（宝物库已配置）</label><select data-ef="treasure" data-i="${i}">
+        ${treasureOptions(s.treasureId, true, s.level)}
+      </select></div>
+      <div class="muted" data-thint="${i}" style="grid-column:1/-1;font-size:11px">${tr&&tr.configured?`已配置宝物属性：${esc(tr.label||tr.name)}（${esc(treasureAttrText(tr))}）`:""}</div>
+      <div class="field"><label>战法一</label>
+        ${skillPickerHtml(s.skills[0], {scope:"editor", i, idx:0})}</div>
+      <div class="field"><label>战法二</label>
+        ${skillPickerHtml(s.skills[1], {scope:"editor", i, idx:1})}</div>
+    </div>
+    <div class="attr-bar">
+      <span>可分配属性点：<b>${attrUsed(s)} / ${attrPointLimit(s,h)}</b>
+        <span class="muted" data-attr-rest="${i}">（${esc(h.sex||"男")}将 · 每10级 +${h.sex==="女"?15:10}、每星 +10，剩余 ${attrPointLimit(s,h)-attrUsed(s)} 点，长按数值两侧「− / +」可连续加减）</span></span>
+      <button type="button" class="btn sm" data-attr-reset="${i}">重置分配</button>
+      <button type="button" class="btn sm" data-attr-mode="${i}" title="启用显示最终属性（含阵营/兵种/宝物/特性加成），关闭仅显示基础属性（等级成长 + 自由属性点）">最终属性：${S.finalAttrOn[i]?"启用":"关闭"}</button>
+    </div>
+    <div class="attrs" id="edAttrs${i}">
+      ${[["攻击","atk"],["防御","def"],["谋略","int"],["速度","spd"]].map(([n,k])=>
+        `<div><div class="k">${n}</div>
+         <div class="v-row">
+           <button type="button" class="attr-step" data-attr-step="-1" data-k="${k}"
+             title="减少 1 点（长按连续减）" ${(Number(attrAlloc(s)[k])||0)<=0?"disabled":""}>−</button>
+           <span class="v mono" data-av="${k}">${S.finalAttrOn[i]!==false ? Math.round(calc(h,s,k)) : fmtBonus(calcDetail(h,s,k).panel)}</span>
+           <button type="button" class="attr-step" data-attr-step="1" data-k="${k}"
+             title="增加 1 点（长按连续加）" ${attrUsed(s)>=attrPointLimit(s,h)?"disabled":""}>+</button>
+         </div>
+         <div class="ap-sub" data-aadd="${k}">已加 ${Number(attrAlloc(s)[k])||0}</div>
+         <div class="ap-bonus" data-ab="${k}">${S.finalAttrOn[i]!==false ? esc(bonusDetailText(calcDetail(h,s,k))) : "基础属性（未含加成）"}</div></div>`).join("")}
+    </div>` : `<div class="empty" style="padding:18px">尚未选择武将</div>`}
+  </div>`;
+}
+function bindEditorSlots(){
+  document.getElementById("edSlots").querySelectorAll("[data-eslot]").forEach(el=>bindOneSlot(el));
+}
+function updateSlotHints(i, el){
+  const s = S.editingTeam.slots[i], h = S.heroMap[s.heroId];
+  const thint = el.querySelector(`[data-thint="${i}"]`);
+  if(thint){
+    const ct = resolveTreasure(s.treasureId);
+    thint.textContent = ct && ct.configured ? `已配置宝物属性：${ct.label||ct.name}（${treasureAttrText(ct)}）` : "";
+  }
+  if(h){
+    const hm = el.querySelector(".hmeta");
+    if(hm) hm.innerHTML = slotMetaText(h, s);
+  }
+  if(h) refreshAllEditorAttrs();
+}
+function refreshAttrUI(i){
+  const el = document.querySelector(`[data-eslot="${i}"]`);
+  if(!el) return;
+  const s = S.editingTeam.slots[i], h = S.heroMap[s.heroId];
+  if(!h) return;
+  const on = S.finalAttrOn[i] !== false;
+  const modeBtn = el.querySelector(`[data-attr-mode="${i}"]`);
+  if(modeBtn) modeBtn.textContent = `最终属性：${on?"启用":"关闭"}`;
+  const lim = attrPointLimit(s,h), used = attrUsed(s), a = attrAlloc(s);
+  const bar = el.querySelector(".attr-bar b");
+  if(bar) bar.textContent = `${used} / ${lim}`;
+  const rest = el.querySelector(`[data-attr-rest="${i}"]`);
+  if(rest) rest.textContent = `（${h.sex||"男"}将 · 每10级 +${h.sex==="女"?15:10}、每星 +10，剩余 ${lim-used} 点，长按数值两侧「− / +」可连续加减）`;
+  ["atk","def","int","spd"].forEach(k=>{
+    const d = calcDetail(h,s,k);
+    const v = el.querySelector(`[data-av="${k}"]`), sub = el.querySelector(`[data-aadd="${k}"]`);
+    const ab = el.querySelector(`[data-ab="${k}"]`);
+    if(v) v.textContent = on ? Math.round(d.final) : fmtBonus(d.panel);
+    if(sub) sub.textContent = `已加 ${Number(a[k])||0}`;
+    if(ab){ ab.textContent = on ? bonusDetailText(d) : "基础属性（未含加成）"; ab.title = on ? bonusDetailText(d) : ""; }
+    const dec = el.querySelector(`[data-attr-step="-1"][data-k="${k}"]`);
+    const inc = el.querySelector(`[data-attr-step="1"][data-k="${k}"]`);
+    if(dec) dec.disabled = (Number(a[k])||0) <= 0;
+    if(inc) inc.disabled = used >= lim;
+  });
+}
+function applyAttrStep(i, k, delta){
+  const s = S.editingTeam.slots[i], h = S.heroMap[s.heroId];
+  if(!h) return false;
+  const lim = attrPointLimit(s,h), a = attrAlloc(s), used = attrUsed(s);
+  if(delta>0 && used+delta>lim){ toast(`未分配属性点不足（剩余 ${lim-used} 点）`); return false; }
+  if(delta<0 && (Number(a[k])||0)+delta<0) return false;
+  a[k] = (Number(a[k])||0) + delta;
+  refreshAllEditorAttrs();
+  return true;
+}
+let attrHoldStop = null;
+document.addEventListener("pointerup", ()=>{ if(attrHoldStop){ attrHoldStop(); attrHoldStop = null; }});
+document.addEventListener("pointercancel", ()=>{ if(attrHoldStop){ attrHoldStop(); attrHoldStop = null; }});
+function bindOneSlot(el){
+  const i = Number(el.dataset.eslot), s = S.editingTeam.slots[i];
+  const rerender = ()=>{
+    const box = document.getElementById("edSlots");
+    const old = box.querySelector(`[data-eslot="${i}"]`);
+    if(old){
+      old.outerHTML = renderEditorSlot(s, i);
+      bindOneSlot(box.querySelector(`[data-eslot="${i}"]`));
+    }
+    refreshAllEditorAttrs();
+  };
+  const pickBtn = el.querySelector("[data-epick]");
+  if(pickBtn) pickBtn.addEventListener("click",()=>openHeroPicker({mode:"team", i}));
+  el.querySelectorAll("[data-ef]").forEach(inp=>{
+    const f = inp.dataset.ef;
+    const ev = inp.tagName==="SELECT" ? "change" : "input";
+    inp.addEventListener(ev, ()=>{
+      if(f==="level" || f==="advance"){
+        if(f==="level") s.level = Math.max(1,Math.min(50,Number(inp.value)||50));
+        else s.advance = Math.max(0,Math.min(5,Number(inp.value)||0));
+        const h0 = S.heroMap[s.heroId], lim = h0 ? attrPointLimit(s,h0) : 0;
+        if(attrUsed(s) > lim){
+          const ratio = lim / attrUsed(s), a = attrAlloc(s);
+          ["atk","def","int","spd"].forEach(k=>a[k] = Math.floor((Number(a[k])||0)*ratio));
+          toast(`等级/星级降低，已自动收回超出的属性点（上限 ${lim}）`);
+        }
+        if(s.treasureId){
+          const curTr = S.treasureMap[String(s.treasureId)];
+          if(curTr && s.level < Number(curTr.conditionLevel||20)){
+            toast(`等级低于「${curTr.name}」授予门槛，已过滤该宝物`);
+            s.treasureId = null;
+          }
+        }
+        rerender();
+        return;
+      }
+      else if(f==="troop"){
+        const opt = inp.options[inp.selectedIndex];
+        s.troop = opt ? opt.dataset.val || "" : "";
+        s.troopTraits = null; // 切换兵种后自动代入兵种库为该兵种配置的基础属性
+        rerender();
+        return;
+      }
+      else if(f==="troopCombo"){
+        s.troopTraits = inp.value ? inp.value.split("、") : [];
+        rerender();
+        return;
+      }
+      else if(f==="treasure") s.treasureId = inp.value || null;
+      else if(f==="skill") s.skills[Number(inp.dataset.idx)] = inp.value ? Number(inp.value) : null;
+      updateSlotHints(i, el);
+    });
+  });
+  el.querySelectorAll("[data-attr-step]").forEach(b=>{
+    const k = b.dataset.k, delta = Number(b.dataset.attrStep);
+    let delayTimer = null, repeatTimer = null;
+    const stop = ()=>{ clearTimeout(delayTimer); clearInterval(repeatTimer); delayTimer = repeatTimer = null; };
+    b.addEventListener("pointerdown", e=>{
+      if(b.disabled || e.button > 0) return;
+      e.preventDefault();
+      if(attrHoldStop) attrHoldStop();
+      applyAttrStep(i, k, delta * (e.shiftKey ? 5 : 1));
+      stop();
+      delayTimer = setTimeout(()=>{
+        repeatTimer = setInterval(()=>{
+          if(b.disabled || !b.isConnected){ stop(); if(attrHoldStop===stop) attrHoldStop=null; return; }
+          applyAttrStep(i, k, delta);
+        }, 65);
+      }, 260);
+      attrHoldStop = stop;
+    });
+    b.addEventListener("keydown", e=>{
+      if(e.key==="Enter" || e.key===" "){ e.preventDefault(); applyAttrStep(i, k, delta); }
+    });
+    b.addEventListener("pointerleave", ()=>{ if(attrHoldStop===stop){ stop(); attrHoldStop=null; } });
+  });
+  const rst = el.querySelector("[data-attr-reset]");
+  if(rst) rst.addEventListener("click", ()=>{ s.alloc = {atk:0,def:0,int:0,spd:0}; rerender(); });
+  const mode = el.querySelector(`[data-attr-mode="${i}"]`);
+  if(mode) mode.addEventListener("click", ()=>{
+    S.finalAttrOn[i] = S.finalAttrOn[i] === false;
+    refreshAttrUI(i);
+  });
+}
+document.addEventListener("click", e=>{
+  if(!e.target.closest(".ms")) document.querySelectorAll("[data-ms-pop]").forEach(p=>p.classList.add("hidden"));
+});
+async function saveEditingTeam(){
+  const t = S.editingTeam;
+  const names = t.slots.map(s=>s.heroId?S.heroMap[s.heroId]?.name:null).filter(Boolean);
+  if(new Set(names).size !== names.length) throw new Error("阵容内武将不能重复");
+  const cost = t.slots.reduce((n,s)=>n+(s.heroId?Number(S.heroMap[s.heroId]?.cost||0):0),0);
+  if(cost > MAX_COST + 1e-9) throw new Error(`阵容总 COST 不能超过 ${MAX_COST}（当前 ${fmt(cost,1)}）`);
+  const payload = {id:t.id, name:(t.name||"").trim()||"未命名阵容", note:"",
+                   commandLevel:t.commandLevel||10, slots:t.slots};
+  const r = await api("/api/teams", {method:t.id?"PUT":"POST",
+    headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+  if(!t.id) t.id = r.id;
+  await loadTeams();
+  toast("已保存阵容" + ((r.warnings||[]).length ? "（提示："+r.warnings.join("；")+"）" : ""));
+  return t.id;
+}
+document.getElementById("btnNewTeam").addEventListener("click",()=>openTeamEditor(null));
+document.getElementById("btnSaveTeam").addEventListener("click", async ()=>{
+  if(!S.editingTeam) return;
+  const btn = document.getElementById("btnSaveTeam");
+  btn.disabled = true;
+  try{
+    await saveEditingTeam();
+    document.getElementById("teamEditorModal").classList.add("hidden");
+    switchPage("teams");
+  }catch(e){ toast("保存失败："+e.message); }
+  finally{ btn.disabled = false; }
+});
+document.getElementById("btnDelEditing").addEventListener("click", async ()=>{
+  const t = S.editingTeam;
+  if(!t || !t.id){ document.getElementById("teamEditorModal").classList.add("hidden"); return; }
+  if(!confirm(`确定删除阵容「${t.name}」？`)) return;
+  try{
+    await api("/api/teams/"+t.id, {method:"DELETE"});
+    document.getElementById("teamEditorModal").classList.add("hidden");
+    await loadTeams(); toast("已删除阵容");
+  }catch(e){ toast("删除失败："+e.message); }
+});
+document.querySelectorAll("[data-loadedit]").forEach(b=>b.addEventListener("click", async ()=>{
+  if(!S.editingTeam) return;
+  try{
+    const id = await saveEditingTeam();
+    const t = S.teams.find(x=>x.id===id);
+    const side = b.dataset.loadedit;
+    selectTeam(side, "t"+t.id, true);
+    document.getElementById("teamEditorModal").classList.add("hidden");
+    switchPage("battle");
+    toast(`已保存并载入「${t.name}」到${side==="A"?"我方":"敌方"}`);
+  }catch(e){ toast("载入失败："+e.message); }
+}));
+
+/* ---------- 战斗备注卡片（战法库 / 武将库详情共用） ---------- */
+function skNoteBox(x, opts){
+  const o = opts || {};
+  const clickable = o.link && x.inSkillLib;
+  const nm = clickable
+    ? `<span class="nm go" data-goto-skill="${x.id}">${esc(x.name||"-")}</span>`
+    : `<span class="nm">${esc(x.name||"-")}</span>`;
+  const tags = [x.type, x.quality,
+    (x.probability && x.probability!=="--") ? `发动率 ${x.probability}` : "",
+    x.targetType ? `目标 ${x.targetType}` : ""].filter(Boolean)
+    .map(t=>`<span class="tag ${t===x.quality?"gold":""}">${esc(t)}</span>`).join("");
+  return `<div class="sk-box">
+    <div class="hd">${nm}${tags}</div>
+    <div class="line"><b>生效阶段</b> ${esc(x.phase||"-")}</div>
+    <div class="line"><b>战斗影响</b> ${esc(x.impact||"-")}</div>
+    ${o.desc && x.descLevel10 ? `<div class="desc">${esc(x.descLevel10)}</div>` : ""}
+  </div>`;
+}
+
+/* ---------- 武将库 ---------- */
+function renderHeroes(){
+  const f = document.getElementById("heroFilters");
+  const camps = ["全部","汉","魏","蜀","吴","群","晋"];
+  const troops = ["步","骑","弓"];
+  const advSet = [...new Set(S.heroes.flatMap(h=>h.troopAvailableList||[]))].sort();
+  f.innerHTML = `
+    <div class="grp"><h4>阵营</h4>
+      ${camps.map(c=>`<div class="opt ${S.heroFilter.camp===c?"on":""}" data-camp="${c}">${c}</div>`).join("")}</div>
+    <div class="grp"><h4>性别</h4>
+      ${["全部","男","女"].map(x=>`<div class="opt ${S.heroFilter.sex===x?"on":""}" data-sex="${x}">${x}</div>`).join("")}</div>
+    <div class="grp"><h4>基础兵种（可多选）</h4>
+      ${troops.map(t=>`<label class="opt ${S.heroFilter.troops.includes(t)?"on":""}">
+        <input type="checkbox" data-troop="${t}" ${S.heroFilter.troops.includes(t)?"checked":""}/>${t}兵</label>`).join("")}</div>
+    <div class="grp"><h4>可转高级兵种</h4>
+      <select id="advFilter"><option value="">全部</option>
+        ${advSet.map(t=>`<option value="${esc(t)}" ${S.heroFilter.adv===t?"selected":""}>${esc(t)}</option>`).join("")}
+      </select></div>
+    <div class="muted" style="font-size:11px;border-top:1px solid var(--line);padding-top:8px" id="heroCount"></div>`;
+  f.querySelectorAll("[data-camp]").forEach(x=>x.addEventListener("click",()=>{
+    S.heroFilter.camp = x.dataset.camp; renderHeroes();
+  }));
+  f.querySelectorAll("[data-sex]").forEach(x=>x.addEventListener("click",()=>{
+    S.heroFilter.sex = x.dataset.sex; renderHeroes();
+  }));
+  f.querySelectorAll("[data-troop]").forEach(x=>x.addEventListener("change",()=>{
+    const t = x.dataset.troop;
+    S.heroFilter.troops = x.checked
+      ? [...new Set([...S.heroFilter.troops, t])]
+      : S.heroFilter.troops.filter(v=>v!==t);
+    renderHeroes();
+  }));
+  document.getElementById("advFilter").addEventListener("change", e=>{
+    S.heroFilter.adv = e.target.value; renderHeroes();
+  });
+
+  const list = S.heroes.filter(h=>{
+    if(S.heroFilter.camp!=="全部" && h.camp!==S.heroFilter.camp) return false;
+    if(S.heroFilter.sex!=="全部" && (h.sex||"男")!==S.heroFilter.sex) return false;
+    if(S.heroFilter.troops.length && !S.heroFilter.troops.includes(h.troop)) return false;
+    if(S.heroFilter.adv && !(h.troopAvailableList||[]).includes(S.heroFilter.adv)) return false;
+    return true;
+  });
+  document.getElementById("heroCount").textContent = `共 ${list.length} 名`;
+  const g = document.getElementById("heroGrid");
+  g.innerHTML = list.map(h=>{
+    return `<div class="hcard camp-${CAMP_KEY[h.camp]||"han"}" data-hid="${h.id}">
+      <div class="art" style="background-image:url('${h.img}')">
+        <div class="hbadge">
+          <div class="camp-name"><span class="camp-tag">${esc(h.camp)}</span><span class="hero-name">${esc(h.name)}</span></div>
+          <span class="star">${starMarkup(0)}</span>
+        </div>
+      </div>
+      <div class="info">
+        <div class="sub"><span>${esc(h.camp)} · ${esc(h.sex||"男")} · ${esc(h.troop)}</span></div>
+        <div class="avail">${(h.troopAvailableList||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+      </div></div>`;
+  }).join("") || `<div class="empty" style="grid-column:1/-1">没有符合条件的武将</div>`;
+  g.querySelectorAll("[data-hid]").forEach(x=>x.addEventListener("click",()=>showHero(Number(x.dataset.hid))));
+}
+function showHero(id){
+  const h = S.heroMap[id];
+  if(!h) return;
+  document.getElementById("detailTitle").textContent = h.name;
+  document.getElementById("detailBody").innerHTML = `
+    <div style="display:flex;gap:18px;flex-wrap:wrap">
+      <img class="detail-art" src="${h.img}" onerror="this.style.opacity=.2"/>
+      <div style="flex:1;min-width:240px">
+        <div class="kv">
+          <div><span class="k">阵营</span> <span class="v">${esc(h.camp)}</span></div>
+          <div><span class="k">性别</span> <span class="v">${esc(h.sex||"男")}（每10级 +${h.sex==="女"?15:10} 属性点）</span></div>
+          <div><span class="k">基础兵种</span> <span class="v">${esc(h.troop)}（${esc(h.troopBranch)}系）</span></div>
+          <div><span class="k">COST</span> <span class="v">${h.cost}</span></div>
+          <div><span class="k">攻击距离</span> <span class="v">${h.distance}</span></div>
+          <div><span class="k">推荐站位</span> <span class="v">${esc(h.position||"不限")}</span></div>
+          <div><span class="k">所属组合</span> <span class="v">${esc(h.groupName||"-")}</span></div>
+          <div><span class="k">自带主战法</span> <span class="v">${esc(h.mainSkill||"-")}</span></div>
+          <div><span class="k">可拆战法</span> <span class="v">${(h.dismantleSkills||[]).map(x=>esc(x.name)).join("、")||"-"}</span></div>
+          <div><span class="k">内政政策</span> <span class="v">${esc(h.policyName||"-")}（不参与战斗）</span></div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="field"><label>兵种选择（基础 / 官方可转高级 · 可选）</label>
+            <select id="detailTroop">${troopSelectOptions(h, "")}</select></div>
+          <div class="muted" id="detailTroopInfo" style="font-size:11px;margin-top:5px"></div>
+        </div>
+        <div class="rule">依据网易《率土之滨》官方兵种规则：武将达到 30 级且达成天下大势条件后可解锁、转换高级兵种，每个武将最多 3 个高级兵种。此处展示官方配置中该武将的 2 个可转兵种，模拟器内免解锁消耗直接可选；相克按步 / 骑 / 弓三大体系计算，兵种专属特性暂未建模。</div>
+        <div class="four">
+          ${[["攻击","atk"],["防御","def"],["谋略","int"],["速度","spd"]].map(([n,k])=>`
+            <div class="b"><div class="k">${n}</div><div class="v mono">${Math.round(h[k])}</div>
+              <div class="g mono">+${(h[k+"Grow"]||0).toFixed(2)}/级</div></div>`).join("")}
+        </div>
+        <div class="sk-sec"><h4>自带主战法 · 战斗生效说明</h4>
+          ${h.mainSkillInfo ? skNoteBox(h.mainSkillInfo,{link:true,desc:true}) : `<div class="muted" style="font-size:12px">无</div>`}</div>
+        <div class="sk-sec"><h4>可拆战法 · 战斗生效说明</h4>
+          ${(h.dismantleSkills||[]).length ? h.dismantleSkills.map(x=>skNoteBox(x,{link:true,desc:true})).join("")
+            : `<div class="muted" style="font-size:12px">无</div>`}</div>
+        <div class="sk-sec"><h4>内政政策（不参与战斗）</h4>
+          ${h.policyName ? `<div class="sk-box"><div class="hd"><span class="nm">${esc(h.policyName)}</span><span class="tag">内政</span></div>
+            <div class="policydesc">${esc(h.policyDesc||"-")}</div></div>`
+            : `<div class="muted" style="font-size:12px">无</div>`}</div>
+      </div>
+    </div>`;
+  document.getElementById("detailBody").onclick = e=>{
+    const go = e.target.closest("[data-goto-skill]");
+    if(go) showSkill(Number(go.dataset.gotoSkill));
+  };
+  const troopSel = document.getElementById("detailTroop");
+  const troopInfo = document.getElementById("detailTroopInfo");
+  const updTroop = ()=>{
+    const o = troopSel.selectedOptions[0];
+    troopInfo.textContent = o ? `${o.dataset.val ? "可转高级兵种" : "基础兵种"} · ${o.dataset.val || h.troop}（${o.text.split("]")[0].slice(1).replace(/系$/,"")}系）` : "";
+  };
+  troopSel.addEventListener("change", updTroop);
+  updTroop();
+  document.getElementById("detailModal").classList.remove("hidden");
+}
+
+/* ---------- 战法库 ---------- */
+function renderSkills(){
+  const types = ["主动","被动","指挥","追击"], quals = ["S","A","B"];
+  const f = document.getElementById("skillFilters");
+  f.innerHTML = `
+    <div class="grp"><h4>战法类型</h4>
+      ${types.map(t=>`<label class="opt ${S.skillFilter.types.includes(t)?"on":""}">
+        <input type="checkbox" data-type="${t}" ${S.skillFilter.types.includes(t)?"checked":""}/>${t}</label>`).join("")}</div>
+    <div class="grp"><h4>品质</h4>
+      ${quals.map(q=>`<label class="opt ${S.skillFilter.quals.includes(q)?"on":""}">
+        <input type="checkbox" data-qual="${q}" ${S.skillFilter.quals.includes(q)?"checked":""}/>${q} 级</label>`).join("")}</div>
+    <div class="muted" style="font-size:11px;border-top:1px solid var(--line);padding-top:8px" id="skillCount"></div>`;
+  f.querySelectorAll("[data-type]").forEach(x=>x.addEventListener("change",()=>{
+    S.skillFilter.types = x.checked ? [...new Set([...S.skillFilter.types, x.dataset.type])]
+      : S.skillFilter.types.filter(v=>v!==x.dataset.type); renderSkills();
+  }));
+  f.querySelectorAll("[data-qual]").forEach(x=>x.addEventListener("change",()=>{
+    S.skillFilter.quals = x.checked ? [...new Set([...S.skillFilter.quals, x.dataset.qual])]
+      : S.skillFilter.quals.filter(v=>v!==x.dataset.qual); renderSkills();
+  }));
+
+  const list = S.skills.filter(s=>{
+    if(S.skillFilter.types.length && !S.skillFilter.types.includes(s.type)) return false;
+    if(S.skillFilter.quals.length && !S.skillFilter.quals.includes(s.quality)) return false;
+    return true;
+  });
+  document.getElementById("skillCount").textContent = `共 ${list.length} 个`;
+  const box = document.getElementById("skillList");
+  box.innerHTML = list.map(s=>{
+    const range = s.hasDamage
+      ? `伤害率 <span class="range mono">${(s.damageRate1*100).toFixed(1)}% → ${(s.damageRate10*100).toFixed(1)}%</span>`
+      : `效果固定`;
+    return `<div class="srow" data-sid="${s.id}">
+      <div class="top"><span class="nm">${esc(s.name)}</span>
+        <span class="tag gold">${s.quality}</span><span class="tag">${s.type}</span>
+        <span class="tag">发动率 ${esc(s.probability)}</span>
+        <span class="tag">目标 ${esc(s.targetType)}</span>
+        ${s.distance?"<span class='tag'>距离 "+s.distance+"</span>":""}</div>
+      <div class="eff">${range}${s.tags.length?" · 效果："+esc(s.tags.join(" / ")):""}</div>
+    </div>`;
+  }).join("") || `<div class="empty">没有符合条件的战法</div>`;
+  box.querySelectorAll("[data-sid]").forEach(x=>x.addEventListener("click",()=>showSkill(Number(x.dataset.sid))));
+}
+function showSkill(id){
+  const s = S.skillMap[id];
+  if(!s) return;
+  document.getElementById("detailTitle").textContent = s.name;
+  document.getElementById("detailBody").onclick = null;
+  document.getElementById("detailBody").innerHTML = `
+    <div class="kv" style="margin-bottom:14px">
+      <div><span class="k">类型</span> <span class="v">${s.type}</span></div>
+      <div><span class="k">品质</span> <span class="v">${s.quality}</span></div>
+      <div><span class="k">发动率</span> <span class="v">${esc(s.probability)}</span></div>
+      <div><span class="k">目标</span> <span class="v">${esc(s.targetType)}</span></div>
+      <div><span class="k">有效距离</span> <span class="v">${s.distance||"-"}</span></div>
+      <div><span class="k">兵种限制</span> <span class="v">${esc(s.soldierType||"-")}</span></div>
+      <div style="grid-column:1/-1"><span class="k">可拆解武将</span> <span class="v">${esc(s.dismantle.join("、")||"-")}</span></div>
+    </div>
+    <div class="sk-sec" style="margin-top:0"><h4>战斗备注（自动梳理）</h4>
+      <div class="sk-box">
+        <div class="line"><b>生效阶段</b> ${esc(s.phase||"-")}</div>
+        <div class="line"><b>战斗影响</b> ${esc(s.impact||"-")}</div>
+      </div></div>
+    ${s.hasDamage?`<div style="margin-bottom:12px;padding:10px 12px;background:var(--card2);border-radius:9px">
+      <div class="muted" style="font-size:11px;margin-bottom:4px">战法效果（1 级 → 10 级成长范围）</div>
+      <div style="color:var(--gold2)" class="mono">伤害率 ${(s.damageRate1*100).toFixed(1)}% → ${(s.damageRate10*100).toFixed(1)}%</div></div>`:""}
+    <div style="display:grid;gap:10px">
+      <div class="card" style="padding:10px 12px"><div class="muted" style="font-size:11px;margin-bottom:5px">1 级效果（初始）</div>
+        <div style="font-size:12.5px;line-height:1.8">${esc(s.descLevel1||"-")}</div></div>
+      <div class="card" style="padding:10px 12px"><div class="muted" style="font-size:11px;margin-bottom:5px">10 级效果（满级）</div>
+        <div style="font-size:12.5px;line-height:1.8">${esc(s.descLevel10||"-")}</div></div>
+    </div>`;
+  document.getElementById("detailModal").classList.remove("hidden");
+}
+
+/* ---------- 宝物库 ---------- */
+document.getElementById("tabTreasure").addEventListener("click",()=>{
+  document.getElementById("treasureView").classList.remove("hidden");
+  document.getElementById("effectsView").classList.add("hidden");
+  document.getElementById("tabTreasure").style.cssText="border-color:var(--gold);color:var(--gold2)";
+  document.getElementById("tabEffects").style.cssText="";
+});
+document.getElementById("tabEffects").addEventListener("click",()=>{
+  document.getElementById("treasureView").classList.add("hidden");
+  document.getElementById("effectsView").classList.remove("hidden");
+  document.getElementById("tabEffects").style.cssText="border-color:var(--gold);color:var(--gold2)";
+  document.getElementById("tabTreasure").style.cssText="";
+  renderEffects();
+});
+function renderTreasures(){
+  const types = ["弓","长兵","刀","剑","扇","其他"];
+  const f = document.getElementById("treasureFilters");
+  f.innerHTML = `
+    <div class="grp"><h4>类型</h4>
+      ${types.map(t=>`<label class="opt ${S.treasureFilter.types.includes(t)?"on":""}">
+        <input type="checkbox" data-tt="${t}" ${S.treasureFilter.types.includes(t)?"checked":""}/>${t}</label>`).join("")}</div>
+    <div class="muted" style="font-size:11px;border-top:1px solid var(--line);padding-top:8px" id="tCount"></div>`;
+  f.querySelectorAll("[data-tt]").forEach(x=>x.addEventListener("change",()=>{
+    S.treasureFilter.types = x.checked ? [...new Set([...S.treasureFilter.types, x.dataset.tt])]
+      : S.treasureFilter.types.filter(v=>v!==x.dataset.tt); renderTreasures();
+  }));
+  const list = S.treasures.filter(t=>t.configured &&
+    (!S.treasureFilter.types.length || S.treasureFilter.types.includes(t.type)));
+  document.getElementById("tCount").textContent = `共 ${list.length} 件已配置宝物（官方稀世 ${S.treasureCatalog.length} 种，可重复新增不同强化/锻造的实例）`;
+  document.getElementById("treasureGrid").innerHTML = list.map(t=>{
+    const a = treasureAttrText(t);
+    const base = (t.base||[]).map((w,i)=>`<li><b>${esc(w.name)}</b>：${esc(w.finalDesc||w.desc)}${
+      i<2 && w.enhance ? ` <span class="tag gold" style="margin-left:4px">强化${w.enhance}次</span>` : ""}${
+      w.active===false ? ` <span class="muted" style="font-size:10.5px">（满10级激活）</span>` : ""}</li>`).join("");
+    const fg = t.forge ? `<div class="tc-sec">锻造属性（官方 ${(t.forgeOptions||[]).length} 选 1）</div>
+      <ul><li><b>${esc(t.forge.name)}</b>：${esc(t.forge.desc)}${t.forge.hasRange
+        ? ` <span class="muted" style="font-size:10.5px">（区间 ${esc(fmtNum(t.forge.low))}~${esc(fmtNum(t.forge.high))}${esc(t.forge.unit||"")}）</span>` : ""}${
+        t.forge.active===false ? ` <span class="muted" style="font-size:10.5px">（满10级激活）</span>` : ""}</li></ul>` : "";
+    return `<div class="tcard">
+      <div class="top"><span class="nm">${esc(t.label||t.name)}${a?`<span class="tc-attrs">（${esc(a)}）</span>`:""}</span>
+        <span><span class="tag">${esc(t.type)}</span> <span class="tag gold">${esc(t.quality)}</span></span></div>
+      <div class="tc-sec">基础属性（固定，前两条可强化）</div><ul>${base}</ul>${fg}
+      <div class="muted" style="font-size:11px;margin-top:7px">${esc(t.condition||"")}</div>
+      <div style="margin-top:8px;display:flex;justify-content:flex-end;gap:6px">
+        <button class="btn danger sm" data-tdel="${esc(t.uid)}">删除</button>
+        <button class="btn sm" data-tcfg="${esc(t.uid)}">设置锻造与强化</button></div>
+    </div>`;
+  }).join("") || `<div class="empty" style="grid-column:1/-1">${S.treasures.length
+      ? "没有符合条件的宝物" : "暂无已配置锻造或强化的宝物，点击上方「＋ 新增宝物」添加（同一宝物可多次新增）"}</div>`;
+  document.querySelectorAll("[data-tcfg]").forEach(b=>{
+    b.addEventListener("click", ()=>openTreasureCfg(b.dataset.tcfg, false));
+  });
+  document.querySelectorAll("[data-tdel]").forEach(b=>{
+    b.addEventListener("click", async ()=>{
+      const uid=b.dataset.tdel, t=S.treasureMap[uid];
+      if(!confirm(`确定删除宝物实例「${t?(t.label||t.name):uid}」？已装备该宝物的阵容需重新选择宝物。`)) return;
+      try{
+        await api("/api/treasure-config/"+encodeURIComponent(uid), {method:"DELETE"});
+        S.treasures = await api("/api/treasures");
+        S.treasureMap = Object.fromEntries(S.treasures.map(x=>[String(x.uid),x]));
+        renderTreasures(); toast("已删除宝物实例");
+      }catch(e){ toast("删除失败："+e.message); }
+    });
+  });
+}
+function scaleBaseDesc(desc, times){
+  const s = desc || "";
+  if(!times || !s) return s;
+  // 官网口径：仅放大「提高/降低/无视」后的主数值，回合数与条件阈值不变
+  return s.replace(/((?:提高|降低|无视)(?:目标)?)(\d+(?:\.\d+)?)(%?)/g,
+    (_,pre,num,pct)=> pre + (parseFloat(num)*(1+times)).toFixed(1) + pct);
+}
+function forgeDescAt(o, v){
+  return (o.template || o.desc || "").replace("{v}", fmtNum(v));
+}
+function openTreasureCfg(uid, isNew){
+  const title = document.getElementById("treasureCfgTitle");
+  const body = document.getElementById("treasureCfgBody");
+  const groups = {};
+  (S.treasureCatalog||[]).forEach(t=>{ (groups[t.type||"其他"] ||= []).push(t); });
+  const catalogOpts = Object.keys(groups)
+    .sort((a,b)=>(TREASURE_TYPE_ORDER[a]??9)-(TREASURE_TYPE_ORDER[b]??9))
+    .map(g=>`<optgroup label="${esc(g)}">${groups[g].map(t=>{
+      const cnt = S.treasures.filter(x=>Number(x.id)===Number(t.id)).length;
+      return `<option value="${t.id}">[${esc(t.type)}] ${esc(t.name)}${cnt?` · 已有 ${cnt} 个实例`:""}</option>`;
+    }).join("")}</optgroup>`).join("");
+  body.innerHTML = `${isNew ? `<div class="field"><label>选择稀世宝物（同一宝物可多次新增，各自独立强化/锻造）</label>
+      <select id="treasurePick"><option value="">请选择稀世宝物</option>${catalogOpts}</select></div>` : ""}
+    <div id="treasureCfgForm"></div>`;
+  const renderForm = (id)=>{
+    const t = isNew ? S.catalogMap[Number(id)] : S.treasureMap[String(uid)];
+    title.textContent = `${isNew?"新增宝物实例 · ":""}设置锻造与强化${t ? " · "+t.name : ""}`;
+    const form = document.getElementById("treasureCfgForm");
+    if(!t){
+      form.innerHTML = `<div class="muted" style="font-size:12px;margin-top:10px">请先选择稀世宝物，再设置强化次数与锻造属性。</div>`;
+      return;
+    }
+    const enhance = [Number((t.enhance||[])[0]||0), Number((t.enhance||[])[1]||0)];
+    let picked = t.forge ? t.forge.name : "";
+    let forgeVal = t.forge ? Number(t.forge.value) : 0;
+    const opts = t.forgeOptions || [];
+    form.innerHTML = `
+      <div class="tc-sec">基础词条（官网强化 0~10 级：前 5 级仅可强化第 1 条，第 6~10 级可选第 1/2 条；满 10 级激活第 3 条）</div>
+      ${(t.base||[]).map((w,i)=>`<div class="enh-row">
+        <span class="enh-nm">${esc(w.name||"属性"+(i+1))}</span>
+        <span class="enh-desc" data-edesc="${i}">${esc(enhance[i]?scaleBaseDesc(w.desc,enhance[i]):(w.desc||""))}</span>
+        ${i<2 ? `<span class="enh-ctl">
+          <button type="button" class="btn sm" data-eh="${i}" data-d="-1">−</button>
+          <b data-eval="${i}">${enhance[i]} 次</b>
+          <button type="button" class="btn sm" data-eh="${i}" data-d="1">＋</button>
+        </span>` : `<span class="muted" style="font-size:10.5px">满 10 级激活</span>`}
+      </div>`).join("")}
+      <div class="muted" id="enhUsed" style="font-size:11px;margin:6px 0 10px"></div>
+      <div class="tc-sec">锻造属性（官方 ${opts.length} 种，下拉选 1 种；需强化至 10 级激活）</div>
+      <select id="forgePick">
+        <option value="">— 不选择锻造属性 —</option>
+        ${opts.map(o=>`<option value="${esc(o.name)}" ${picked===o.name?"selected":""}>${esc(o.name)}：${esc(o.desc)}</option>`).join("")}
+      </select>
+      <div id="forgeRangeBox" class="hidden" style="margin-top:9px">
+        <div class="muted" id="forgeFinal" style="font-size:11.5px"></div>
+        <div class="forge-range">
+          <input type="range" id="forgeSlider"/>
+          <input type="number" id="forgeNum" step="0.5"/>
+          <span class="fr-hint" id="forgeBounds"></span>
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button type="button" class="btn sm" id="btnTreasureReset">清空配置</button>
+        <button type="button" class="btn primary sm" id="btnTreasureSave">${isNew?"新增并保存":"保存配置"}</button>
+      </div>`;
+    const syncEnh = ()=>{
+      (t.base||[]).forEach((w,i)=>{
+        if(i<2){
+          form.querySelector(`[data-eval="${i}"]`).textContent = enhance[i] + " 次";
+          form.querySelector(`[data-edesc="${i}"]`).textContent = scaleBaseDesc(w.desc, enhance[i]);
+        }
+      });
+      const lv = enhance[0]+enhance[1];
+      form.querySelector("#enhUsed").textContent = `强化等级 ${lv} / 10（前 5 级仅第 1 条；满 10 级激活第 3 词条与锻造效果；主数值每次 +基础值）`;
+    };
+    syncEnh();
+    form.querySelectorAll("[data-eh]").forEach(b=>b.addEventListener("click", ()=>{
+      const i = Number(b.dataset.eh), d = Number(b.dataset.d), lim = i===0 ? 10 : 5;
+      const nv = enhance[i] + d, total = enhance[0]+enhance[1];
+      if(nv<0 || nv>lim) return;
+      if(d>0){
+        if(total >= 10){ toast("稀世宝物强化等级最多 10 级"); return; }
+        if(i===1 && total < 5){ toast("官网规则：强化前 5 级只能选择第 1 条基础词条"); return; }
+      }
+      if(d<0 && i===0 && enhance[1] > 0 && nv < enhance[1]){ toast("需先降低第 2 条强化次数"); return; }
+      enhance[i] = nv; syncEnh();
+    }));
+    const syncForge = ()=>{
+      const opt = opts.find(o=>o.name===picked);
+      const box = form.querySelector("#forgeRangeBox");
+      if(!opt){ box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      const lo = Number(opt.low), hi = Number(opt.high), unit = opt.unit || "";
+      if(!isFinite(forgeVal) || forgeVal<lo || forgeVal>hi) forgeVal = hi;
+      const step = (hi-lo)<10 ? "0.5" : "1";
+      const slider = form.querySelector("#forgeSlider"), num = form.querySelector("#forgeNum");
+      slider.min = lo; slider.max = hi; slider.step = step; slider.value = forgeVal;
+      num.min = lo; num.max = hi; num.step = step; num.value = fmtNum(forgeVal);
+      form.querySelector("#forgeBounds").textContent = `官方区间 ${fmtNum(lo)}~${fmtNum(hi)}${unit}`;
+      form.querySelector("#forgeFinal").textContent = `最终描述：${opt.name} · ${forgeDescAt(opt, forgeVal)}`;
+    };
+    const setForgeVal = (raw)=>{
+      const opt = opts.find(o=>o.name===picked);
+      if(!opt) return;
+      const v = Math.max(Number(opt.low), Math.min(Number(opt.high), Number(raw)));
+      forgeVal = isFinite(v) ? v : Number(opt.high);
+      syncForge();
+    };
+    form.querySelector("#forgePick").addEventListener("change", e=>{
+      if(e.target.value && enhance[0]+enhance[1] < 10){
+        toast("官网规则：稀世宝物需强化至 10 级才可激活锻造效果");
+        e.target.value = ""; picked = ""; syncForge(); return;
+      }
+      picked = e.target.value;
+      const opt = opts.find(o=>o.name===picked);
+      forgeVal = opt ? Number(opt.high) : 0;
+      syncForge();
+    });
+    form.querySelector("#forgeSlider").addEventListener("input", e=>setForgeVal(e.target.value));
+    form.querySelector("#forgeNum").addEventListener("input", e=>{
+      if(e.target.value !== "") setForgeVal(e.target.value);
+    });
+    form.querySelector("#forgeNum").addEventListener("change", e=>{
+      if(e.target.value === "") return;
+      setForgeVal(e.target.value);
+      e.target.value = fmtNum(forgeVal);
+    });
+    form.querySelector("#btnTreasureReset").addEventListener("click", ()=>{
+      enhance[0] = 0; enhance[1] = 0; picked = ""; forgeVal = 0;
+      form.querySelector("#forgePick").value = "";
+      syncEnh(); syncForge();
+    });
+    form.querySelector("#btnTreasureSave").addEventListener("click", async ()=>{
+      const curId = isNew ? document.getElementById("treasurePick").value : Number(t.id);
+      if(!curId){ toast("请先选择稀世宝物"); return; }
+      const btn = form.querySelector("#btnTreasureSave");
+      btn.disabled = true;
+      try{
+        const r = await api("/api/treasure-config", {method:"PUT", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({id:Number(curId), uid:isNew?null:uid, forge:picked,
+            forgeValue: picked ? forgeVal : null, enhance: enhance})});
+        S.treasures = await api("/api/treasures");
+        S.treasureMap = Object.fromEntries(S.treasures.map(x=>[String(x.uid),x]));
+        document.getElementById("treasureCfgModal").classList.add("hidden");
+        renderTreasures();
+        const saved = S.treasureMap[String(r.uid)];
+        toast(`已${isNew?"新增":"保存"}「${saved?(saved.label||saved.name):t.name}」的强化与锻造配置`);
+      }catch(e){ toast("保存失败："+e.message); }
+      finally{ btn.disabled = false; }
+    });
+    syncEnh(); syncForge();
+  };
+  if(isNew){
+    document.getElementById("treasurePick").addEventListener("change", e=>renderForm(e.target.value));
+    renderForm("");
+  }else{
+    renderForm(uid);
+  }
+  document.getElementById("treasureCfgModal").classList.remove("hidden");
+}
+document.getElementById("btnTreasureAdd").addEventListener("click", ()=>openTreasureCfg(null, true));
+async function renderEffects(){
+  const g = document.getElementById("effectsGrid");
+  if(S.effects){ paintEffects(S.effects); return; }
+  g.innerHTML = `<div class="empty">载入中…</div>`;
+  try{
+    S.effects = await api("/api/effects");
+    paintEffects(S.effects);
+  }catch(e){ g.innerHTML = `<div class="empty">载入失败：${e.message}</div>`; }
+}
+function paintEffects(d){
+  const pos = d.byPosition.map(p=>`第 ${p.pos} 条 ${p.count} 种`).join(" · ");
+  document.getElementById("effectsGrid").innerHTML = `
+    <div class="clsbox" style="grid-column:1/-1">
+      <div class="h"><b>全量效果种类</b><span class="mono">${d.total} 种</span></div>
+      <div class="b" style="max-height:none">按词条位置：<em>${pos}</em>；按效果大类共 <em>${d.byClass.length}</em> 类。</div>
+    </div>
+    ${d.byClass.map(c=>`
+      <div class="clsbox">
+        <div class="h"><b>${esc(c.cls)}</b><span class="mono">${c.count} 种</span></div>
+        <div class="b">${c.items.map(i=>`<div><em>${esc(i.name)}</em>：${esc(i.desc)}
+          <span class="muted">（${i.treasures.length} 件宝物）</span></div>`).join("")}</div>
+      </div>`).join("")}`;
+}
+
+/* ---------- 兵种库 ---------- */
+const TROOP_TC = {"步":"#68cf7d","骑":"#5fb3f0","弓":"#f06a5a"};
+const TROOP_BN = {"步":"步兵系","骑":"骑兵系","弓":"弓兵系"};
+function troopAttrText(t){
+  return (t.traits||[]).filter(Boolean).join("、");
+}
+function refreshTroopNameOptions(br){
+  const sel = document.getElementById("troopName");
+  if(!sel) return;
+  const cur = sel.value;
+  const list = (S.troopLib.allTroops||[]).filter(t=>!br || t.branch===br);
+  sel.innerHTML = `<option value="">${br ? "全部"+ (TROOP_BN[br]||br) +"高级兵种" : "全部高级兵种"}</option>` +
+    list.map(t=>`<option value="${esc(t.name)}">${esc(t.name)}</option>`).join("");
+  sel.value = list.some(t=>t.name===cur) ? cur : "";
+}
+function renderTroops(){
+  const q = document.getElementById("troopSearch").value.trim();
+  const br = document.getElementById("troopBranch").value;
+  const tn = document.getElementById("troopName").value;
+  const pool = (S.troopLib.commonTraits||{})[br] || Object.values(S.troopLib.commonTraits||{}).flat();
+  const list = (S.troopLib.troops||[]).filter(t=>
+    (!br || t.branch===br) && (!tn || t.name===tn) &&
+    (!q || t.name.includes(q) || (t.exclusive||[]).some(e=>e.name.includes(q)||e.desc.includes(q)) ||
+      (t.traits||[]).some(x=>x.includes(q)) ||
+      (t.traits||[]).some(x=>(pool.find(o=>o.name===x)||{}).desc?.includes(q))));
+  document.getElementById("troopCount").textContent = `共 ${list.length} 种搭配（21 个高级兵种 × 每兵种 10 种）`;
+  document.getElementById("troopGrid").innerHTML = list.map(t=>{
+    const ex = (t.exclusive||[]).length
+      ? t.exclusive.map(e=>`<div class="tc-line"><b>${esc(e.name)}</b>：${esc(e.desc)}</div>`).join("")
+      : `<div class="tc-line tc-none">无兵种特征属性</div>`;
+    const traits = (t.traits||[]).filter(Boolean);
+    const poolB = (S.troopLib.commonTraits||{})[t.branch] || [];
+    const lines = traits.map(n=>{
+      const o = poolB.find(x=>x.name===n);
+      return `<div class="tc-line"><b>${esc(n)}</b>：${esc(o ? o.desc : "")}</div>`;
+    }).join("");
+    const attr = troopAttrText(t);
+    const lock = t.selectable === false
+      ? `<span class="tag" style="background:#3a2a20;color:#f0b26a">赛季·不可选</span>` : "";
+    return `<div class="troop-card" style="--tc:${TROOP_TC[t.branch]||"#3fae7d"}${t.selectable===false?";opacity:.78":""}">
+      <div class="tc-top"><span class="tc-nm">${esc(t.name)}${attr?`<span class="tc-attrs">（${esc(attr)}）</span>`:""}</span>
+        <span class="tc-tags"><span class="tag">${TROOP_BN[t.branch]||esc(t.branch)}</span>${lock}</span></div>
+      <div class="tc-sec">兵种特征属性（默认自带）</div>${ex}
+      <div class="tc-sec">基础属性搭配 ${t.comboIndex||"-"}/${t.comboTotal||10}</div>${lines}
+      <div class="tc-set"><span class="muted" style="font-size:11px">${t.selectable===false
+        ? esc(t.unselectableReason||"当前可选武将均不可转此兵种")
+        : `阵容配置中选中「${esc(t.name)}」后可下拉选用此搭配，并参与结算`}</span></div>
+    </div>`;
+  }).join("") || `<div class="empty" style="grid-column:1/-1">没有符合条件的兵种搭配</div>`;
+}
+["troopSearch","troopBranch","troopName"].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener("input", ()=>{
+    if(id==="troopBranch") refreshTroopNameOptions(el.value);
+    renderTroops();
+  });
+  el.addEventListener("change", ()=>{
+    if(id==="troopBranch") refreshTroopNameOptions(el.value);
+    renderTroops();
+  });
+});
+
+window.__stzbReady.then(boot, ()=>{});
+</script>
+</body>
+</html>
