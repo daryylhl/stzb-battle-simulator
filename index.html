@@ -234,54 +234,6 @@
   .brline.modline{color:#d9c98c;font-size:12px}
   .brline.ind1{padding-left:2em;position:relative}
   .brline.ind1::before{content:"";position:absolute;left:.7em;top:0;bottom:0;border-left:1px solid rgba(210,190,130,.22)}
-  /* 战况回放 · 中轴时间轴（左进攻方 / 右防守方，按出手顺序） */
-  .tl-log{padding:10px 12px 14px;line-height:1.6}
-  .tl-legend{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);align-items:center;
-    font-size:11.5px;font-weight:700;padding:4px 2px 8px;border-bottom:1px solid var(--line);margin-bottom:8px}
-  .tl-legend .l{text-align:right;color:#e6b26b;padding-right:10px}
-  .tl-legend .c{text-align:center;color:var(--sub);font-size:10px;font-weight:400;letter-spacing:.5px}
-  .tl-legend .r{text-align:left;color:#9dc3e6;padding-left:10px}
-  .tl-prep{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);align-items:stretch;
-    background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:7px;padding:8px 0;margin-bottom:8px}
-  .tl-prep-col{min-width:0;padding:0 10px;font-size:11.5px;line-height:1.7}
-  .tl-prep-col.left{text-align:left;padding-right:12px;border-right:1px dashed rgba(210,190,130,.22)}
-  .tl-prep-col.right{text-align:left;padding-left:12px;border-left:1px dashed rgba(210,190,130,.22)}
-  .tl-prep-axis{position:relative;display:flex;align-items:flex-start;justify-content:center;padding-top:2px}
-  .tl-prep-axis::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;
-    background:rgba(210,190,130,.42);transform:translateX(-50%)}
-  .tl-prep-axis span{position:relative;z-index:1;background:#0c1311;border:1px solid rgba(210,190,130,.55);
-    border-radius:4px;color:var(--gold2);font-size:10px;white-space:nowrap;padding:1px 6px}
-  .tl-row{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);align-items:stretch}
-  .tl-cell{min-width:0;padding:2px 10px}
-  .tl-cell.left{padding-right:12px}
-  .tl-cell.right{padding-left:12px}
-  .tl-cell .brline.phase{font-size:11px;color:#c2b68f;opacity:.85;margin-top:2px}
-  .tl-axis{position:relative;display:flex;align-items:flex-start;justify-content:center;padding-top:3px}
-  .tl-axis::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;
-    background:rgba(210,190,130,.42);transform:translateX(-50%)}
-  .tl-dot{position:relative;z-index:1;min-width:19px;height:19px;padding:0 2px;border-radius:10px;
-    background:#141e1b;border:1px solid rgba(210,190,130,.55);color:#cbb98a;
-    font-size:9px;line-height:17px;text-align:center;box-sizing:border-box;font-variant-numeric:tabular-nums}
-  .tl-row.side-A .tl-dot{border-color:rgba(230,178,107,.8);color:#e6b26b;background:#221d15}
-  .tl-row.side-B .tl-dot{border-color:rgba(157,195,230,.75);color:#9dc3e6;background:#141d25}
-  .tl-div{grid-column:1 / -1;position:relative;z-index:2;display:flex;align-items:center;gap:12px;
-    margin:6px 0 3px}
-  .tl-div.major{margin:12px 0 5px}
-  .tl-div .tl-dl,.tl-div .tl-dr{flex:1;height:0;border-top:1px solid rgba(210,190,130,.28)}
-  .tl-div.major .tl-dl,.tl-div.major .tl-dr{border-top:3px double rgba(215,190,132,.55)}
-  .tl-div .tl-dt{color:#d7c18a;font-size:11.5px;font-weight:600;white-space:nowrap;
-    background:#0c1311;padding:1px 10px;border-radius:4px}
-  .tl-div.major .tl-dt{color:var(--gold2);font-size:12.5px;font-weight:700}
-  .tl-div::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;
-    transform:translate(-50%,-50%) rotate(45deg);background:#b79d63;box-shadow:0 0 0 3px #0c1311}
-  .tl-div.major::after{width:9px;height:9px;background:var(--gold2)}
-  .tl-verdict{margin-top:12px;padding:6px 10px;text-align:center;border-top:3px double rgba(215,190,132,.55);
-    color:var(--gold2);font-weight:700;font-size:12px}
-  @media(max-width:720px){
-    .tl-legend,.tl-prep,.tl-row{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}
-    .tl-log{font-size:11px}
-    .tl-cell{padding:2px 5px}
-  }
   .modlink{color:var(--gold2);border-bottom:1px dashed currentColor;cursor:pointer;font-weight:700}
   .modlink:hover{color:#fff}
   .modbox{background:#141d1b;border:1px solid #33433e;border-radius:10px;padding:14px 16px;color:#e6e2d8}
@@ -780,7 +732,7 @@
   .fb-lightbox img{max-width:96vw;max-height:92vh;border-radius:6px}
   @media(max-width:860px){.fb-wrap{grid-template-columns:1fr}}
 </style>
-  <script src="pyodide-boot.js?v=20261226n"></script>
+  <script src="pyodide-boot.js?v=20261226m"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -1717,6 +1669,9 @@ function brTeamName(slots, fallback){
 }
 function brDetailHtml(r, tab){
   if(!["heroStat","skillStat"].includes(tab)) tab = "log";
+  const groups = {};
+  (r.events||[]).forEach(e=>{ const k=Number(e.round)||0; (groups[k] ||= []).push(e); });
+  const rounds = Object.keys(groups).map(Number).sort((a,b)=>a-b);
   const modStore = [];
   const renderBrLine = e=>{
     if(e.cls==="phase" && e.stage==="战前准备") return "";
@@ -1736,9 +1691,8 @@ function brDetailHtml(r, tab){
     const pct = Math.abs((f-1)*100).toFixed(1);
     return `${f>=1?"增幅":"降幅"}为${pct}%(变为原几率的${(f*100).toFixed(1)}%)`;
   };
-  const prepCol = side=>{
-    const p = (r.prep||{})[side] || {units:[]};
-    const who = side==="A"?"进攻方":"防守方";
+  const preludeLines = ["A","B"].map(side=>{
+    const p = r.prep[side], who = side==="A"?"攻方":"守方";
     const lines = [`<div class="brline hdr">【${who}阵容】</div>`];
     (p.units||[]).forEach(u=>{
       const posOrder = {"大营":0,"中军":1,"前锋":2};
@@ -1758,42 +1712,13 @@ function brDetailHtml(r, tab){
       if(ts.length) lines.push(`<div class="brline muted">【${esc(u.name)}】获得${ts.map(t=>"【"+esc(t)+"】").join("")}</div>`);
     });
     return lines.join("");
-  };
-  const tlActorSide = {};
-  ["A","B"].forEach(sd=>(((r.prep||{})[sd]||{}).units||[]).forEach(u=>{ if(u&&u.name) tlActorSide[u.name]=sd; }));
-  const tlTitle = t=>String(t||"").replace(/^=+/, "").replace(/=+$/, "").replace(/=+/g, " · ")
-    .replace(/\s+/g, " ").trim();
-  const tlRows = [];
-  let tlSeq = 0;
-  (r.events||[]).forEach(e=>{
-    const txt = String(e.text||"");
-    const isDiv = e.cls==="phase" && /^=/.test(txt);
-    if(isDiv){
-      if(e.stage==="战前准备") return;
-      const major = /^=====/.test(txt);
-      tlRows.push(`<div class="tl-div ${major?"major":"minor"}"><span class="tl-dl"></span><span class="tl-dt">${esc(tlTitle(txt))}</span><span class="tl-dr"></span></div>`);
-      return;
-    }
-    const html = renderBrLine(e);
-    if(!html) return;
-    tlSeq += 1;
-    const sd = (e.side==="A"||e.side==="B") ? e.side : (e.cls==="phase" && tlActorSide[e.actor]) || "";
-    tlRows.push(`<div class="tl-row side-${sd||"none"}">
-        <div class="tl-cell left">${sd==="A"?html:""}</div>
-        <div class="tl-axis"><span class="tl-dot" title="出手顺序第${tlSeq}步">${tlSeq}</span></div>
-        <div class="tl-cell right">${sd==="B"?html:""}</div>
-      </div>`);
-  });
+  }).join("");
   const verdictLine = r.winner==="A" ? "【我方胜利】" : r.winner==="B" ? "【我方战败】" : "【未分胜负,继续战斗】";
-  const log = `<div class="brlog tl-log">
-      <div class="tl-legend"><div class="l">进攻方 ◀</div><div class="c">出手顺序 ▼</div><div class="r">▶ 防守方</div></div>
-      <div class="tl-prep">
-        <div class="tl-prep-col left">${prepCol("A")}</div>
-        <div class="tl-prep-axis"><span>战前准备</span></div>
-        <div class="tl-prep-col right">${prepCol("B")}</div>
-      </div>
-      ${tlRows.join("")}
-      <div class="tl-verdict">${verdictLine} 战后结束于第 ${r.endRound} 回合 · 我方战损 -${r.summary.lossA.toLocaleString()} · 敌方战损 -${r.summary.lossB.toLocaleString()}</div>
+  const log = `<div class="brlog">
+      ${preludeLines}
+      <div class="brline hdr">战前准备回合</div>
+      ${rounds.map(rn=>groups[rn].map(renderBrLine).join("")).join("")}
+      <div class="brline hdr">${verdictLine} 战后结束于第 ${r.endRound} 回合 · 我方战损 -${r.summary.lossA.toLocaleString()} · 敌方战损 -${r.summary.lossB.toLocaleString()}</div>
     </div>`;
   const tabs = [["log","战况回放"],["heroStat","武将统计"],["skillStat","战法统计"],["flow","结算流水"]]
     .map(([k,n])=>`<button class="br-btn ${tab===k?"on":""}" data-br-tab="${k}">${n}</button>`).join("");
