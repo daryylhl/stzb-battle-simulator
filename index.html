@@ -2026,7 +2026,7 @@ function renderTeamEditor(){
   document.getElementById("teamEditorBody").innerHTML = `
     <div class="field" style="margin-bottom:10px"><label>阵容名称</label><input type="text" id="edName" value="${esc(t.name)}"/></div>
     <div class="tb-bar" id="edTeamBonusBar"></div>
-    <div id="edSlots">${t.slots.map((s,i)=>renderEditorSlot(s,i)).join("")}</div>
+    <div id="edSlots">${t.slots.map((s,i)=>renderEditorSlot(s,i)).join("")}</div>`;
   document.getElementById("edName").addEventListener("input", e=>t.name=e.target.value);
   bindEditorSlots();
   renderTeamBonusBar();
