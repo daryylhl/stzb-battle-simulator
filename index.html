@@ -286,7 +286,6 @@
   .br-fold-summary{display:none;font-size:11.5px;color:#e6dfcb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .br-wrap.field-collapsed .br-fold-summary{display:inline-block}
   .br-wrap.field-collapsed .br-foldbar .br-btn{margin-left:0;margin-right:auto}
-  .br-wrap.field-collapsed .br-bottom{border-top-color:rgba(255,255,255,.18)}
   .br-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:390px;width:100%;margin:0 auto}
   .br-side.right{grid-template-columns:repeat(3,minmax(0,1fr))}
   .br-col{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -329,11 +328,8 @@
   .br-replay{margin-top:8px;background:linear-gradient(180deg,#3d4c45,#25322c);border:1px solid #6e7f74;
     color:#f0eee6;border-radius:4px;padding:5px 14px;font-size:11.5px;font-weight:600;letter-spacing:1px}
   .br-replay:hover{background:linear-gradient(180deg,#4f6259,#2f4038)}
-  .br-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;
-    border-top:1px solid rgba(255,255,255,.1);padding-top:9px}
   .br-morale{display:inline-flex;align-items:center;gap:4px;color:#8cd8aa;font-size:11px;background:rgba(18,48,34,.7);
     border:1px solid rgba(90,175,125,.4);border-radius:4px;padding:3px 8px}
-  .br-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .br-btn{background:rgba(10,16,17,.8);border:1px solid rgba(255,255,255,.2);color:#e8e6de;
     border-radius:3px;padding:5px 12px;font-size:11.5px;font-family:inherit}
   .br-btn:hover{border-color:var(--gold);color:var(--gold2)}
@@ -341,17 +337,8 @@
   .br-detail{margin-top:12px;border:1px solid var(--line2);border-radius:9px;background:var(--card);padding:12px 14px}
   .br-detailTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
   /* 战报统计 · 网易战报风格 */
-  .stat-shell{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;
+  .stat-shell{display:block;
     background:linear-gradient(180deg,#252a30,#1c2126);border:1px solid rgba(255,255,255,.12);border-radius:6px;overflow:hidden}
-  .stat-rail{display:flex;flex-direction:column;gap:4px;padding:10px 4px;background:rgba(0,0,0,.28);border-right:1px solid rgba(255,255,255,.1)}
-  .stat-rail button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 5px;
-    border:1px solid transparent;border-radius:4px;background:transparent;color:#9aa5a0;
-    font-size:12px;font-family:inherit;cursor:pointer}
-  .stat-rail button .vt{writing-mode:vertical-rl;letter-spacing:3px}
-  .stat-rail button .ico{font-size:13px;line-height:1}
-  .stat-rail button:hover{color:#e8d7a8}
-  .stat-rail button.on{background:linear-gradient(180deg,#7a2b24,#4e1d19);border-color:#a65a4a;color:#f0e6cf;
-    box-shadow:inset 0 0 10px rgba(0,0,0,.4)}
   .stat-main{min-width:0;overflow-x:auto}
   .hstat-head,.hstat-row{display:grid;grid-template-columns:172px repeat(7,minmax(72px,1fr));align-items:center;min-width:680px}
   .hstat-head{background:#1a1f24;color:#d8c495;font-size:11.5px;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -402,7 +389,6 @@
   .skillcell .l2.heal b{color:#e26454}
   @media(max-width:640px){
     .stat-shell{grid-template-columns:44px minmax(0,1fr)}
-    .stat-rail button{font-size:10px;letter-spacing:2px;padding:8px 2px}
     .sstat-row{grid-template-columns:132px minmax(0,1fr)}
     .hstat-hero{gap:2px;padding:3px}
     .hstat-pic{width:38px;height:50px;flex-basis:38px}
@@ -1762,9 +1748,6 @@ function brDetailHtml(r, tab){
         <div class="hstat-name"><b>${esc(x.name)}</b><em>${esc(u.troop||"")}</em></div>
       </div>`;
     };
-    const rail = [["heroStat","武将统计","▤"],["skillStat","战法统计","▦"]]
-      .map(([k,n,ic])=>`<button type="button" class="${tab===k?"on":""}" data-br-tab="${k}">
-        <span class="ico">${ic}</span><span class="vt">${n}</span></button>`).join("");
     let main = "";
     if(tab==="heroStat"){
       main = `<div class="hstat-head"><span>武将</span><span>普通杀伤</span><span>战法杀伤</span><span>战法释放</span>
@@ -1791,7 +1774,7 @@ function brDetailHtml(r, tab){
         }).join("")}</div>
       </div>`).join("")}</div>`).join("");
     }
-    body = `<div class="stat-shell"><div class="stat-rail">${rail}</div><div class="stat-main">${main}</div></div>`;
+    body = `<div class="stat-shell"><div class="stat-main">${main}</div></div>`;
   }
   return `<div class="br-detailTabs">${tabs}</div>${body}`;
 }
@@ -1875,15 +1858,6 @@ function renderSingle(r){
         <span class="br-morale">◆ 士气高昂 ${r.prep.B.morale}</span>
       </div>
     </div>
-    </div>
-    <div class="br-bottom">
-      <span class="muted" style="font-size:11px;color:#a9b5b0">种子 ${r.seed==null?"随机":r.seed} · 按网易战报流程生成</span>
-      <div class="br-tools">
-        <button type="button" class="br-btn ${S.brTab==="log"?"on":""}" data-br-tab="log">战况回放</button>
-        <button type="button" class="br-btn ${S.brTab==="heroStat"?"on":""}" data-br-tab="heroStat">武将统计</button>
-        <button type="button" class="br-btn ${S.brTab==="skillStat"?"on":""}" data-br-tab="skillStat">战法统计</button>
-        <button type="button" class="br-btn ${S.brTab==="flow"?"on":""}" data-br-tab="flow">结算流水</button>
-      </div>
     </div>
     <div id="brDetail" class="br-detail">${brDetailHtml(r,S.brTab)}</div>
   </div>`;
