@@ -48,8 +48,7 @@
   body.collapsed .nav button{justify-content:center;padding:11px 0}
   body.collapsed .brand{justify-content:center;padding:12px 6px}
   main{flex:1;min-width:0;padding:18px 22px 44px}
-  .pagetitle{margin:0 0 4px;font-size:19px}
-  .pagesub{margin:0 0 16px;font-size:12px;color:var(--sub);line-height:1.6}
+  .pagetitle{margin:0 0 12px;font-size:19px}
   .mobilebar{display:none}
   .mask{display:none}
 
@@ -251,10 +250,6 @@
   .weakbox{margin-top:12px;background:#16261e;border:1px solid #2d5b43;border-radius:9px;padding:10px 14px;font-size:12px;line-height:1.7}
   .weakbox b{color:var(--gold2)}
   .weakbox ul{margin:5px 0 0;padding-left:18px;color:var(--sub)}
-  .ruleslist{font-size:12.5px;line-height:1.8;color:var(--sub)}
-  .ruleslist h4{color:var(--gold2);margin:12px 0 4px;font-size:13px}
-  .ruleslist ol,.ruleslist ul{margin:4px 0;padding-left:20px}
-  .ruleslist code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px;color:var(--gold2)}
 
   /* 单次对战 · 游戏战报结算页 */
   .br-wrap{position:relative;overflow:hidden;border:1px solid #3a423d;border-radius:12px;padding:14px 16px 12px;
@@ -664,7 +659,6 @@
     body.drawer .mask{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
     main{padding:12px 12px 36px}
     .pagetitle{font-size:17px}
-    .pagesub{font-size:11.5px;margin-bottom:12px}
     .slot .grid2,.tslot .grid2{grid-template-columns:1fr 1fr}
     .hero-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .hcard .info{padding:6px 7px 7px}
@@ -768,11 +762,7 @@
   <main>
     <!-- ============ 对战 ============ -->
     <section id="page-battle">
-      <div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
-        <h2 class="pagetitle" style="margin:0">对战</h2>
-        <button class="btn sm" id="btnBattleRules">战斗规则说明</button>
-      </div>
-      <p class="pagesub">遵循网易战斗流程：战前准备阶段 → 战前准备回合（指挥战法）→ 正式回合 1~8 → 结果判定（以大营兵力归 0 判胜负）。</p>
+      <h2 class="pagetitle">对战</h2>
 
       <div class="btabs">
         <button class="btab on" data-btab="sim">⚔ 对战模拟</button>
@@ -830,14 +820,12 @@
         <h2 class="pagetitle" style="margin:0">阵容库</h2>
         <button class="btn primary" id="btnNewTeam">+ 新增阵容</button>
       </div>
-      <p class="pagesub">按率土编成配置前锋 / 中军 / 大营三名武将（总 COST ≤ 10、不可重复）；点击「配置详情」设置等级、星级（0~5★）、宝物、战法与兵种，可一键载入对战。</p>
       <div class="teamlib" id="teamList"></div>
     </section>
 
     <!-- ============ 武将库 ============ -->
     <section id="page-heroes" class="hidden">
       <h2 class="pagetitle">武将库</h2>
-      <p class="pagesub" id="heroSub">仅显示五星武将 · 含基础兵种与官方可转高级兵种</p>
       <div class="lib">
         <aside class="filters" id="heroFilters"></aside>
         <div class="hero-grid" id="heroGrid"></div>
@@ -847,7 +835,6 @@
     <!-- ============ 战法库 ============ -->
     <section id="page-skills" class="hidden">
       <h2 class="pagetitle">战法库</h2>
-      <p class="pagesub" id="skillSub">可拆解与典籍/典藏战法，数值按 1 级 → 10 级范围展示</p>
       <div class="lib">
         <aside class="filters" id="skillFilters"></aside>
         <div><div class="list" id="skillList"></div></div>
@@ -857,7 +844,6 @@
     <!-- ============ 宝物库 ============ -->
     <section id="page-treasures" class="hidden">
       <h2 class="pagetitle">宝物库</h2>
-      <p class="pagesub" id="treasureSub">按官网口径仅收录「稀世」宝物 42 件，仅展示已配置强化/锻造的实例（同一宝物可无限新增）。强化等级 0~10：前 5 级只能强化第 1 条，第 6~10 级可选第 1 或第 2 条；每次强化所选词条主数值 +基础值（回合数与条件阈值不变）；满 10 级激活不可强化的第 3 条基础词条与锻造效果。锻造需强化 10 级，从官方 6~7 种词条中淬火固定 1 种并可在官方区间调整（淬火后不可更换/进阶）；宝物授予门槛为武将等级 ≥20 级，宝物类型仅用于战法分支判定、不限制装备兵种；政策/资源类锻造词条按约定忽略。</p>
       <div class="row" style="margin-bottom:14px">
         <button class="btn primary sm" id="btnTreasureAdd">＋ 新增宝物</button>
         <button class="btn" id="tabTreasure" style="border-color:var(--gold);color:var(--gold2)">稀世宝物</button>
@@ -877,7 +863,6 @@
     <!-- ============ 兵种库 ============ -->
     <section id="page-troops" class="hidden">
       <h2 class="pagetitle">兵种库</h2>
-      <p class="pagesub">全部 21 个高级兵种（步 / 骑 / 弓 各 7 个），每个兵种从本兵系现行 5 项基础属性中选 2 项，穷举全部 10 种搭配，共 210 条；其中连弩兵、火矢兵、无当飞军为赛季军备兵种，当前可选武将均不可转，已标注「赛季·不可选」并从阵容选择列表过滤。剩余 18 个兵种的 180 条搭配可在阵容配置中下拉选用并参与结算。</p>
       <div class="row" style="margin-bottom:14px">
         <input type="text" id="troopSearch" placeholder="搜索兵种或属性…" style="width:190px"/>
         <select id="troopBranch"><option value="">全部兵系</option><option value="步">步兵系</option><option value="骑">骑兵系</option><option value="弓">弓兵系</option></select>
@@ -885,7 +870,6 @@
         <span class="muted" id="troopCount" style="font-size:12px"></span>
       </div>
       <div class="troop-grid" id="troopGrid"></div>
-      <div class="rule" style="margin-top:14px">特性口径：15 条通用特性 + 34 条专属词条已按战法 / 宝物同一 EffectSpec 标准落地 59 行（catalog_trait_effect），引擎不再保留硬编码表。通用特性按 2025-06-25 调整后的三大兵系各 5 项穷举 2 项（每兵种 10 种，已移除步兵固阵/近战、骑兵乱阵/侧击、弓兵射马/伪装）；高级兵种专属特性默认自带，不占 2 项名额。地形天气忽略（固定非建筑领地）；「攻防态势」参与守备防守额外减伤等条件判定。战法格默认 2 个、武将默认全觉醒；弓骑兵默认可选弓兵与骑兵通用战法，无其他逻辑。</div>
     </section>
 
     <!-- ============ 留言建议 ============ -->
@@ -894,7 +878,6 @@
         <h2 class="pagetitle" style="margin:0">留言建议</h2>
         <button class="btn sm" id="fbRefresh">刷新留言</button>
       </div>
-      <p class="pagesub">所有人共享同一份留言板：可提交系统优化建议、战报口径问题或功能想法，支持附带图片（最多 3 张，自动压缩）。无需登录，提交后所有人可见。</p>
       <div id="fbOffline" class="rule hidden">当前为本地离线版或未连接共享服务，留言板仅在在线共享版可用。请打开 WorkBuddy 在线版提交与查看留言。</div>
       <div class="fb-wrap" id="fbWrap">
         <div class="card fb-form">
@@ -935,15 +918,6 @@
     <div class="ph"><b id="treasureCfgTitle">配置宝物属性</b>
       <button class="btn sm" data-close="treasureCfgModal">关闭</button></div>
     <div class="pb" id="treasureCfgBody"></div>
-  </div>
-</div>
-
-<!-- 战斗规则说明弹层 -->
-<div class="modal sub hidden" id="rulesModal">
-  <div class="panel wide">
-    <div class="ph"><b>战斗规则（网易口径 · 已确认版）</b>
-      <button class="btn sm" data-close="rulesModal">关闭</button></div>
-    <div class="pb ruleslist" id="rulesBody"></div>
   </div>
 </div>
 
@@ -1364,11 +1338,6 @@ async function boot(){
     refreshTroopNameOptions("");
     S.templates = tpl || [];
     S.teams = teams || [];
-    document.getElementById("heroSub").textContent =
-      `仅显示五星武将 · 共 ${heroes.length} 名 · 标注性别与官方可转高级兵种（男将每10级+10属性点 / 女将+15）`;
-    document.getElementById("skillSub").textContent =
-      `可拆解与典籍/典藏战法 · 共 ${skills.length} 个，数值按 1 级 → 10 级范围展示`;
-    document.getElementById("treasureSub").textContent = `仅展示稀世阶段效果 · 共 ${treasures.length} 件`;
     renderTeamLoaders();
     renderBattle();
     const initPage = (location.hash||"").replace("#","") || location.pathname.replace(/^\//,"");
@@ -1551,41 +1520,6 @@ function setBattleTab(t){
   document.getElementById("btnSingle").classList.toggle("primary", t==="single");
 }
 document.querySelectorAll(".btab").forEach(b=>b.addEventListener("click",()=>setBattleTab(b.dataset.btab)));
-document.getElementById("btnBattleRules").addEventListener("click", ()=>{
-  document.getElementById("rulesBody").innerHTML = `
-    <h4>战斗时间轴</h4><div>战前准备阶段（必然事件） → 战前准备回合（指挥战法） → 正式回合 1~8 → 结果判定</div>
-    <h4>战前准备阶段（按网易顺序）</h4>
-    <ol><li>5.1 双方阵容与兵力</li><li>5.2 城池设施加成（四大营满级四维各 +20；点将台等级；满级额外效果：疾风营首回合全体速度+10、铁壁营单体免疫首次伤害、军机营首回合单体洞察、尚武营单体首次攻击无视相克）</li>
-      <li>5.3 阵营加成（2 同阵营 3%+0.5%×点将台等级，3 同阵营 5%+0.5%×等级）</li>
-      <li>5.4 称号加成（官网 army_extra 42 组武将组合，按星级构成给固定属性，不参与百分比放大）</li>
-      <li>5.5 兵种加成（同兵系 2 人 +5%、3 人 +10%）</li>
-      <li>5.6 宝物效果（固定值与百分比分开，百分比以基础面板为基数）</li>
-      <li>5.7 兵种固有属性与兵种特性（重步 −15 速度 / 轻骑 +15 速度 / 死士 +18 / 利刃 / 地利 24·10·6）</li>
-      <li>5.8 被动战法（全部必然生效，按战法栏顺序）</li></ol>
-    <h4>正式回合行动顺序与阶段</h4>
-    <div>先手组按速度降序 → 无先手组按速度降序 → 同速按「攻方大营→中军→前锋→守方前锋→中军→大营」；回合内速度变化不改变本回合顺序。</div>
-    <div>每回合：回合开始（持续伤害/状态倒计时/叠加） → 逐武将「主动战法 → 普攻（命中后反击，随后分兵与追击）」；普攻被规避后不触发分兵与追击。</div>
-    <h4>战法类型顺序与优先级</h4>
-    <div><code>被动 → 指挥 → 主动 → 普攻 → 追击</code>；准备回合支持 1~2 回合准备；同类按战法栏从左到右。</div>
-    <h4>士气与状态冲突（官网口径）</h4>
-    <div>初始士气 110，100 为基准 ×1.000，100 以上每点 +0.6%（110→+6.0%、130→+18.0%、160→+36.0%），100 以下按实测锚点线性插值，60 以下 / 160 以上士气忽略（×1.000）；同时作用于战法发动率、战法几率增益与效果生效几率，宝物发动率增益不受士气增幅。士气档位：≥100「士气高昂」、80~100「士气一般」、&lt;80「士气低落」，移除士气如虹。战斗内士气变化可叠加、无冲突、镇静/看破无法清除、战末恢复战前（相关战法如强军猛进、心战为上、谋议宏图、徽言龙凤、广陵绝唱、及锋而试等）；自身兵力低于敌军总兵力 8% 时陷入士气低落（士气=0），全部战法不生效。</div>
-    <h4>受属性影响口径（官网逐战法隐藏增长率）</h4>
-    <div>描述中的「（受攻击/防御/谋略/速度属性影响）」没有统一公式：物理伤害率默认不受属性影响（令明负榇受速度、鹤翼分兵受谋略为例外）；策略伤害率＝基础伤害率（谋略=80）+ 伤害率增长率×(施法者谋略−80)，每个战法的增长率不同。逐条阈值公式＝<code>实际值 = 初始值 + 增长率 × (当前主属性 − 基准属性)</code>，按四舍五入取整（1 个百分点）或保留一位小数取舍；官网已校准优先（锋矢基准速度 100、方圆防御 95、攻其不备速度 80、驱虎吞狼/众谋不懈谋略 80），其余基准默认 80。图片 106 行中 85 行有明确增长率，已全部拆为独立 EffectSpec 行并参与结算（含 6 条官网校准：44 行新增独立效果行、2 行改挂既有人工行、39 行直挂原效果行；支持百分点/绝对点/概率三类缩放及四舍五入取整/保留一位小数）；奉令护蜀普攻伤害初始值以官网 35.0% 为准；徽言龙凤 0.025%、疲兵沮意 0.050%、裸衣鏖战 0.125% 3 条同档初估增长率已由用户确认采用。规则唯一出处为 <code>catalog/rules.json.attrInfluence.thresholdTable</code>，拆分映射见 <code>split_composite_effects.py</code> 与 <code>data/effect_manual.json</code>；其余未确认条文按描述基础值结算（不臆造缩放），清单见 data/attr_influence_pending.json；结算流水记录每条影响的属性、当前值、初始/实际值与倍率。</div>
-    <h4>战法格、觉醒与弓骑兵</h4>
-    <div>战法格默认 2 个，武将默认全觉醒；弓骑兵默认可选弓兵与骑兵通用战法，无其他额外逻辑。地形天气忽略（固定非建筑领地）；政策/资源类效果忽略。</div>
-    <h4>宝物强化锻造与复杂触发</h4>
-    <div>稀世宝物强化 0~10 级（1~5 级仅第 1 条，6~10 级可选第 1/2 条，满 10 激活不可强化第 3 词条与锻造效果），锻造需 10 级并在官方区间淬火固定；42 件宝物 220 条词条已按 EffectSpec 结构化 214 条（含 23 条复杂触发，余 6 条政策/资源类按约定忽略）。</div>
-    <div>规避/洞察/援护/分兵/先手/连击/反击/挑衅不可叠加；同类战法同种增减伤与持续伤害按数值替换，仅明确「每回合叠加」的效果逐回合累加；洞察免疫混乱、犹豫、怯战、暴走与挑衅；援护无视距离，挑衅优先于援护。</div>
-    <h4>胜负与统计口径</h4>
-    <div>以大营兵力归 0 判胜负（敌方大营 0 我方胜 / 己方大营 0 我方败 / 同时 0 同归于尽），8 回合双方大营均未破判平。</div>
-    <div>战损交换比 = 敌方总损失兵力 ÷ 我方总损失兵力；前 3 / 前 4 回合胜概率 = 第 1~3 / 1~4 回合内结束且我方胜的占比。</div>
-    <h4>战法建模与规则热补丁</h4>
-    <div>全局数值唯一出处 <code>SQLite · catalog_rule</code>（导入自 <code>catalog/rules.json</code>），COST 上限、相克特例、士气、状态冲突、伤兵与低兵力阈值均可热补丁即时生效；战法库已补齐 323 条（含全部 5★主战法与可拆战法），效果当前由官方描述解析，后续逐条编译为 EffectSpec。</div>
-    <div>兵种通用特性「直射」按距离每+1减伤2%、「散射」首次普攻40%分兵；21 个高级兵种专属特性已全量补齐并按官网公告结算。</div>
-    <h4>数据存储（SQLite）</h4>
-    <div>运行库 <code>data/stzb.sqlite3</code>：Catalog 官方目录、Instance 阵容与宝物实例、Calibration 规则补丁、Output 每次战报与模拟统计统一落库；<code>/api/db/stats</code> 可查各表行数与数据版本，<code>/api/db/reports</code> 可回看历史战报。</div>`;
-  document.getElementById("rulesModal").classList.remove("hidden");
-});
 function battlePayload(){
   const payloadOf = arr=>arr.map(s=>({
     heroId:s.heroId, level:s.level, advance:s.advance,
@@ -2093,7 +2027,6 @@ function renderTeamEditor(){
     <div class="field" style="margin-bottom:10px"><label>阵容名称</label><input type="text" id="edName" value="${esc(t.name)}"/></div>
     <div class="tb-bar" id="edTeamBonusBar"></div>
     <div id="edSlots">${t.slots.map((s,i)=>renderEditorSlot(s,i)).join("")}</div>
-    <div class="rule">编成与兵种 / 宝物口径：总 COST 不超过 10，同队三名武将不可重复；兵种分基础兵种与高级兵种，高级兵种仅限该武将卡官方可转兵种，选择后自带该兵种的兵种特征属性，并从兵种库中为该兵种穷举的 10 种基础属性搭配中下拉任选 1 种（与特征属性独立计算，共同参与结算）；宝物仅可选用宝物库中已新增/配置的稀世宝物。相克按步 / 骑 / 弓体系，仅属性类词条计入属性加成。星级为 0~5★；属性点按性别发放：等级每提升 10 级男将 +10 点、女将 +15 点（50 级男 50 / 女 75），每星 +10 点（5★ 50 点），即男将最多 100 点、女将最多 125 点，可在四维数值两侧的「− / +」自行分配，长按可连续加减。<br>部队加成（网易官方口径）：<b>阵营加成</b>按点将台等级，满级 10 级时 2 名同阵营四维 +8%、3 名同阵营四维 +10%（每级 ±0.5%）；<b>兵种加成</b>按基础兵系，2 名同兵系 +5%、3 名同兵系 +10%（步→攻击/防御、骑→攻击/速度、弓→防御/速度）。两项与宝物百分比词条均以「基础面板（等级成长 + 自由属性点，不含宝物固定值）」为基准各自独立计算后相加（非复利）；宝物固定值、宝物百分比（如「谋略、速度属性提高5.0%」按基础面板计）、兵种固有/特性属性修正（如轻骑速度 +15、重步速度 −15、死士攻防谋 +18、利刃、地利）及城池加成（尚武营/铁壁营/军机营/疾风营满级，四维各 +20）均独立加在后面，即为最终四维属性（与游戏内属性详情口径一致）。战法格默认 2 个、武将默认全觉醒、弓骑兵默认可选弓兵与骑兵通用战法且无其他逻辑；地形天气与政策忽略。关闭「最终属性」开关则仅显示基础面板。</div>`;
   document.getElementById("edName").addEventListener("input", e=>t.name=e.target.value);
   bindEditorSlots();
   renderTeamBonusBar();
@@ -2558,7 +2491,6 @@ function showHero(id){
             <select id="detailTroop">${troopSelectOptions(h, "")}</select></div>
           <div class="muted" id="detailTroopInfo" style="font-size:11px;margin-top:5px"></div>
         </div>
-        <div class="rule">依据网易《率土之滨》官方兵种规则：武将达到 30 级且达成天下大势条件后可解锁、转换高级兵种，每个武将最多 3 个高级兵种。此处展示官方配置中该武将的 2 个可转兵种，模拟器内免解锁消耗直接可选；相克按步 / 骑 / 弓三大体系计算，兵种专属特性暂未建模。</div>
         <div class="four">
           ${[["攻击","atk"],["防御","def"],["谋略","int"],["速度","spd"]].map(([n,k])=>`
             <div class="b"><div class="k">${n}</div><div class="v mono">${Math.round(h[k])}</div>
