@@ -1,6 +1,6 @@
 /* 率土之滨对战模拟器 · GitHub Pages 静态版引导（Pyodide 浏览器内运行 Python + SQLite） */
 (function(){
-  const BUNDLE_REV = "20261226c";
+  const BUNDLE_REV = "20261226d";
   // iOS 26 WebKit 兼容：CPython 通过 /iPad|iPhone|iPod/.test(navigator.platform)
   // 判断是否跳过 iOS 上有缺陷的 wasm-gc trampoline；新版本 iOS 上该值可能变为
   // MacIntel 导致误判并卡死在 loadPyodide，强制回退为 iPhone 走 JS trampoline。
@@ -41,22 +41,38 @@ os.chdir("/drive/engine")
   const PY_BOOT = `
 import server as _server
 
-def __stzb_snapshot_db():
-    import sqlite3 as _sqlite3, shutil as _shutil
-    src = _server.db_sqlite.connect()
-    path = "/drive/engine/data/_snapshot.sqlite3"
-    try:
-        src.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        dst = _sqlite3.connect(path)
-        src.backup(dst)
-        dst.close()
-    except Exception:
-        try:
-            src.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        except Exception:
-            pass
-        _shutil.copyfile(_server.db_sqlite.DB_FILE, path)
-    return path
+# 仅持久化用户自有实例表（阵容 / 宝物 / 兵种配置），与引擎版本解耦，
+# 体积仅数十 KB，避免移动端整库二进制快照写入失败或版本更新时清空。
+_USER_TABLES = ("instance_team", "instance_team_slot", "instance_treasure", "instance_troop_config")
+
+def __stzb_export_user():
+    import json as _json
+    c = _server.db_sqlite.connect()
+    out = {}
+    for _t in _USER_TABLES:
+        _cols = [r[1] for r in c.execute("PRAGMA table_info(%s)" % _t)]
+        out[_t] = [dict(zip(_cols, _row)) for _row in c.execute("SELECT * FROM %s" % _t)]
+    return _json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+def __stzb_import_user(js):
+    import json as _json
+    _data = _json.loads(js or "{}")
+    c = _server.db_sqlite.connect()
+    with _server.db_sqlite._LOCK:
+        # 先删子表再删主表，导入时先主表后子表，满足外键约束
+        for _t in ("instance_team_slot", "instance_treasure", "instance_troop_config", "instance_team"):
+            c.execute("DELETE FROM %s" % _t)
+        for _t in _USER_TABLES:
+            _rows = _data.get(_t) or []
+            if not _rows:
+                continue
+            _cols = list(_rows[0].keys())
+            _sql = "INSERT INTO %s(%s) VALUES(%s)" % (
+                _t, ",".join(_cols), ",".join(["?"] * len(_cols)))
+            c.executemany(_sql, [tuple(_r.get(_k) for _k in _cols) for _r in _rows])
+        c.commit()
+        _server.db_sqlite._bump_version_locked()
+    return True
 
 def __stzb_dispatch(method, path, body_text):
     h = _server.Handler.__new__(_server.Handler)
@@ -116,44 +132,56 @@ def __stzb_dispatch(method, path, body_text):
     }
   }
 
-  // 每个浏览器独享一份 IndexedDB SQLite 快照：阵容库/宝物库不跨用户共享，
-  // 刷新或重开页面自动恢复本人的数据；版本号变化时重置为官方基准库。
-  const DB_NAME = "stzb_user_store_v1", STORE = "state";
-  function idbGet(key){
+  // 每个浏览器独享一份 IndexedDB 用户实例库（阵容 / 宝物 / 兵种配置）：
+  // 与引擎版本解耦，刷新、重开、引擎升级后均自动恢复；跨浏览器/设备互不相通。
+  const DB_NAME = "stzb_user_store_v2", STORE = "state", DATA_FORMAT = 1;
+  function idbOpen(name){
     return new Promise(resolve=>{
       try{
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open(name, 1);
         req.onupgradeneeded = ()=>{ if(!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
         req.onerror = ()=>resolve(null);
-        req.onsuccess = ()=>{
-          const db = req.result;
-          try{
-            const tx = db.transaction(STORE, "readonly");
-            const g = tx.objectStore(STORE).get(key);
-            g.onsuccess = ()=>{ db.close(); resolve(g.result || null); };
-            g.onerror = ()=>{ db.close(); resolve(null); };
-          }catch(_){ db.close(); resolve(null); }
-        };
+        req.onsuccess = ()=>resolve(req.result);
       }catch(_){ resolve(null); }
     });
   }
-  function idbPut(key, val){
+  function idbGet(key, name){
     return new Promise(resolve=>{
-      try{
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = ()=>{ if(!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
-        req.onerror = ()=>resolve(false);
-        req.onsuccess = ()=>{
-          const db = req.result;
-          try{
-            const tx = db.transaction(STORE, "readwrite");
-            tx.objectStore(STORE).put(val, key);
-            tx.oncomplete = ()=>{ db.close(); resolve(true); };
-            tx.onerror = ()=>{ db.close(); resolve(false); };
-          }catch(_){ db.close(); resolve(false); }
-        };
-      }catch(_){ resolve(false); }
+      idbOpen(name || DB_NAME).then(db=>{
+        if(!db) return resolve(null);
+        try{
+          const tx = db.transaction(STORE, "readonly");
+          const g = tx.objectStore(STORE).get(key);
+          g.onsuccess = ()=>{ db.close(); resolve(g.result || null); };
+          g.onerror = ()=>{ db.close(); resolve(null); };
+        }catch(_){ db.close(); resolve(null); }
+      });
     });
+  }
+  function idbPut(key, val, name){
+    return new Promise(resolve=>{
+      idbOpen(name || DB_NAME).then(db=>{
+        if(!db) return resolve(false);
+        try{
+          const tx = db.transaction(STORE, "readwrite");
+          tx.objectStore(STORE).put(val, key);
+          tx.oncomplete = ()=>{ db.close(); resolve(true); };
+          tx.onerror = ()=>{ db.close(); resolve(false); };
+        }catch(_){ db.close(); resolve(false); }
+      });
+    });
+  }
+  function saveNotice(ok){
+    if(!ok){
+      console.error("个人配置保存失败");
+      const t = document.getElementById("toast");
+      if(t){
+        t.textContent = "个人配置保存失败：请勿使用无痕模式，并允许本站存储数据";
+        t.classList.remove("hidden");
+        clearTimeout(window.__stzbToastTimer);
+        window.__stzbToastTimer = setTimeout(()=>t.classList.add("hidden"), 5000);
+      }
+    }
   }
 
   (async function(){
@@ -167,30 +195,40 @@ def __stzb_dispatch(method, path, body_text):
       await py.loadPackage("sqlite3");
       msg("正在初始化战斗引擎…");
       await py.runPythonAsync(PY_EXTRACT);
-      const saved = await idbGet("db");
-      if(saved && saved.rev === BUNDLE_REV && saved.bytes && saved.bytes.length){
-        py.FS.writeFile("/drive/engine/data/stzb.sqlite3", new Uint8Array(saved.bytes));
-        for(const suf of ["-wal","-shm"]){
-          try{ py.FS.unlink("/drive/engine/data/stzb.sqlite3" + suf); }catch(_){}
-        }
-        msg("正在恢复个人阵容与宝物数据…");
-      }
       await py.runPythonAsync(PY_BOOT);
       const fn = py.globals.get("__stzb_dispatch");
-      const snapFn = py.globals.get("__stzb_snapshot_db");
+      const exportFn = py.globals.get("__stzb_export_user");
+      const importFn = py.globals.get("__stzb_import_user");
+      let saved = await idbGet("db");
+      if(saved && saved.format === DATA_FORMAT && typeof saved.data === "string"){
+        importFn(saved.data);
+        msg("正在恢复个人阵容与宝物数据…");
+      } else if(!saved){
+        // 从旧版整库快照一次性迁移个人实例数据，避免升级丢配置
+        const legacy = await idbGet("db", "stzb_user_store_v1");
+        if(legacy && legacy.bytes && legacy.bytes.length){
+          try{
+            py.FS.writeFile("/drive/engine/data/stzb.sqlite3", new Uint8Array(legacy.bytes));
+            for(const suf of ["-wal","-shm"]){
+              try{ py.FS.unlink("/drive/engine/data/stzb.sqlite3" + suf); }catch(_){}
+            }
+            saved = {format: DATA_FORMAT, data: exportFn()};
+            await idbPut("db", saved);
+            msg("正在迁移个人阵容与宝物数据…");
+          }catch(err){ console.warn("旧版个人数据迁移失败:", err); }
+        }
+      }
       let saving = Promise.resolve();
       window.__stzbCall = (method, url, body) => {
         const r = fn(method, url, body || "");
         const status = Number(r[0]), text = String(r[1]);
         if(["POST","PUT","DELETE"].includes(method.toUpperCase()) && status >= 200 && status < 300){
-          saving = saving.then(async ()=>{
-            try{
-              const path = snapFn();
-              const bytes = py.FS.readFile(path, {encoding:"binary"});
-              try{ py.FS.unlink(path); }catch(_){}
-              await idbPut("db", {rev: BUNDLE_REV, bytes: new Uint8Array(bytes)});
-            }catch(err){ console.warn("个人数据本地持久化失败:", err); }
-          });
+          try{
+            const data = exportFn();
+            saving = saving.then(()=> idbPut("db", {format: DATA_FORMAT, data}))
+              .then(saveNotice)
+              .catch(err=>{ console.warn("个人数据本地持久化失败:", err); saveNotice(false); });
+          }catch(err){ console.warn("个人数据导出失败:", err); saveNotice(false); }
         }
         return {status, text};
       };
