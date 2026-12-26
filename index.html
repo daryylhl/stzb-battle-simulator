@@ -732,7 +732,7 @@
   .fb-lightbox img{max-width:96vw;max-height:92vh;border-radius:6px}
   @media(max-width:860px){.fb-wrap{grid-template-columns:1fr}}
 </style>
-  <script src="pyodide-boot.js?v=20261226o"></script>
+  <script src="pyodide-boot.js?v=20261226p"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -1713,12 +1713,10 @@ function brDetailHtml(r, tab){
     });
     return lines.join("");
   }).join("");
-  const verdictLine = r.winner==="A" ? "【我方胜利】" : r.winner==="B" ? "【我方战败】" : "【未分胜负,继续战斗】";
   const log = `<div class="brlog">
       ${preludeLines}
       <div class="brline hdr">战前准备回合</div>
       ${rounds.map(rn=>groups[rn].map(renderBrLine).join("")).join("")}
-      <div class="brline hdr">${verdictLine} 战后结束于第 ${r.endRound} 回合 · 我方战损 -${r.summary.lossA.toLocaleString()} · 敌方战损 -${r.summary.lossB.toLocaleString()}</div>
     </div>`;
   const tabs = [["log","战况回放"],["heroStat","武将统计"],["skillStat","战法统计"],["flow","结算流水"]]
     .map(([k,n])=>`<button class="br-btn ${tab===k?"on":""}" data-br-tab="${k}">${n}</button>`).join("");
