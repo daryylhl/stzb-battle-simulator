@@ -2805,8 +2805,12 @@ function openTreasureCfg(uid, isNew){
         S.treasureMap = Object.fromEntries(S.treasures.map(x=>[String(x.uid),x]));
         document.getElementById("treasureCfgModal").classList.add("hidden");
         renderTreasures();
-        const saved = S.treasureMap[String(r.uid)];
-        toast(`已${isNew?"新增":"保存"}「${saved?(saved.label||saved.name):t.name}」的强化与锻造配置`);
+        if(r.configured === false){
+          toast(`未设置强化或锻造，${isNew?"未创建宝物实例":"已移除该宝物实例"}`);
+        }else{
+          const saved = S.treasureMap[String(r.uid)];
+          toast(`已${isNew?"新增":"保存"}「${saved?(saved.label||saved.name):t.name}」的强化与锻造配置`);
+        }
       }catch(e){ toast("保存失败："+e.message); }
       finally{ btn.disabled = false; }
     });

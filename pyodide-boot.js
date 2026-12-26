@@ -56,7 +56,14 @@ def __stzb_dispatch(method, path, body_text):
         except Exception:
             pass
     h._send = _send
-    (h.do_GET if method.upper() == "GET" else h.do_POST)()
+    _handler = {
+        "GET": h.do_GET, "POST": h.do_POST,
+        "PUT": h.do_PUT, "DELETE": h.do_DELETE,
+    }.get(method.upper())
+    if _handler is None:
+        h._send(405, '{"error":"method not allowed"}')
+    else:
+        _handler()
     return h._status, h.wfile.getvalue().decode("utf-8")
 `;
 
