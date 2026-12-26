@@ -1,6 +1,6 @@
 /* 率土之滨对战模拟器 · GitHub Pages 静态版引导（Pyodide 浏览器内运行 Python + SQLite） */
 (function(){
-  const BUNDLE_REV = "20261225e";
+  const BUNDLE_REV = "20261226b";
   // iOS 26 WebKit 兼容：CPython 通过 /iPad|iPhone|iPod/.test(navigator.platform)
   // 判断是否跳过 iOS 上有缺陷的 wasm-gc trampoline；新版本 iOS 上该值可能变为
   // MacIntel 导致误判并卡死在 loadPyodide，强制回退为 iPhone 走 JS trampoline。
@@ -32,7 +32,7 @@
   const PY_BOOT = `
 import io, os, sys, zipfile
 os.makedirs("/drive", exist_ok=True)
-with zipfile.ZipFile("/engine_bundle.zip") as z:
+with zipfile.ZipFile("/engine_bundle.dat") as z:
     z.extractall("/drive")
 sys.path.insert(0, "/drive/engine")
 os.chdir("/drive/engine")
@@ -100,9 +100,9 @@ def __stzb_dispatch(method, path, body_text):
     try {
       const py = await loadPyodideRuntime();
       msg("正在下载战斗目录与 SQLite 数据库…");
-      const buf = await window.fetch("engine_bundle.zip?r=" + BUNDLE_REV);
-      if(!buf.ok) throw new Error("engine_bundle.zip HTTP " + buf.status);
-      py.FS.writeFile("/engine_bundle.zip", new Uint8Array(await buf.arrayBuffer()));
+      const buf = await window.fetch("engine_bundle.dat?r=" + BUNDLE_REV);
+      if(!buf.ok) throw new Error("engine_bundle.dat HTTP " + buf.status);
+      py.FS.writeFile("/engine_bundle.dat", new Uint8Array(await buf.arrayBuffer()));
       msg("正在加载 SQLite 扩展…");
       await py.loadPackage("sqlite3");
       msg("正在初始化战斗引擎…");

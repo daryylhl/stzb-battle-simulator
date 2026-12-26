@@ -705,8 +705,37 @@
     .slot .grid2{grid-template-columns:1fr}
     .hcard .avail .tag:nth-child(n+3){display:none}
   }
+  /* ---------- 留言建议面板 ---------- */
+  .fb-wrap{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:14px;align-items:start}
+  .fb-form{display:flex;flex-direction:column;gap:10px}
+  .fb-form label{display:block;font-size:12px;color:var(--sub);margin-bottom:4px}
+  .fb-form input[type=text],.fb-form select,.fb-form textarea{width:100%}
+  .fb-form textarea{min-height:110px;resize:vertical}
+  .fb-picks{display:flex;flex-wrap:wrap;gap:8px}
+  .fb-pick{position:relative;width:76px;height:76px;border:1px solid var(--line2);border-radius:7px;overflow:hidden;background:#0d1a15}
+  .fb-pick img{width:100%;height:100%;object-fit:cover;display:block}
+  .fb-pick .x{position:absolute;top:2px;right:2px;width:19px;height:19px;border:0;border-radius:50%;
+    background:#000c;color:#fff;font-size:12px;line-height:19px;cursor:pointer;padding:0}
+  .fb-upload{border:1px dashed var(--line2);border-radius:8px;padding:12px;text-align:center;
+    color:var(--sub);font-size:12px;cursor:pointer}
+  .fb-upload:hover{border-color:var(--gold);color:var(--gold2)}
+  .fb-list{display:flex;flex-direction:column;gap:10px}
+  .fb-item{padding:12px 14px}
+  .fb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+  .fb-head b{color:var(--gold2);font-size:13px}
+  .fb-cat{font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line2);color:var(--gold2)}
+  .fb-time{margin-left:auto;font-size:11px;opacity:.75}
+  .fb-text{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.65;margin:8px 0 0;color:var(--txt)}
+  .fb-imgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .fb-imgs img{width:96px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line2);cursor:zoom-in}
+  .fb-status{font-size:12px;min-height:18px;color:var(--sub)}
+  .fb-status.ok{color:var(--green)} .fb-status.err{color:var(--red)}
+  .fb-lightbox{position:fixed;inset:0;z-index:9999;background:#000d;display:flex;
+    align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+  .fb-lightbox img{max-width:96vw;max-height:92vh;border-radius:6px}
+  @media(max-width:860px){.fb-wrap{grid-template-columns:1fr}}
 </style>
-  <script src="pyodide-boot.js?v=20261225e"></script>
+  <script src="pyodide-boot.js?v=20261226b"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -731,6 +760,7 @@
       <button data-page="skills" title="战法库"><span class="ico">法</span><span class="lbl">战法库</span></button>
       <button data-page="treasures" title="宝物库"><span class="ico">宝</span><span class="lbl">宝物库</span></button>
       <button data-page="troops" title="兵种库"><span class="ico">兵</span><span class="lbl">兵种库</span></button>
+      <button data-page="feedback" title="留言建议"><span class="ico">言</span><span class="lbl">留言建议</span></button>
     </nav>
     <div class="meta" id="metaBox">载入中…</div>
   </aside>
@@ -856,6 +886,45 @@
       </div>
       <div class="troop-grid" id="troopGrid"></div>
       <div class="rule" style="margin-top:14px">特性口径：15 条通用特性 + 34 条专属词条已按战法 / 宝物同一 EffectSpec 标准落地 59 行（catalog_trait_effect），引擎不再保留硬编码表。通用特性按 2025-06-25 调整后的三大兵系各 5 项穷举 2 项（每兵种 10 种，已移除步兵固阵/近战、骑兵乱阵/侧击、弓兵射马/伪装）；高级兵种专属特性默认自带，不占 2 项名额。地形天气忽略（固定非建筑领地）；「攻防态势」参与守备防守额外减伤等条件判定。战法格默认 2 个、武将默认全觉醒；弓骑兵默认可选弓兵与骑兵通用战法，无其他逻辑。</div>
+    </section>
+
+    <!-- ============ 留言建议 ============ -->
+    <section id="page-feedback" class="hidden">
+      <div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+        <h2 class="pagetitle" style="margin:0">留言建议</h2>
+        <button class="btn sm" id="fbRefresh">刷新留言</button>
+      </div>
+      <p class="pagesub">所有人共享同一份留言板：可提交系统优化建议、战报口径问题或功能想法，支持附带图片（最多 3 张，自动压缩）。无需登录，提交后所有人可见。</p>
+      <div id="fbOffline" class="rule hidden">当前为本地离线版或未连接共享服务，留言板仅在在线共享版可用。请打开 WorkBuddy 在线版提交与查看留言。</div>
+      <div class="fb-wrap" id="fbWrap">
+        <div class="card fb-form">
+          <div><b style="color:var(--gold2)">发表留言</b></div>
+          <div><label for="fbAuthor">昵称（可选）</label>
+            <input type="text" id="fbAuthor" maxlength="24" placeholder="匿名玩家"/></div>
+          <div><label for="fbCategory">留言类型</label>
+            <select id="fbCategory">
+              <option value="优化建议">优化建议</option>
+              <option value="问题反馈">问题反馈</option>
+              <option value="战法口径">战法口径</option>
+              <option value="其他">其他</option>
+            </select></div>
+          <div><label for="fbContent">描述文字（必填，最多 2000 字）</label>
+            <textarea id="fbContent" maxlength="2000" placeholder="例如：建议增加战法发动概率的批量对比、或附上战报截图说明某个口径差异…"></textarea></div>
+          <div><label>图片附件（最多 3 张，单张自动压缩）</label>
+            <div class="fb-upload" id="fbUpload">点击选择图片…</div>
+            <input type="file" id="fbFile" accept="image/*" multiple class="hidden"/>
+            <div class="fb-picks" id="fbPicks"></div></div>
+          <div class="row"><button class="btn" id="fbSubmit" style="flex:1">提交留言</button></div>
+          <div class="fb-status" id="fbStatus"></div>
+        </div>
+        <div>
+          <div class="row muted" style="font-size:12px;margin-bottom:8px">
+            <span>共 <b id="fbCount" style="color:var(--gold2)">0</b> 条留言</span>
+            <span style="margin-left:auto">按最新排序</span>
+          </div>
+          <div class="fb-list" id="fbList"></div>
+        </div>
+      </div>
     </section>
   </main>
 </div>
@@ -1258,7 +1327,7 @@ function initSidebar(){
 }
 function switchPage(p){
   document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on", x.dataset.page===p));
-  ["battle","teams","heroes","skills","treasures","troops"].forEach(k=>{
+  ["battle","teams","heroes","skills","treasures","troops","feedback"].forEach(k=>{
     document.getElementById("page-"+k).classList.toggle("hidden", k!==p);
   });
   document.body.classList.remove("drawer");
@@ -1267,6 +1336,7 @@ function switchPage(p){
   if(p==="skills") renderSkills();
   if(p==="treasures") renderTreasures();
   if(p==="troops") renderTroops();
+  if(p==="feedback") renderFeedback();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
 document.querySelectorAll("[data-close]").forEach(b=>{
@@ -2909,6 +2979,167 @@ function renderTroops(){
     if(id==="troopBranch") refreshTroopNameOptions(el.value);
     renderTroops();
   });
+});
+
+/* ---------- 共享留言建议（WorkBuddy 云服务，匿名可读可写） ---------- */
+const FB = {
+  inited:false, cloud:null, offline:false, loading:false,
+  items:[], pics:[], configRev:"20261226b"
+};
+function fbStatus(text, cls){
+  const el = document.getElementById("fbStatus");
+  el.textContent = text || "";
+  el.className = "fb-status" + (cls ? " " + cls : "");
+}
+function fbScript(src){
+  return new Promise((res, rej)=>{
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = ()=>rej(new Error("SDK 脚本加载失败"));
+    document.head.appendChild(s);
+  });
+}
+async function initFeedback(){
+  if(FB.inited || FB.loading) return;
+  FB.loading = true;
+  try{
+    let cfg = null;
+    try{
+      const r = await fetch("cloud-config.json?r=" + FB.configRev);
+      if(r.ok) cfg = await r.json();
+    }catch(_){}
+    if(!cfg || !cfg.endpoint || !cfg.publishableKey) throw new Error("no cloud config");
+    if(location.origin !== new URL(cfg.endpoint).origin) throw new Error("请使用在线共享版查看留言");
+    if(!window.WorkBuddyCloud){
+      try{ await fbScript("cloud-sdk.js?r=" + FB.configRev); }
+      catch(_){ await fbScript("https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"); }
+    }
+    if(!window.WorkBuddyCloud || !window.WorkBuddyCloud.createWorkBuddyCloud)
+      throw new Error("cloud sdk unavailable");
+    FB.cloud = window.WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint: cfg.endpoint,
+      oauthRelayBaseUrl: cfg.oauthRelayBaseUrl || "",
+      publishableKey: cfg.publishableKey
+    });
+    FB.inited = true;
+    document.getElementById("fbOffline").classList.add("hidden");
+    document.getElementById("fbWrap").classList.remove("hidden");
+    await fbLoad();
+  }catch(e){
+    FB.offline = true;
+    console.info("留言板未连接共享服务:", e && e.message);
+    document.getElementById("fbOffline").classList.remove("hidden");
+    document.getElementById("fbWrap").classList.add("hidden");
+  }finally{
+    FB.loading = false;
+  }
+}
+async function fbLoad(){
+  if(!FB.inited) return;
+  fbStatus("正在加载留言…");
+  const {data, error} = await FB.cloud.database
+    .from("feedback_notes")
+    .select("id, author, category, content, images, created_at")
+    .order("created_at", {ascending:false})
+    .limit(100);
+  if(error){ fbStatus("加载失败：" + (error.message || "请稍后重试"), "err"); return; }
+  FB.items = Array.isArray(data) ? data : [];
+  const cnt = document.getElementById("fbCount");
+  if(cnt) cnt.textContent = String(FB.items.length);
+  renderFeedback();
+  fbStatus("");
+}
+function renderFeedback(){
+  if(FB.offline) return;
+  if(!FB.inited){ initFeedback(); return; }
+  const box = document.getElementById("fbList");
+  if(!box) return;
+  box.innerHTML = FB.items.map(n=>{
+    const imgs = Array.isArray(n.images) ? n.images : [];
+    const t = n.created_at ? new Date(n.created_at).toLocaleString("zh-CN", {hour12:false}) : "";
+    return `<div class="card fb-item">
+      <div class="fb-head"><b>${esc(n.author || "匿名玩家")}</b>
+        <span class="fb-cat">${esc(n.category || "优化建议")}</span>
+        <span class="fb-time">${esc(t)}</span></div>
+      <div class="fb-text">${esc(n.content || "")}</div>
+      ${imgs.length ? `<div class="fb-imgs">${imgs.map(src=>`<img src="${esc(src)}" data-fbzoom="1" alt="留言图片"/>`).join("")}</div>` : ""}
+    </div>`;
+  }).join("") || `<div class="empty">暂无留言，欢迎第一条建议</div>`;
+}
+async function fbCompress(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((res, rej)=>{
+      const i = new Image(); i.onload = ()=>res(i); i.onerror = ()=>rej(new Error("图片解析失败")); i.src = url;
+    });
+    const maxSide = 960, maxBytes = 220 * 1024;
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").drawImage(img, 0, 0, w, h);
+    let q = 0.72, data = c.toDataURL("image/jpeg", q);
+    while(data.length > maxBytes * 1.37 && q > 0.35){ q -= 0.1; data = c.toDataURL("image/jpeg", q); }
+    return data;
+  }finally{ URL.revokeObjectURL(url); }
+}
+function fbRenderPicks(){
+  const box = document.getElementById("fbPicks");
+  box.innerHTML = FB.pics.map((src, idx)=>
+    `<div class="fb-pick"><img src="${esc(src)}" alt="附件"/><button type="button" class="x" data-fbdel="${idx}" title="移除">×</button></div>`
+  ).join("");
+}
+document.getElementById("fbUpload").addEventListener("click", ()=>document.getElementById("fbFile").click());
+document.getElementById("fbFile").addEventListener("change", async e=>{
+  const files = Array.from(e.target.files || []);
+  e.target.value = "";
+  if(!files.length) return;
+  if(FB.pics.length + files.length > 3){ fbStatus("最多上传 3 张图片", "err"); return; }
+  fbStatus("正在压缩图片…");
+  try{
+    for(const f of files){
+      if(!/^image\//.test(f.type)) continue;
+      FB.pics.push(await fbCompress(f));
+    }
+    fbRenderPicks();
+    fbStatus("");
+  }catch(err){ fbStatus("图片处理失败：" + (err.message || "请换一张图片"), "err"); }
+});
+document.getElementById("fbPicks").addEventListener("click", e=>{
+  const b = e.target.closest("[data-fbdel]");
+  if(!b) return;
+  FB.pics.splice(Number(b.dataset.fbdel), 1);
+  fbRenderPicks();
+});
+document.getElementById("fbSubmit").addEventListener("click", async ()=>{
+  if(!FB.inited){ fbStatus("共享服务未就绪", "err"); return; }
+  const content = document.getElementById("fbContent").value.trim();
+  if(!content){ fbStatus("请填写描述文字", "err"); return; }
+  const author = document.getElementById("fbAuthor").value.trim() || "匿名玩家";
+  const category = document.getElementById("fbCategory").value || "优化建议";
+  const btn = document.getElementById("fbSubmit");
+  btn.disabled = true; fbStatus("正在提交…");
+  try{
+    const {error} = await FB.cloud.database.from("feedback_notes")
+      .insert({author, category, content, images: FB.pics});
+    if(error) throw new Error(error.message || "提交失败");
+    document.getElementById("fbContent").value = "";
+    FB.pics = []; fbRenderPicks();
+    await fbLoad();
+    fbStatus("提交成功，所有人可见", "ok");
+  }catch(err){
+    fbStatus("提交失败：" + (err.message || "请稍后重试"), "err");
+  }finally{ btn.disabled = false; }
+});
+document.getElementById("fbRefresh").addEventListener("click", ()=>{ if(FB.inited) fbLoad(); else initFeedback(); });
+document.addEventListener("click", e=>{
+  const img = e.target.closest("img[data-fbzoom]");
+  if(!img) return;
+  const box = document.createElement("div");
+  box.className = "fb-lightbox";
+  const big = document.createElement("img"); big.src = img.src;
+  box.appendChild(big);
+  box.addEventListener("click", ()=>box.remove());
+  document.body.appendChild(box);
 });
 
 window.__stzbReady.then(boot, ()=>{});
