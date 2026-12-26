@@ -1,6 +1,6 @@
 /* 率土之滨对战模拟器 · GitHub Pages 静态版引导（Pyodide 浏览器内运行 Python + SQLite） */
 (function(){
-  const BUNDLE_REV = "20261226b";
+  const BUNDLE_REV = "20261226c";
   // iOS 26 WebKit 兼容：CPython 通过 /iPad|iPhone|iPod/.test(navigator.platform)
   // 判断是否跳过 iOS 上有缺陷的 wasm-gc trampoline；新版本 iOS 上该值可能变为
   // MacIntel 导致误判并卡死在 loadPyodide，强制回退为 iPhone 走 JS trampoline。
@@ -29,14 +29,34 @@
   let readyResolve, readyReject;
   window.__stzbReady = new Promise((res, rej) => { readyResolve = res; readyReject = rej; });
 
-  const PY_BOOT = `
+  const PY_EXTRACT = `
 import io, os, sys, zipfile
 os.makedirs("/drive", exist_ok=True)
 with zipfile.ZipFile("/engine_bundle.dat") as z:
     z.extractall("/drive")
 sys.path.insert(0, "/drive/engine")
 os.chdir("/drive/engine")
+`;
+
+  const PY_BOOT = `
 import server as _server
+
+def __stzb_snapshot_db():
+    import sqlite3 as _sqlite3, shutil as _shutil
+    src = _server.db_sqlite.connect()
+    path = "/drive/engine/data/_snapshot.sqlite3"
+    try:
+        src.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        dst = _sqlite3.connect(path)
+        src.backup(dst)
+        dst.close()
+    except Exception:
+        try:
+            src.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        except Exception:
+            pass
+        _shutil.copyfile(_server.db_sqlite.DB_FILE, path)
+    return path
 
 def __stzb_dispatch(method, path, body_text):
     h = _server.Handler.__new__(_server.Handler)
@@ -96,6 +116,46 @@ def __stzb_dispatch(method, path, body_text):
     }
   }
 
+  // 每个浏览器独享一份 IndexedDB SQLite 快照：阵容库/宝物库不跨用户共享，
+  // 刷新或重开页面自动恢复本人的数据；版本号变化时重置为官方基准库。
+  const DB_NAME = "stzb_user_store_v1", STORE = "state";
+  function idbGet(key){
+    return new Promise(resolve=>{
+      try{
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = ()=>{ if(!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+        req.onerror = ()=>resolve(null);
+        req.onsuccess = ()=>{
+          const db = req.result;
+          try{
+            const tx = db.transaction(STORE, "readonly");
+            const g = tx.objectStore(STORE).get(key);
+            g.onsuccess = ()=>{ db.close(); resolve(g.result || null); };
+            g.onerror = ()=>{ db.close(); resolve(null); };
+          }catch(_){ db.close(); resolve(null); }
+        };
+      }catch(_){ resolve(null); }
+    });
+  }
+  function idbPut(key, val){
+    return new Promise(resolve=>{
+      try{
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = ()=>{ if(!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+        req.onerror = ()=>resolve(false);
+        req.onsuccess = ()=>{
+          const db = req.result;
+          try{
+            const tx = db.transaction(STORE, "readwrite");
+            tx.objectStore(STORE).put(val, key);
+            tx.oncomplete = ()=>{ db.close(); resolve(true); };
+            tx.onerror = ()=>{ db.close(); resolve(false); };
+          }catch(_){ db.close(); resolve(false); }
+        };
+      }catch(_){ resolve(false); }
+    });
+  }
+
   (async function(){
     try {
       const py = await loadPyodideRuntime();
@@ -106,11 +166,33 @@ def __stzb_dispatch(method, path, body_text):
       msg("正在加载 SQLite 扩展…");
       await py.loadPackage("sqlite3");
       msg("正在初始化战斗引擎…");
+      await py.runPythonAsync(PY_EXTRACT);
+      const saved = await idbGet("db");
+      if(saved && saved.rev === BUNDLE_REV && saved.bytes && saved.bytes.length){
+        py.FS.writeFile("/drive/engine/data/stzb.sqlite3", new Uint8Array(saved.bytes));
+        for(const suf of ["-wal","-shm"]){
+          try{ py.FS.unlink("/drive/engine/data/stzb.sqlite3" + suf); }catch(_){}
+        }
+        msg("正在恢复个人阵容与宝物数据…");
+      }
       await py.runPythonAsync(PY_BOOT);
       const fn = py.globals.get("__stzb_dispatch");
+      const snapFn = py.globals.get("__stzb_snapshot_db");
+      let saving = Promise.resolve();
       window.__stzbCall = (method, url, body) => {
         const r = fn(method, url, body || "");
-        return {status: Number(r[0]), text: String(r[1])};
+        const status = Number(r[0]), text = String(r[1]);
+        if(["POST","PUT","DELETE"].includes(method.toUpperCase()) && status >= 200 && status < 300){
+          saving = saving.then(async ()=>{
+            try{
+              const path = snapFn();
+              const bytes = py.FS.readFile(path, {encoding:"binary"});
+              try{ py.FS.unlink(path); }catch(_){}
+              await idbPut("db", {rev: BUNDLE_REV, bytes: new Uint8Array(bytes)});
+            }catch(err){ console.warn("个人数据本地持久化失败:", err); }
+          });
+        }
+        return {status, text};
       };
       // 引擎就绪后再接管 /api/*，避免干扰 Pyodide 自身资源加载
       const nativeFetch = window.fetch.bind(window);

@@ -504,6 +504,23 @@
   aside.filters .opt:hover{background:#13221c;color:var(--txt)}
   aside.filters .opt.on{color:var(--gold2)}
   aside.filters select{width:100%}
+  .filter-fab{display:none}
+  @media(max-width:980px){
+    .lib{display:block}
+    aside.filters{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:72;
+      max-height:72vh;overflow-y:auto;border-radius:16px 16px 0 0;border-bottom:0;
+      padding:18px 14px calc(18px + env(safe-area-inset-bottom));
+      box-shadow:0 -12px 40px rgba(0,0,0,.55);transform:translateY(110%);
+      transition:transform .22s ease;visibility:hidden}
+    aside.filters::before{content:"筛选条件";display:block;font-size:13px;font-weight:700;
+      color:var(--gold2);margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+    aside.filters.open{transform:translateY(0);visibility:visible}
+    .filter-fab{display:flex;align-items:center;gap:6px;position:fixed;right:14px;
+      bottom:calc(16px + env(safe-area-inset-bottom));z-index:73;border:1px solid var(--gold);
+      background:var(--gold);color:#101a14;border-radius:999px;padding:10px 16px;
+      font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+    body.filter-open::before{content:"";position:fixed;inset:0;z-index:71;background:rgba(0,0,0,.55)}
+  }
   .hero-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
   @media(max-width:1300px){.hero-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
   @media(max-width:900px){.hero-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -729,7 +746,7 @@
   .fb-lightbox img{max-width:96vw;max-height:92vh;border-radius:6px}
   @media(max-width:860px){.fb-wrap{grid-template-columns:1fr}}
 </style>
-  <script src="pyodide-boot.js?v=20261226b"></script>
+  <script src="pyodide-boot.js?v=20261226c"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -765,8 +782,8 @@
       <h2 class="pagetitle">对战</h2>
 
       <div class="btabs">
-        <button class="btab on" data-btab="sim">⚔ 对战模拟</button>
-        <button class="btab" data-btab="single">📜 单次对战</button>
+        <button class="btab on" data-btab="single">📜 单次对战</button>
+        <button class="btab" data-btab="sim">⚔ 对战模拟</button>
       </div>
 
       <div class="pickteams">
@@ -787,10 +804,10 @@
       <div class="card simbar">
         <div class="field" style="width:140px"><label>模拟次数</label>
           <select id="iterations">
+            <option value="10" selected>10</option>
+            <option value="100">100</option>
+            <option value="500">500</option>
             <option value="1000">1,000</option>
-            <option value="10000" selected>10,000</option>
-            <option value="50000">50,000</option>
-            <option value="100000">100,000</option>
           </select></div>
         <div class="field" style="width:130px"><label>战法等级</label>
           <select id="skillLevel">
@@ -974,10 +991,27 @@
   </div>
 </div>
 
+<button class="filter-fab hidden" id="filterFab" type="button">☷ 筛选</button>
 <div class="toast hidden" id="toast"></div>
 
 <script>
 const POS = ["前锋","中军","大营"];
+/* 同名武将（如新旧「孙权」100030 / 100808）必须按 heroId 精确匹配卡图，
+   避免按姓名建索引时后一条覆盖前一条导致结果页显示旧卡图。 */
+function heroViewOf(obj, name){
+  const hid = Number((obj && (obj.heroId || obj.id)) || 0);
+  if(hid && S.heroMap[hid]) return S.heroMap[hid];
+  const hits = (S.heroes||[]).filter(h=>h.name===name);
+  if(hits.length>1 && obj){
+    const scored = hits.map(h=>({h, s:
+      (obj.camp && h.camp===obj.camp ? 3 : 0) +
+      (obj.troop && (h.troop===obj.troop || h.troopBranch===obj.troop) ? 2 : 0) +
+      (obj.position && h.position===obj.position ? 1 : 0)}))
+      .sort((a,b)=>b.s-a.s);
+    return scored[0].h;
+  }
+  return hits[0] || {};
+}
 const S = {
   meta:{}, heroes:[], heroMap:{}, skills:[], skillMap:{},
   treasures:[], treasureMap:{}, treasureCatalog:[], catalogMap:{}, treasureGroups:{},
@@ -1299,11 +1333,19 @@ function initSidebar(){
   document.getElementById("sideMask").addEventListener("click", ()=>document.body.classList.remove("drawer"));
   document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.jump)));
 }
+function closeFilterSheet(){
+  document.querySelectorAll("aside.filters.open").forEach(x=>x.classList.remove("open"));
+  document.body.classList.remove("filter-open");
+  const fab = document.getElementById("filterFab");
+  if(fab) fab.textContent = "☷ 筛选";
+}
 function switchPage(p){
   document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on", x.dataset.page===p));
   ["battle","teams","heroes","skills","treasures","troops","feedback"].forEach(k=>{
     document.getElementById("page-"+k).classList.toggle("hidden", k!==p);
   });
+  closeFilterSheet();
+  document.getElementById("filterFab").classList.toggle("hidden", !["heroes","skills","treasures"].includes(p));
   document.body.classList.remove("drawer");
   if(p==="teams") renderTeams();
   if(p==="heroes") renderHeroes();
@@ -1313,6 +1355,19 @@ function switchPage(p){
   if(p==="feedback") renderFeedback();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
+document.getElementById("filterFab").addEventListener("click", ()=>{
+  if(document.body.classList.contains("filter-open")){ closeFilterSheet(); return; }
+  const sec = document.querySelector("main > section:not(.hidden)");
+  const f = sec && sec.querySelector("aside.filters");
+  if(!f) return;
+  f.classList.add("open");
+  document.body.classList.add("filter-open");
+  document.getElementById("filterFab").textContent = "✕ 收起筛选";
+});
+document.addEventListener("click", e=>{
+  if(document.body.classList.contains("filter-open") &&
+     !e.target.closest("aside.filters") && !e.target.closest("#filterFab")) closeFilterSheet();
+});
 document.querySelectorAll("[data-close]").forEach(b=>{
   b.addEventListener("click", ()=>document.getElementById(b.dataset.close).classList.add("hidden"));
 });
@@ -1510,7 +1565,7 @@ function renderPicker(){
 }
 
 /* ---------- 对战：双页签 / 批量模拟 / 单次战报 ---------- */
-let BTAB = "sim";
+let BTAB = "single";
 function setBattleTab(t){
   BTAB = t;
   document.querySelectorAll(".btab").forEach(b=>b.classList.toggle("on", b.dataset.btab===t));
@@ -1688,7 +1743,6 @@ function brDetailHtml(r, tab){
   }else if(tab==="log"){
     body = `<div class="rndhdr" style="margin-top:0"><span>战况回放 · 详细战报</span><span class="line"></span><span class="muted">共 ${(r.events||[]).length} 条 · 第 ${r.endRound} 回合结束 · 种子 ${r.seed==null?"随机":r.seed}</span></div>${log}`;
   }else{
-    const byName = Object.fromEntries((S.heroes||[]).map(h=>[h.name,h]));
     const posOrder = {"大营":0,"中军":1,"前锋":2};
     const groupsStat = ["A","B"].map(side=>{
       const uMap = Object.fromEntries((r.prep[side].units||[]).map(u=>[u.position,u]));
@@ -1698,7 +1752,7 @@ function brDetailHtml(r, tab){
       return arr.map(x=>({x, u:uMap[x.position]||{}}));
     });
     const heroMini = ({x,u})=>{
-      const h = byName[x.name]||{};
+      const h = heroViewOf(u.heroId ? u : x, x.name);
       const camp = u.camp || h.camp || "";
       return `<div class="hstat-hero camp-${CAMP_KEY[camp]||"han"}">
         <div class="hstat-band">${esc(camp)}</div>
@@ -1746,7 +1800,6 @@ function renderSingle(r){
   box.classList.remove("hidden");
   S.lastSingle = r;
   if(!["log","heroStat","skillStat"].includes(S.brTab)) S.brTab = "log";
-  const byName = Object.fromEntries((S.heroes||[]).map(h=>[h.name,h]));
   const rowMap = Object.fromEntries((r.rows||[]).map(x=>[`${x.side}-${x.position}`,x]));
   const unitMap = {};
   ["A","B"].forEach(side=>(r.prep[side].units||[]).forEach(u=>{unitMap[`${side}-${u.position}`]=u;}));
@@ -1774,7 +1827,7 @@ function renderSingle(r){
   const cardHtml = (side,pos)=>{
     const u = unitMap[`${side}-${pos}`] || {};
     const row = rowMap[`${side}-${pos}`] || {};
-    const h = byName[u.name] || {};
+    const h = heroViewOf(u, u.name);
     const dead = (row.remaining||0) <= 0;
     const tags = [u.troop,...(u.exclusive||[]).map(x=>x.name),...(u.traits||[]).slice(0,1)].filter(Boolean).slice(0,3);
     return `<div class="br-col"><div class="br-pos">${esc(pos)}</div>
@@ -2640,12 +2693,32 @@ function renderTreasures(){
         <span><span class="tag">${esc(t.type)}</span> <span class="tag gold">${esc(t.quality)}</span></span></div>
       <div class="tc-sec">基础属性（固定，前两条可强化）</div><ul>${base}</ul>${fg}
       <div class="muted" style="font-size:11px;margin-top:7px">${esc(t.condition||"")}</div>
-      <div style="margin-top:8px;display:flex;justify-content:flex-end;gap:6px">
+      <div style="margin-top:8px;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap">
         <button class="btn danger sm" data-tdel="${esc(t.uid)}">删除</button>
+        <button class="btn sm" data-trename="${esc(t.uid)}">改名</button>
         <button class="btn sm" data-tcfg="${esc(t.uid)}">设置锻造与强化</button></div>
     </div>`;
   }).join("") || `<div class="empty" style="grid-column:1/-1">${S.treasures.length
       ? "没有符合条件的宝物" : "暂无已配置锻造或强化的宝物，点击上方「＋ 新增宝物」添加（同一宝物可多次新增）"}</div>`;
+  document.querySelectorAll("[data-trename]").forEach(b=>{
+    b.addEventListener("click", async ()=>{
+      const uid=b.dataset.trename, t=S.treasureMap[uid];
+      if(!t) return;
+      const name = prompt("请输入宝物显示名称（留空恢复官方名称）", t.alias || t.name || "");
+      if(name===null) return;
+      try{
+        await api("/api/treasure-config/rename", {method:"PUT",
+          body:JSON.stringify({uid, name:String(name).trim().slice(0,60)})});
+        S.treasures = await api("/api/treasures");
+        S.treasureMap = Object.fromEntries(S.treasures.map(x=>[String(x.uid),x]));
+        const t2 = S.treasureMap[uid];
+        if(t2) S.teamA.forEach(s=>{ if(s.treasureId===uid) s.treasureName=t2.label; });
+        if(t2) S.teamB.forEach(s=>{ if(s.treasureId===uid) s.treasureName=t2.label; });
+        renderTreasures(); renderTeamLoaders(); renderBattle();
+        toast("宝物名称已更新");
+      }catch(e){ toast("改名失败："+e.message); }
+    });
+  });
   document.querySelectorAll("[data-tcfg]").forEach(b=>{
     b.addEventListener("click", ()=>openTreasureCfg(b.dataset.tcfg, false));
   });
