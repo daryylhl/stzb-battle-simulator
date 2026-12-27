@@ -17,6 +17,11 @@ import re
 import subprocess
 import sys
 
+try:  # 官方战报文本编译器（只改最终输出文本，失败不影响数值结果）
+    from official_text import compiler as official_text_compiler
+except Exception:  # pragma: no cover
+    official_text_compiler = None
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REFCORE_DIR = os.path.join(HERE, "refcore")
 REVISION = "reference-engine-20261226p"
@@ -240,6 +245,10 @@ def _cls_of(kind):
 # 透传给前端「战况回放」穿透弹层的结构化明细字段
 _EVENT_EXTRA = ("detail", "detailText", "probInfo", "moraleInfo", "healInfo",
                 "phase", "timing", "indent", "stage", "amount", "remaining", "troops", "crit", "fail")
+# 官方战报文本字段（由 official_text.compiler 附加到 engine log 的每条 entry 上）
+_OFFICIAL_EXTRA = ("officialAid", "officialSeg", "officialText", "officialFloat",
+                   "officialAnim", "officialHidden", "officialFallback", "officialSrc",
+                   "officialLines")
 
 
 def _events_from_log(log, entry_limit=None):
@@ -251,6 +260,9 @@ def _events_from_log(log, entry_limit=None):
                   "kind": e.get("kind"), "text": e.get("text", ""),
                   "uid": e.get("uid"), "side": e.get("side")}
             for key in _EVENT_EXTRA:
+                if key in e:
+                    ev[key] = e[key]
+            for key in _OFFICIAL_EXTRA:
                 if key in e:
                     ev[key] = e[key]
             out.append(ev)
@@ -339,6 +351,17 @@ def result_to_single_report(ref_result, config=None):
     casts_a = sum(r["casts"] for r in rows if r["side"] == "A")
     casts_b = sum(r["casts"] for r in rows if r["side"] == "B")
     loss_a, loss_b = max(0, ia - ta), max(0, ib - tb)
+    # 只改最终输出文本：给每条引擎事件附加官方 aid/段码/模板文本（数值计算不变）
+    official_stats = None
+    if official_text_compiler is not None and ref_result.get("log"):
+        try:
+            st = official_text_compiler.annotate_log(
+                ref_result.get("log"), ref_result.get("units") or [])
+            official_stats = {"total": st["total"], "official": st["official"],
+                              "fallback": st["fallback"], "hidden": st["hidden"],
+                              "aids": st["aids"]}
+        except Exception:
+            official_stats = None
     return {
         "winner": ref_result.get("winner"),
         "endRound": int(ref_result.get("rounds") or 0),
@@ -347,6 +370,7 @@ def result_to_single_report(ref_result, config=None):
         "prep": _prep_view(ref_result, config),
         "rows": rows,
         "events": _events_from_log(ref_result.get("log")),
+        "officialTextStats": official_stats,
         "summary": {
             "initialA": ia, "initialB": ib, "lossA": loss_a, "lossB": loss_b,
             "dmgA": dmg_a, "dmgB": dmg_b, "castsA": casts_a, "castsB": casts_b,

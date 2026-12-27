@@ -649,7 +649,7 @@
           const prep = t.tactic.phases.filter(p => p.on === 'prep');
           if (prep.length) {
             this.entry('passive', `${this.unitName(u)}的战法${this.tacticName(t.tactic)}生效`, { side: u.side, uid: u.uid });
-            for (const p of prep) this.executePhase(u, t, p, { kind: 'passive' });
+            for (const p of prep) this.executePhase(u, t, p, { kind: 'passive', prepOnly: true });
           }
         }
       }
@@ -669,7 +669,7 @@
         if (isType2(t.tactic)) { this.entry('command', `${this.unitName(u)}发动${this.tacticName(t.tactic)}（二类指挥，动态结算）`, { side: u.side, uid: u.uid }); continue; }
         this.entry('command', `${this.unitName(u)}发动${this.tacticName(t.tactic)}`, { side: u.side, uid: u.uid });
         const prep = t.tactic.phases.filter(p => p.on === 'prep');
-        for (const p of prep) this.executePhase(u, t, p, { kind: 'command' });
+        for (const p of prep) this.executePhase(u, t, p, { kind: 'command', prepOnly: true });
       }
       // 主动/追击战法中的战前效果（少见，按描述执行）
       for (const u of sorted) for (const t of u.tactics) {
@@ -679,7 +679,7 @@
             const stat = this.tacticStatOf(u, t.tactic.id);
             stat.casts = Math.max(1, stat.casts);
           }
-          for (const p of prep) this.executePhase(u, t, p, { kind: t.tactic.kind });
+          for (const p of prep) this.executePhase(u, t, p, { kind: t.tactic.kind, prepOnly: true });
         }
       }
       for (const u of this.units) this.recalcStats(u);
@@ -772,7 +772,8 @@
       u.statMods.push(mod);
       this.recalcStats(u);
       if (!flags.silent) {
-        const txt = `${this.unitName(u)}的${STAT_NAMES[opt.stat]}${val >= 0 ? '提高' : '降低'}${Math.abs(opt.mode === 'pct' ? pct(val) : roundHalf(val))}${opt.sourceName ? '（' + opt.sourceName + '）' : ''}`;
+        const amt = opt.mode === 'pct' ? pct(Math.abs(val)) : roundHalf(Math.abs(val));
+        const txt = `${this.unitName(u)}的${STAT_NAMES[opt.stat]}${val >= 0 ? '提高' : '降低'}${amt}${opt.sourceName ? '（' + opt.sourceName + '）' : ''}`;
         this.entry('buff', txt, { side: u.side, uid: u.uid });
       }
       if (val < 0) this.triggerCondDots(u, 'statDebuff');
@@ -1668,6 +1669,9 @@
       }
     }
     executeEffect(u, tacticEntry, phase, eff, ctx) {
+      // on:'prep' 是静态效果容器，里面混有「每发动X次后造成伤害」「首回合起有X%几率恢复」等
+      // 条件触发描述；准备阶段只应施加属性/增减伤/状态/射程等增益，不结算直接兵力变动。
+      if (ctx.prepOnly && (eff.t === 'damage' || eff.t === 'heal' || eff.t === 'dot' || eff.t === 'dotNow' || eff.t === 'steal')) return;
       const tactic = tacticEntry.tactic || tacticEntry;
       if (eff.treasureType && (!u.treasure || u.treasure.type !== eff.treasureType)) return;
       if (eff.excludeTreasureTypes && u.treasure && eff.excludeTreasureTypes.includes(u.treasure.type)) return;

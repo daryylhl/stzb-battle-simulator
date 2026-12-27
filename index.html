@@ -798,7 +798,7 @@
   .fb-lightbox img{max-width:96vw;max-height:92vh;border-radius:6px}
   @media(max-width:860px){.fb-wrap{grid-template-columns:1fr}}
 </style>
-  <script src="pyodide-boot.js?v=20261227w"></script>
+  <script src="pyodide-boot.js?v=20261227z2"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -874,8 +874,8 @@
             <option value="B" selected>我方进攻</option>
             <option value="A">我方防守</option>
           </select></div>
-        <button class="btn" id="btnSingle">开始单次对战</button>
-        <button class="btn primary" id="btnSim">开始对战模拟</button>
+        <button class="btn primary" id="btnSingle">开始单次对战</button>
+        <button class="btn" id="btnSim">开始对战模拟</button>
         <span class="muted" id="simHint" style="font-size:12px"></span>
       </div>
 
@@ -1443,6 +1443,7 @@ document.querySelectorAll("[data-close]").forEach(b=>{
 /* ---------- 初始化 ---------- */
 async function boot(){
   initSidebar();
+  setBattleTab(BTAB);
   try{
     S.meta = await api("/api/meta");
     document.getElementById("metaBox").innerHTML =
@@ -1757,42 +1758,47 @@ function brTeamName(slots, fallback){
 function brDetailHtml(r, tab){
   if(!["heroStat","skillStat"].includes(tab)) tab = "log";
   const groups = {};
-  (r.events||[]).forEach(e=>{ const k=Number(e.round)||0; (groups[k] ||= []).push(e); });
+  // 官方模板未收录/不显示的调试行（officialHidden）不进战报
+  (r.events||[]).forEach(e=>{ if(e.officialHidden) return; const k=Number(e.round)||0; (groups[k] ||= []).push(e); });
   const rounds = Object.keys(groups).map(Number).sort((a,b)=>a-b);
   const modStore = [], probStore = [], calcStore = [], moraleStore = [], healStore = [];
   const renderBrLine = e=>{
     if(e.cls==="phase" && e.stage==="战前准备") return "";
-    let txt = esc(e.text||"");
-    if(e.kind==="action" && /行动开始/.test(e.text||"") && e.troops != null)
-      txt += `（兵力${Number(e.troops).toLocaleString()}）`;
-    if(e.cls==="modline" && e.modInfo){
-      const idx = modStore.push(e.modInfo) - 1;
-      txt = txt.replace(/(\d+)%/, (m,p)=>`<span class="modlink" data-mod="${idx}">${p}%</span>`);
+    if(e.officialHidden) return "";
+    // 最终文本：官方模板渲染结果（officialText / officialLines）；无官方模板的保留原文
+    let texts;
+    if(e.officialSrc==="official"){
+      texts = (Array.isArray(e.officialLines) && e.officialLines.length)
+        ? e.officialLines.map(x=>x.text||"")
+        : [e.officialText||e.text||""];
+    }else{
+      texts = [e.text||""];
     }
-    if(e.probInfo){
-      const idx = probStore.push(e.probInfo) - 1;
-      txt = txt.replace(/(\d+(?:\.\d+)?)%/, (m,p)=>`<span class="calcLink prob" data-prob="${idx}">${p}%</span>`);
-    }
-    if(e.moraleInfo){
-      const idx = moraleStore.push(e.moraleInfo) - 1;
-      txt = txt.replace(/(\d+(?:\.\d+)?)%/, (m,p)=>`<span class="calcLink morale" data-morale="${idx}">${p}%</span>`);
-    }
-    let calcHtml = e.calcNote?`<span class="calc">${esc(e.calcNote)}</span>`:"";
-    if(e.detail){
-      const idx = calcStore.push({detail:e.detail, text:e.text||""}) - 1;
-      txt = txt.replace(/(损失了)(\d+)(兵力)/, (m,a,n,b)=>`${a}<span class="calcLink" data-calc="${idx}">${n}</span>${b}`);
-    }
-    if(e.healInfo){
-      const idx = healStore.push(e.healInfo) - 1;
-      txt = txt.replace(/(恢复)(\d+)(兵力)/, (m,a,n,b)=>`${a}<span class="calcLink heal" data-heal="${idx}">${n}</span>${b}`);
-    }
+    let modIdx = null, probIdx = null, moraleIdx = null, calcIdx = null, healIdx = null;
+    if(e.cls==="modline" && e.modInfo) modIdx = modStore.push(e.modInfo) - 1;
+    if(e.probInfo) probIdx = probStore.push(e.probInfo) - 1;
+    if(e.moraleInfo) moraleIdx = moraleStore.push(e.moraleInfo) - 1;
+    if(e.detail) calcIdx = calcStore.push({detail:e.detail, text:e.text||""}) - 1;
+    if(e.healInfo) healIdx = healStore.push(e.healInfo) - 1;
     const tip = e.probInfo ? ` title="点击发动率查看明细"` :
       e.detail ? ` title="点击损失兵力查看明细"` :
       e.healInfo ? ` title="点击恢复兵力查看明细"` :
       e.moraleInfo ? ` title="点击士气系数查看明细"` :
       e.timing ? ` title="阶段:${esc(e.phase||"")} · 关联战法时机:${esc(e.timing)}"` : "";
     const ind = Number(e.indent)||0;
-    return `<div class="brline ${esc(e.cls||"")}${ind?` ind${ind}`:""}"${tip}>${txt}${calcHtml}</div>`;
+    const calcHtml = e.calcNote?`<span class="calc">${esc(e.calcNote)}</span>`:"";
+    const htmlLines = texts.map((raw,i)=>{
+      let txt = esc(raw);
+      if(e.kind==="action" && /行动开始/.test(raw) && e.troops != null && i===0)
+        txt += `（兵力${Number(e.troops).toLocaleString()}）`;
+      if(modIdx!=null) txt = txt.replace(/(\d+)%/, (m,p)=>`<span class="modlink" data-mod="${modIdx}">${p}%</span>`);
+      if(probIdx!=null) txt = txt.replace(/(\d+(?:\.\d+)?)%/, (m,p)=>`<span class="calcLink prob" data-prob="${probIdx}">${p}%</span>`);
+      if(moraleIdx!=null) txt = txt.replace(/(\d+(?:\.\d+)?)%/, (m,p)=>`<span class="calcLink morale" data-morale="${moraleIdx}">${p}%</span>`);
+      if(calcIdx!=null) txt = txt.replace(/(损失了?)(\d+)(兵力)/, (m,a,n,b)=>`${a}<span class="calcLink" data-calc="${calcIdx}">${n}</span>${b}`);
+      if(healIdx!=null) txt = txt.replace(/(恢复(?:了)?)(\d+)(兵力)/, (m,a,n,b)=>`${a}<span class="calcLink heal" data-heal="${healIdx}">${n}</span>${b}`);
+      return `<div class="brline ${esc(e.cls||"")}${ind?` ind${ind}`:""}"${tip}>${txt}${calcHtml}</div>`;
+    });
+    return htmlLines.join("");
   };
   S.modStore = modStore; S.probStore = probStore; S.calcStore = calcStore; S.moraleStore = moraleStore; S.healStore = healStore;
   const moraleFactorOf = m=>1 + ((Number(m)||100) - 100) * 0.006;
@@ -1803,25 +1809,17 @@ function brDetailHtml(r, tab){
   };
   const preludeLines = ["A","B"].map(side=>{
     const p = r.prep[side], who = side==="A"?"攻方":"守方";
+    const rows = r.rows||[];
+    const posOrder = {"大营":0,"中军":1,"前锋":2};
     const lines = [`<div class="brline hdr">【${who}阵容】</div>`];
-    (p.units||[]).forEach(u=>{
-      const posOrder = {"大营":0,"中军":1,"前锋":2};
-      lines.push({pos:posOrder[u.position]??9, html:`<div class="brline">(${esc(u.position)})【${esc(u.name)}】Lv.${u.level} 兵力:${(r.rows||[]).find(x=>x.side===side&&x.name===u.name)?.initial?.toLocaleString()||"10000"}</div>`});
+    // 官方 205：{H1} @{D2}@级 兵力：{D3}
+    (p.units||[]).slice().sort((a,b)=>(posOrder[a.position]??9)-(posOrder[b.position]??9)).forEach(u=>{
+      const init = rows.find(x=>x.side===side&&x.name===u.name&&x.position===u.position)?.initial;
+      lines.push(`<div class="brline">${esc(u.name)} ${u.level}级 兵力：${(init??10000).toLocaleString()}</div>`);
     });
-    lines.push(...lines.splice(1).sort((a,b)=>a.pos-b.pos).map(x=>x.html));
+    // 官方 148/149：攻方/守方士气为{D1}，
     const mi = moraleStore.push({side:who, morale:p.morale, mult:moraleFactorOf(p.morale)}) - 1;
-    lines.push(`<div class="brline muted">${who}士气为${p.morale}（士气${esc(p.moraleTier||(p.morale>=100?"高昂":p.morale>=80?"一般":"低落"))}）,战法发动率与效果生效几率<span class="calcLink morale" data-morale="${mi}">${moraleFactorText(p.morale,p.moraleFactor)}</span></div>`);
-    lines.push(`<div class="brline muted">尚武营/铁壁营/军机营/疾风营满级使部队获得强化（四维各 +20；首回合全体速度+10；铁壁营/军机营/尚武营在己方三名武将中随机一名生效，铁壁营实际为免疫首次伤害、播报展示规避）；点将台 Lv.${p.commandLevel}</div>`);
-    Object.entries(p.campActive||{}).forEach(([c,v])=>
-      lines.push(`<div class="brline muted">部队获得${esc(c)}阵营加成（+${(v*100).toFixed(1)}%）</div>`));
-    const CN_ATTR={atk:"攻击",def:"防御",int:"谋略",spd:"速度"};
-    Object.entries(p.branchActive||{}).forEach(([b,v])=>
-      lines.push(`<div class="brline muted">部队获得${(v.attrs||[]).map(a=>CN_ATTR[a]||a).join("、")}属性加成（+${(v.rate*100).toFixed(1)}%）</div>`));
-    (p.units||[]).forEach(u=>{
-      if(u.treasureName) lines.push(`<div class="brline muted">【${esc(u.name)}】的宝物【${esc(u.treasureName)}】生效!</div>`);
-      const ts=[...(u.exclusive||[]).map(x=>x.name),...(u.traits||[])];
-      if(ts.length) lines.push(`<div class="brline muted">【${esc(u.name)}】获得${ts.map(t=>"【"+esc(t)+"】").join("")}</div>`);
-    });
+    lines.push(`<div class="brline">${who}士气为<span class="calcLink morale" data-morale="${mi}">${p.morale}</span>，</div>`);
     return lines.join("");
   }).join("");
   const ROUND_STAGES = ["回合开始与指挥结算","行动顺序","武将行动","回合末结算"];
@@ -1833,7 +1831,8 @@ function brDetailHtml(r, tab){
     return 0;
   };
   const renderRound = (rn, arr)=>{
-    const title = rn===0 ? "战前准备" : `第 ${rn} 回合`;
+    // 官方 9：第{D1}回合；准备阶段官方写作「准备回合」
+    const title = rn===0 ? "准备回合" : `第${rn}回合`;
     let html = `<div class="br-sep round${rn===0?"":""}">${title}</div>`;
     let stage = -1, inAction = false, actionSide = "";
     const closeAction = ()=>{ if(inAction){ html += `</div>`; inAction = false; } };
@@ -1841,10 +1840,12 @@ function brDetailHtml(r, tab){
       ? (k===0 ? "阵容与武将登记" : "战前加成与战法结算")
       : ROUND_STAGES[k];
     for(const e of arr){
-      let rank = rn===0
-        ? (["order","facility","speed","treasure","passive","command","final","system"].includes(e.kind) ? 1 : 0)
-        : roundStageRank(e);
-      if(rank>stage){ closeAction(); stage = rank; html += `<div class="br-sep stage">${esc(stageLabel(stage))}</div>`; }
+      if(rn===0){
+        // 准备回合按官方样式连续输出，不再插入阶段小标题
+      }else{
+        let rank = roundStageRank(e);
+        if(rank>stage){ closeAction(); stage = rank; html += `<div class="br-sep stage">${esc(stageLabel(stage))}</div>`; }
+      }
       const isStart = e.kind==="action" && /行动开始/.test(e.text||"");
       const isEnd = e.kind==="action" && /(行动结束|无法再战)/.test(e.text||"");
       if(isStart){
