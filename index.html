@@ -277,8 +277,13 @@
   .calcrow{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:12.5px}
   .calcrow:last-child{border-bottom:0}
   .calcrow .k{color:var(--sub)}
-  .calcrow .v{color:#efe9dc;font-family:Consolas,monospace;font-weight:600}
+  .calcrow .v{color:#efe9dc;font-family:Consolas,monospace;font-weight:600;text-align:right}
+  .calcrow .v small{color:var(--sub);font-weight:400;font-family:inherit}
   .calcrow .v.up{color:#f28b82}.calcrow .v.down{color:#8cd8aa}
+  .calcrow .v.final{color:var(--gold2);font-size:14px}
+  .calcsub:first-child{margin-top:0}
+  .calcpill{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:500;
+    color:#9fd3ff;background:rgba(159,211,255,.1);border:1px solid rgba(159,211,255,.3);vertical-align:1px}
   .calcsub{margin:14px 0 6px;font-size:12px;font-weight:700;color:var(--gold2);letter-spacing:.4px}
   .calcnote{margin-top:9px;font-size:11.5px;color:var(--sub);line-height:1.6}
   .weakbox{margin-top:12px;background:#16261e;border:1px solid #2d5b43;border-radius:9px;padding:10px 14px;font-size:12px;line-height:1.7}
@@ -798,7 +803,7 @@
   .fb-lightbox img{max-width:96vw;max-height:92vh;border-radius:6px}
   @media(max-width:860px){.fb-wrap{grid-template-columns:1fr}}
 </style>
-  <script src="pyodide-boot.js?v=20261227z3"></script>
+  <script src="pyodide-boot.js?v=20261227z4"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -1036,7 +1041,7 @@
 
 <!-- 增减伤明细弹层 -->
 <div class="modal sub hidden" id="modModal" style="z-index:84">
-  <div class="panel" style="width:min(560px,94vw)">
+  <div class="panel" style="width:min(640px,96vw)">
     <div class="ph"><b id="modTitle">增减伤明细</b>
       <button class="btn sm" data-close="modModal">关闭</button></div>
     <div class="pb" id="modBody"></div>
@@ -1778,7 +1783,7 @@ function brDetailHtml(r, tab){
     if(e.cls==="modline" && e.modInfo) modIdx = modStore.push(e.modInfo) - 1;
     if(e.probInfo) probIdx = probStore.push(e.probInfo) - 1;
     if(e.moraleInfo) moraleIdx = moraleStore.push(e.moraleInfo) - 1;
-    if(e.detail) calcIdx = calcStore.push({detail:e.detail, text:e.text||""}) - 1;
+    if(e.detail) calcIdx = calcStore.push({detail:e.detail, text:e.text||"", amount:e.amount, remaining:e.remaining}) - 1;
     if(e.healInfo) healIdx = healStore.push(e.healInfo) - 1;
     const tip = e.probInfo ? ` title="点击发动率查看明细"` :
       e.detail ? ` title="点击损失兵力查看明细"` :
@@ -2044,13 +2049,17 @@ const openCalcModal = (title, html)=>{
 const row = (k,v,cls="")=>`<div class="calcrow"><span class="k">${k}</span><span class="v ${cls}">${v}</span></div>`;
 const SCOPE_CN = {all:"全部战法",active:"主动战法",chase:"追击战法",main:"自带战法",
   prepare:"准备战法",mainActiveChase:"自带主动/追击"};
+const fmtPctVal = v=>{ const n=Number(v||0); return (Math.round(n*10)/10).toFixed(1).replace(/\.0$/,""); };
+const pctTrim = (v,d=1)=>{ const x=Number(v||0)*100; return x.toFixed(d).replace(/\.0+$/,"")+"%"; };
+const pctSigned = (v,d=1)=>{ const x=Number(v||0)*100; const s=Math.abs(x).toFixed(d).replace(/\.0+$/,""); return (x>=0?"+":"-")+s+"%"; };
+const numFmt = (v,d=0)=>{ const x=Number(v); return Number.isFinite(x)?x.toFixed(d):"—"; };
 const penGrp = (title, arr, total, cls, arrow, verb)=>`
   <div class="modgrp ${cls}">
-    <div class="modgh"><span>${title}</span><b class="${cls}">${total}% ${arrow}</b></div>
-    ${(arr||[]).length ? arr.map(x=>`<div class="modrow">${x.owner?`<span class="who">【${esc(x.owner)}】</span>`:""}${x.name?`<span class="sk">【${esc(x.name)}】</span>`:""}${verb}<span class="val">${x.pct}%</span></div>`).join("")
+    <div class="modgh"><span>${title}</span><b class="${cls}">${fmtPctVal(total)}% ${arrow}</b></div>
+    ${(arr||[]).length ? arr.map(x=>`<div class="modrow">${x.owner?`<span class="who">【${esc(x.owner)}】</span>`:""}${x.name?`<span class="sk">【${esc(x.name)}】</span>`:""}${verb}<span class="val">${fmtPctVal(x.pct)}%</span></div>`).join("")
       : `<div class="modrow muted">无</div>`}
   </div>`;
-const penSum = arr=>Math.round((arr||[]).reduce((n,x)=>n+Number(x.pct||0),0));
+const penSum = arr=>Math.round((arr||[]).reduce((n,x)=>n+Number(x.pct||0),0)*10)/10;
 function showModDetail(mi){
   if(!mi) return;
   const notes = [];
@@ -2063,31 +2072,123 @@ function showModDetail(mi){
 }
 function showProbDetail(pi){
   if(!pi) return;
-  const base = Number(pi.base||0), mult = Number(pi.moraleMult||1);
+  const items = Array.isArray(pi.items) ? pi.items : [];
+  const base = Number(pi.base||0);
+  const mult = pi.moraleMult != null ? Number(pi.moraleMult) : 1;
+  const morale = pi.morale != null ? Number(pi.morale) : 100;
   const after = Number(pi.afterMorale != null ? pi.afterMorale : Math.min(1, Math.max(0, base*mult)));
   const bonus = Number(pi.bonus||0);
   const final = Number(pi.final != null ? pi.final : Math.min(1, Math.max(0, after+bonus)));
+  const isTrigger = pi.kind === "指挥/被动生效";
+  const label = isTrigger ? "生效几率" : "发动率";
+  const zero = !!pi.zeroMorale || (morale <= 0 && final === 0);
   const toRow = m=>({owner:pi.unit||"",
-    name:`${m.source||"发动率加成"}${m.scope&&SCOPE_CN[m.scope]?" · "+SCOPE_CN[m.scope]:""}`,
-    pct:Math.round(Math.abs(Number(m.value||0))*100)});
-  const up = (pi.items||[]).filter(m=>m.value>0).map(toRow);
-  const down = (pi.items||[]).filter(m=>m.value<0).map(toRow);
-  openCalcModal("发动率明细",
-    `<div class="modgh"><span>【${esc(pi.tactic||"")}】${pi.unit?" · "+esc(pi.unit):""}</span><b>最终发动率 ${pct1(final)}</b></div>` +
-    penGrp("发动率提升合计", up, penSum(up), "up", "▲", "发动率提升") +
-    penGrp("发动率降低合计", down, penSum(down), "down", "▼", "发动率降低"));
+    name:`${m.source||label+"加成"}${m.scope&&SCOPE_CN[m.scope]?" · "+SCOPE_CN[m.scope]:""}`,
+    pct:Math.round(Math.abs(Number(m.value||0))*1000)/10});
+  const up = items.filter(m=>Number(m.value)>0).map(toRow);
+  const down = items.filter(m=>Number(m.value)<0).map(toRow);
+  const rawTotal = base*mult + bonus;
+  const signedBonus = Math.abs(bonus) < 1e-12 ? "0%" : pctSigned(bonus);
+  const bonusSub = bonus >= 0 ? ` + ${pctTrim(Math.abs(bonus))}` : ` - ${pctTrim(Math.abs(bonus))}`;
+  const clampTxt = zero ? "士气为 0，几率强制按 0% 计"
+    : rawTotal < 0 ? `代入结果 ${(rawTotal*100).toFixed(1)}%，低于 0% 按 0% 截断`
+    : rawTotal > 1 ? `代入结果 ${(rawTotal*100).toFixed(1)}%，高于 100% 按 100% 截断` : "";
+  const formula = (isTrigger && !items.length)
+    ? `最终${label} = clamp(基础${label} × 士气系数, 0%, 100%)`
+    : `最终${label} = clamp(基础${label} × 士气系数 + 发动率加成合计, 0%, 100%)`;
+  const rows = [
+    row("战法类型", esc(pi.kind || (isTrigger ? "指挥/被动生效" : "主动/追击"))),
+    row(`基础${label}`, esc(pctTrim(base))),
+    row("士气", zero
+      ? `${esc(morale)} <small>士气为 0，无法发动</small>`
+      : `${esc(morale)} <small>以 100 为基准，每 ±1 点影响 ±0.6%</small>`),
+    row("士气系数", `×${mult.toFixed(3)}${mult!==1?` <small>1 + (${esc(morale)} − 100) × 0.006</small>`:" <small>士气 100，无修正</small>"}`),
+    row("士气修正后", esc(pctTrim(after)))
+  ];
+  if(!isTrigger || items.length){
+    rows.push(row("发动率加成合计", `${esc(signedBonus)} <small>${items.length?`共 ${items.length} 条生效加成`:"无生效加成"}</small>`));
+  }
+  rows.push(row(`最终${label}`,
+    `${esc(pct1(final))}${clampTxt?` <small>${esc(clampTxt)}</small>`:""}`, "final"));
+  const modsHtml = items.length
+    ? penGrp("发动率提升合计", up, penSum(up), "up", "▲", "发动率提升") +
+      penGrp("发动率降低合计", down, penSum(down), "down", "▼", "发动率降低")
+    : `<div class="calcnote">本战法本次没有生效的发动率提升/降低加成。</div>`;
+  const notes = [
+    `最终几率同时受 0% 和 100% 上下限约束。`,
+    isTrigger
+      ? "指挥/被动战法只看基础生效几率与士气系数，不参与主动/追击类发动率加成。"
+      : "只统计对当前战法生效的加成（按作用范围、回合、伤害类型、指定战法名等条件过滤），带次数的加成在本次判定后扣减。"
+  ];
+  openCalcModal(isTrigger ? "生效几率计算明细" : "发动率计算明细",
+    `<div class="modgh"><span>【${esc(pi.tactic||"")}】${pi.unit?" · "+esc(pi.unit):""}${pi.kind?`<span class="calcpill">${esc(pi.kind)}</span>`:""}</span><b>最终${label} ${pct1(final)}</b></div>` +
+    `<div class="calcsub">结算公式</div>` +
+    `<div class="calcformula">${formula}<br/>代入：${esc(pctTrim(base))} × ${mult.toFixed(3)}${(isTrigger && !items.length)?"":bonusSub} = ${esc(pctTrim(final))}${clampTxt?`（${esc(clampTxt)}）`:""}</div>` +
+    `<div class="calcsub">逐步计算</div>` + rows.join("") +
+    modsHtml +
+    `<div class="calcnote">${notes.map(esc).join(" ")}</div>`);
 }
 function showCalcDetail(ci){
   if(!ci || !ci.detail) return;
   const d = ci.detail;
-  const toRow = m=>({owner:m.owner||"", name:m.source||"", pct:Math.round(Math.abs(Number(m.value||0))*100)});
-  const up = (d.mods||[]).filter(m=>m.value>0).map(toRow);
-  const down = (d.mods||[]).filter(m=>m.value<0).map(toRow);
-  const loss = Math.round(ci.detail.amount || d.final || 0);
-  openCalcModal("损失兵力明细",
-    `<div class="modgh"><span>${esc(d.sourceName||"")}${d.tacticName?" · 【"+esc(d.tacticName)+"】":""}${d.targetName?" → "+esc(d.targetName):""}</span><b class="up">损失 ${loss} 兵力</b></div>` +
+  const mods = Array.isArray(d.mods) ? d.mods : [];
+  const isStrat = d.dmgType === "strat";
+  const attrName = isStrat ? "谋略" : "攻击";
+  const TYPE_CN = {normal:"普通攻击", active:"主动战法", chase:"追击战法", command:"指挥战法",
+    passive:"被动战法", dot:"持续伤害", counter:"反击", split:"分兵", shared:"分摊伤害"};
+  const kindName = TYPE_CN[d.type] || "伤害";
+  const toRow = m=>({owner:m.owner||"", name:m.source||"", pct:Math.round(Math.abs(Number(m.value||0))*1000)/10});
+  const up = mods.filter(m=>Number(m.value)>0).map(toRow);
+  const down = mods.filter(m=>Number(m.value)<0).map(toRow);
+  const loss = Math.round(ci.amount != null ? ci.amount : (d.amount != null ? d.amount : (d.final||0)));
+  const baseAttr = Number(d.baseAttr||0), rate = Number(d.rate||0), troopMult = Number(d.troopMult||1);
+  const modSum = Number(d.modSum||0), modMult = Number(d.modMult||1), resistance = Number(d.resistance||0);
+  const random = Number(d.random != null ? d.random : 1), critMult = Number(d.critMult||1);
+  const raw = Number(d.raw||0), absorbed = Number(d.absorbed||0);
+  const defPct = Number(d.defPct||0), resPct = Number(d.resPct||0), ignorePct = isStrat ? resPct : defPct;
+  const resistDef = Number(d.resistDef||0);
+  const sourceLevel = Number(d.sourceLevel||0);
+  const resistDenom = Number(d.resistDenom || (200 + sourceLevel*4));
+  const critRate = Number(d.critRate||0);
+  const evaded = !!d.evaded, crit = !!d.crit;
+  const restraintPenalty = Number(d.restraintPenalty||0);
+  const calcRaw = baseAttr * rate * troopMult * modMult * (1 - resistance) * random * critMult;
+  const hasRandom = ["normal","counter","split"].includes(d.type);
+  const rows = [
+    row("伤害类型", `${isStrat?"策略":"物理"} · ${esc(kindName)}`),
+    row(`属性基数（${attrName}）`, `${numFmt(baseAttr,0)} <small>来源 Lv.${sourceLevel}</small>`),
+    row("伤害率", esc(pctTrim(rate))),
+    row("兵力系数", `${troopMult.toFixed(2)} <small>来源兵力 ${Number(d.srcTroops||0).toLocaleString()}，按兵力表插值</small>`),
+    row("增减伤倍率", `${modMult.toFixed(2)} <small>1 ${modSum>=0?"+":"-"} ${Math.abs(modSum*100).toFixed(1)}%${d.modFloor?" · 已触及最低 10%":""}</small>`),
+    row(`${isStrat?"谋略":"防御"}抗性值`, `${numFmt(resistDef,1)} <small>${ignorePct>0?`已无视${isStrat?"谋略":"防御"} ${esc(pctTrim(ignorePct))}；`:""}抗性 = 值 ÷ (值 + 200 + 来源等级 ${sourceLevel}×4 = ${resistDenom})</small>`),
+    row("目标抗性率", `${esc(pctTrim(resistance))} <small>有效伤害系数 ${(1-resistance).toFixed(3)}</small>`),
+    row("随机浮动", `×${random.toFixed(3)} <small>${hasRandom?"普通攻击/反击/分兵在 0.95~1.05 间浮动":"战法伤害不浮动，固定 1.000"}</small>`),
+    row("暴击", crit
+      ? `×${critMult.toFixed(2)} <small>触发暴击（暴击率 ${esc(pctTrim(critRate))}）</small>`
+      : `×1.00 <small>未触发（暴击率 ${esc(pctTrim(critRate))}）</small>`),
+    row("伤害值", `⌊ ${calcRaw.toFixed(2)} ⌋ = ${Math.floor(calcRaw)} <small>向下取整</small>`)
+  ];
+  if(absorbed > 0) rows.push(row("护盾吸收", `-${absorbed} <small>由目标护盾抵扣</small>`));
+  rows.push(row("最终损失",
+    evaded ? `0 兵力 <small>目标处于规避状态，伤害无效</small>`
+      : `${loss} 兵力${ci.remaining != null ? ` <small>目标剩余 ${Number(ci.remaining).toLocaleString()}</small>` : ""}`, "final"));
+  const notes = [
+    `伤害 = ⌊${attrName} × 伤害率 × 兵力系数 × 增减伤倍率 × (1 − 抗性) × 随机浮动 × 暴击倍率⌋，最后扣减护盾吸收。`
+  ];
+  if(evaded) notes.push("目标处于规避状态：本次伤害按 0 计，不触发损失。");
+  if(restraintPenalty) notes.push(`兵种克制：额外降低 ${Math.abs(restraintPenalty*100).toFixed(1)}%，已计入增减伤合计。`);
+  if(d.modFloor) notes.push("增减伤合计过低，倍率按下限 0.10 结算。");
+  if(!evaded && loss !== Math.max(0, raw - absorbed)) notes.push("最终损失为事件实际扣兵，可能受目标剩余兵力上限或同心分摊影响。");
+  notes.push("增伤来源包含攻击方造成伤害提升、目标受到伤害提升/降低等；带生效次数或持续回合的效果按引擎规则在结算前后扣减。");
+  openCalcModal("伤害计算明细",
+    `<div class="modgh"><span>${esc(d.sourceName||"")}${d.tacticName?" · 【"+esc(d.tacticName)+"】":""}${d.targetName?" → "+esc(d.targetName):""}${`<span class="calcpill">${esc(kindName)}</span>`}</span><b class="up">${evaded?"被规避 · 0 兵力":`损失 ${loss} 兵力`}</b></div>` +
+    `<div class="calcsub">结算公式</div>` +
+    `<div class="calcformula">伤害 = ⌊${attrName} × 伤害率 × 兵力系数 × 增减伤倍率 × (1 − 抗性) × 随机浮动 × 暴击倍率⌋<br/>实际损失 = max(0, 伤害 − 护盾吸收)${evaded?"；被规避时伤害 = 0":""}</div>` +
+    `<div class="calcsub">逐步计算</div>` + rows.join("") +
+    `<div class="calcsub">增减伤来源</div>` +
     penGrp("伤害提升合计", up, penSum(up), "up", "▲", "伤害提升") +
-    penGrp("伤害降低合计", down, penSum(down), "down", "▼", "伤害降低"));
+    penGrp("伤害降低合计", down, penSum(down), "down", "▼", "伤害降低") +
+    `<div class="calcnote">${notes.map(esc).join(" ")}</div>`);
 }
 function showHealDetail(hi){
   if(!hi) return;

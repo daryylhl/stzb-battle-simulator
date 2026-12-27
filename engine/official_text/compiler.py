@@ -427,7 +427,7 @@ class OfficialTextRenderer:
             return None
         if kind == "counter" and "反击" in t and "损失" not in t:
             return self.render(120, {1: slot_self}, ctx)
-        if kind == "split" and "分兵" in t:
+        if kind == "split" and "分兵" in t and "损失" not in t:
             return self.render(114, {1: slot_self}, ctx)
 
         # ---------- 伤害（普通攻击 / 战法 / 追击 / 反击 / dot） ----------
