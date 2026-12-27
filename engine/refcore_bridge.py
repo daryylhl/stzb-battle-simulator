@@ -238,8 +238,8 @@ def _cls_of(kind):
 
 
 # 透传给前端「战况回放」穿透弹层的结构化明细字段
-_EVENT_EXTRA = ("detail", "detailText", "probInfo", "moraleInfo",
-                "phase", "timing", "indent", "stage", "amount", "crit", "fail")
+_EVENT_EXTRA = ("detail", "detailText", "probInfo", "moraleInfo", "healInfo",
+                "phase", "timing", "indent", "stage", "amount", "remaining", "troops", "crit", "fail")
 
 
 def _events_from_log(log, entry_limit=None):

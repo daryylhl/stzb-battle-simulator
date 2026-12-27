@@ -1218,7 +1218,7 @@
     }
     unitAction(u) {
       if (!this.isAlive(u)) return;
-      this.entry('action', `【${u.hero.name}】行动开始`, { side: u.side, uid: u.uid, round: this.round });
+      this.entry('action', `【${u.hero.name}】行动开始`, { side: u.side, uid: u.uid, round: this.round, troops: u.troops });
       this.actionSeq += 1;
       this.tickDotsFor(u);
       if (!this.isAlive(u)) { this.entry('action', `【${u.hero.name}】无法再战`, { side: u.side, uid: u.uid, dead: true }); return; }
@@ -2212,7 +2212,14 @@
         return 0;
       }
       let boost = 0;
-      for (const m of target.mods) if (m.side === 'healReceive' && (m.duration !== 0)) boost += m.value;
+      const healItems = [];
+      for (const m of target.mods) if (m.side === 'healReceive' && (m.duration !== 0)) {
+        boost += m.value;
+        if (m.value) healItems.push({
+          owner: m.ownerUid && this.byUid[m.ownerUid] ? this.byUid[m.ownerUid].hero.name : '',
+          source: m.sourceName || '恢复效果', value: m.value
+        });
+      }
       let amount;
       if (opts.mode === 'leech') {
         amount = Math.floor((opts.rate != null ? opts.rate : 1) * (opts.amount != null ? opts.amount : rateOrAmount));
@@ -2234,7 +2241,8 @@
         this.creditTactic(owner, opts.tacticId, 'heal', amount);
       }
       this.entry('heal', `${this.unitName(source && source !== target ? source : target)}使${this.unitName(target)}恢复${amount}兵力（${target.troops}）${opts.sourceName ? '【' + opts.sourceName + '】' : ''}`, {
-        side: target.side, uid: target.uid, sourceUid: source ? source.uid : null, amount, remaining: target.troops
+        side: target.side, uid: target.uid, sourceUid: source ? source.uid : null, amount, remaining: target.troops,
+        healInfo: { amount, remaining: target.troops, boost, items: healItems }
       });
       return amount;
     }
