@@ -2640,7 +2640,8 @@ function impDecodeHero(e, maps){
 function impDecodeEntry(info, maps){
   let cfg = info.battle_config;
   if(typeof cfg==="string"){ try{ cfg = JSON.parse(cfg); }catch(_){ cfg = null; } }
-  const heroes = (Array.isArray(cfg) && Array.isArray(cfg[0])) ? cfg[0] : [];
+  // 官方 battle_config[0] 的数组顺序是 大营→中军→前锋，与站内 POS（前锋→中军→大营）相反
+  const heroes = ((Array.isArray(cfg) && Array.isArray(cfg[0])) ? cfg[0] : []).slice().reverse();
   return {id:info.battle_info_id||"", name:info.name||"", userName:info.user_name||"",
     slots:POS.map((pos,i)=>({position:pos, ...(impDecodeHero(heroes[i],maps)||{heroId:null})}))};
 }
