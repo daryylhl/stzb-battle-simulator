@@ -2601,7 +2601,7 @@ async function saveEditingTeam(){
   return t.id;
 }
 /* ---------- 阵容库 · 游戏阵容 ID 导入（浏览器直连官方只读接口） ---------- */
-const IMP = {base:"https://sm-g10-15fzm7ns-prod-ws.nie.netease.com:12104", token:"", maps:null};
+const IMP = {base:"https://sm-g10-15fzm7ns-prod-ws.nie.netease.com:12104", token:"", maps:null, items:[]};
 async function impMaps(){
   if(!IMP.maps) IMP.maps = await (await fetch("tools/lineup_maps.json")).json();
   return IMP.maps;
@@ -2805,19 +2805,7 @@ async function impParseId(){
         </div>`;
       }).join("<hr style='border:0;border-top:1px solid #33433e;margin:14px 0'/>");
       impShowResult(html);
-      document.getElementById("impResult").addEventListener("click", async ev=>{
-        const btn = ev.target.closest("[data-imp-commit]");
-        if(!btn) return;
-        const it = items[Number(btn.dataset.impCommit)];
-        if(!it) return;
-        const title = it.entry.name || `游戏阵容 · ${it.entry.id}`;
-        const clean = it.slots.map(({_hint, ...rest})=>rest);
-        try{
-          await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({name:title, note:"", commandLevel:10, slots:clean})});
-          await loadTeams(); toast(`已装载「${title}」到阵容库`);
-        }catch(err){ toast("装载失败："+err.message); }
-      });
+      IMP.items = items;
       return;
     }
     impShowResult(`<div class="imp-err">未能解析该 ID（可能已失效或不是阵容 ID）</div>`);
@@ -2828,6 +2816,29 @@ function impInit(){
     document.getElementById("impBody").classList.toggle("hidden");
   });
   document.getElementById("btnParseId").addEventListener("click", impParseId);
+  // 装载按钮只绑定一次（事件委托）；items 存在 IMP.items，避免重复解析/重复点击导致重复入库
+  document.getElementById("impResult").addEventListener("click", async ev=>{
+    const btn = ev.target.closest("[data-imp-commit]");
+    if(!btn || btn.disabled) return;
+    const it = IMP.items[Number(btn.dataset.impCommit)];
+    if(!it) return;
+    const title = it.entry.name || `游戏阵容 · ${it.entry.id}`;
+    const clean = it.slots.map(({_hint, ...rest})=>rest);
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = "装载中…";
+    try{
+      await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({name:title, note:"", commandLevel:10, slots:clean})});
+      await loadTeams();
+      btn.textContent = "已装载";
+      toast(`已装载「${title}」到阵容库`);
+    }catch(err){
+      btn.disabled = false;
+      btn.textContent = label;
+      toast("装载失败："+err.message);
+    }
+  });
 }
 impInit();
 document.getElementById("btnNewTeam").addEventListener("click",()=>openTeamEditor(null));
