@@ -1,0 +1,164 @@
+[
+  {
+    "id": 1,
+    "name": "鸟刀",
+    "note": "",
+    "slots": [
+      {
+        "position": "前锋",
+        "heroId": 100027,
+        "level": 40,
+        "advance": 5,
+        "alloc": {
+          "atk": 0,
+          "def": 0,
+          "int": 0,
+          "spd": 90
+        },
+        "troop": "轻骑兵",
+        "troopTraits": [
+          "出奇",
+          "疾行"
+        ],
+        "skills": [
+          200755,
+          200839
+        ],
+        "treasureId": "1027-1",
+        "troops": 10000
+      },
+      {
+        "position": "中军",
+        "heroId": 100704,
+        "level": 40,
+        "advance": 5,
+        "alloc": {
+          "atk": 90,
+          "def": 0,
+          "int": 0,
+          "spd": 0
+        },
+        "troop": "轻骑兵",
+        "troopTraits": [
+          "疾行",
+          "扰后"
+        ],
+        "skills": [
+          200863,
+          200980
+        ],
+        "treasureId": "1003-2",
+        "troops": 10000
+      },
+      {
+        "position": "大营",
+        "heroId": 100498,
+        "level": 40,
+        "advance": 5,
+        "alloc": {
+          "atk": 90,
+          "def": 0,
+          "int": 0,
+          "spd": 0
+        },
+        "troop": "轻骑兵",
+        "troopTraits": [
+          "疾行",
+          "难测"
+        ],
+        "skills": [
+          200226,
+          200210
+        ],
+        "treasureId": "1003-1",
+        "troops": 10000
+      }
+    ],
+    "totalCost": 10.0,
+    "warnings": [],
+    "createdAt": "2026-12-23 11:22:00",
+    "updatedAt": "2026-12-23 17:53:35",
+    "commandLevel": 10
+  },
+  {
+    "id": 2,
+    "name": "鬼吕流氓",
+    "note": "",
+    "slots": [
+      {
+        "position": "前锋",
+        "heroId": 100030,
+        "level": 41,
+        "advance": 3,
+        "alloc": {
+          "atk": 0,
+          "def": 0,
+          "int": 0,
+          "spd": 70
+        },
+        "troop": "长弓兵",
+        "troopTraits": [
+          "地利",
+          "迂回"
+        ],
+        "skills": [
+          200687,
+          200235
+        ],
+        "treasureId": null,
+        "troops": 10000
+      },
+      {
+        "position": "中军",
+        "heroId": 100703,
+        "level": 41,
+        "advance": 1,
+        "alloc": {
+          "atk": 0,
+          "def": 0,
+          "int": 47,
+          "spd": 3
+        },
+        "troop": "禁卫",
+        "troopTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "skills": [
+          200886,
+          200900
+        ],
+        "treasureId": null,
+        "troops": 10000
+      },
+      {
+        "position": "大营",
+        "heroId": 100479,
+        "level": 46,
+        "advance": 5,
+        "alloc": {
+          "atk": 65,
+          "def": 0,
+          "int": 0,
+          "spd": 25
+        },
+        "troop": "长弓兵",
+        "troopTraits": [
+          "地利",
+          "齐射"
+        ],
+        "skills": [
+          200979,
+          200643
+        ],
+        "treasureId": "1003-1",
+        "troops": 10000
+      }
+    ],
+    "totalCost": 10.0,
+    "warnings": [],
+    "createdAt": "2026-12-23 11:51:16",
+    "updatedAt": "2026-12-23 17:43:12",
+    "commandLevel": 10
+  }
+]

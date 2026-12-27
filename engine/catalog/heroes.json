@@ -1,0 +1,6122 @@
+[
+  {
+    "id": 100002,
+    "name": "十常侍",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "大营",
+    "cost": 5.5,
+    "distance": 4,
+    "base": {
+      "atk": 73.0,
+      "def": 74.0,
+      "int": 82.0,
+      "spd": 78.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 1.84,
+      "def": 1.86,
+      "int": 2.05,
+      "spd": 1.03,
+      "siege": 1.04
+    },
+    "mainSkillId": 200002,
+    "mainSkillName": "乱政",
+    "dismantleSkillIds": [
+      200235
+    ],
+    "policyName": "独霸朝纲",
+    "policyDesc": "以汉阵营武将征兵资源消耗增加20.0%，主城设施资源产量降低20.0%为代价，令势力税收增加4000",
+    "groupName": "宦官斗外戚"
+  },
+  {
+    "id": 100003,
+    "name": "吕布",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "弓骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 99.0,
+      "def": 100.0,
+      "int": 30.0,
+      "spd": 100.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 2.3,
+      "def": 1.89,
+      "int": 0.3,
+      "spd": 2.02,
+      "siege": 0.26
+    },
+    "mainSkillId": 200003,
+    "mainSkillName": "金吾飞将",
+    "dismantleSkillIds": [
+      200643
+    ],
+    "policyName": "飞将无前",
+    "policyDesc": "部队行军速度中的武将速度取部队所有武将速度平均值的100.0%",
+    "groupName": "温侯无双"
+  },
+  {
+    "id": 100004,
+    "name": "蔡文姬",
+    "camp": "汉",
+    "sex": "女",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "弓骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.0,
+    "distance": 2,
+    "base": {
+      "atk": 61.0,
+      "def": 72.0,
+      "int": 90.0,
+      "spd": 85.0,
+      "siege": 2.0
+    },
+    "grow": {
+      "atk": 0.82,
+      "def": 0.8,
+      "int": 1.31,
+      "spd": 0.95,
+      "siege": 0.14
+    },
+    "mainSkillId": 200004,
+    "mainSkillName": "胡笳离愁",
+    "dismantleSkillIds": [
+      200622
+    ],
+    "policyName": "作金石声",
+    "policyDesc": "令势力铁矿产量提高4800，部队位于城池待命时，体力恢复速度提高10.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100005,
+    "name": "貂蝉",
+    "camp": "汉",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "弩兵",
+      "死士"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 79.0,
+      "def": 74.0,
+      "int": 88.0,
+      "spd": 68.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 1.24,
+      "def": 1.07,
+      "int": 1.6,
+      "spd": 1.07,
+      "siege": 0.72
+    },
+    "mainSkillId": 200005,
+    "mainSkillName": "闭月",
+    "dismantleSkillIds": [
+      200237
+    ],
+    "policyName": "连环美人",
+    "policyDesc": "可担任要塞或大型要塞参军，令其容纳1支己方部队时，所属部队体力恢复速度提高40.0%，但容纳多支己方部队时，所属部队体力恢复速度降低20.0%",
+    "groupName": "行刺太师、温侯无双"
+  },
+  {
+    "id": 100006,
+    "name": "袁绍",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 82.0,
+      "def": 88.0,
+      "int": 80.0,
+      "spd": 36.0,
+      "siege": 25.0
+    },
+    "grow": {
+      "atk": 1.3,
+      "def": 1.63,
+      "int": 1.05,
+      "spd": 0.57,
+      "siege": 1.96
+    },
+    "mainSkillId": 200006,
+    "mainSkillName": "四世三公",
+    "dismantleSkillIds": [
+      200198
+    ],
+    "policyName": "名门望族",
+    "policyDesc": "增加2400名望上限",
+    "groupName": ""
+  },
+  {
+    "id": 100007,
+    "name": "卢植",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "禁卫",
+      "重骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 1,
+    "base": {
+      "atk": 108.0,
+      "def": 132.0,
+      "int": 123.0,
+      "spd": 89.0,
+      "siege": 7.0
+    },
+    "grow": {
+      "atk": 0.75,
+      "def": 1.32,
+      "int": 0.82,
+      "spd": 1.53,
+      "siege": 0.67
+    },
+    "mainSkillId": 200007,
+    "mainSkillName": "将倾之柱",
+    "dismantleSkillIds": [
+      200644
+    ],
+    "policyName": "国之桢干",
+    "policyDesc": "可担任戍城参军，令所属部队与补给范围内领地守军战斗时获得经验提高20.0%，汉阵营武将额外获得4000经验",
+    "groupName": "末路尽忠"
+  },
+  {
+    "id": 100008,
+    "name": "张角",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "死士",
+      "轻骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 21.0,
+      "def": 67.0,
+      "int": 93.0,
+      "spd": 85.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 0.29,
+      "def": 0.92,
+      "int": 2.15,
+      "spd": 1.57,
+      "siege": 0.25
+    },
+    "mainSkillId": 200008,
+    "mainSkillName": "黄天当立",
+    "dismantleSkillIds": [
+      200220
+    ],
+    "policyName": "太平要术",
+    "policyDesc": "令势力群阵营武将征兵时间降低7.5%，处于灾害范围内时额外降低7.5%",
+    "groupName": "苍天已死"
+  },
+  {
+    "id": 100009,
+    "name": "董卓",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "铁骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 88.0,
+      "def": 91.0,
+      "int": 68.0,
+      "spd": 81.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 2.07,
+      "def": 2.3,
+      "int": 0.79,
+      "spd": 1.64,
+      "siege": 1.01
+    },
+    "mainSkillId": 200009,
+    "mainSkillName": "逆谋",
+    "dismantleSkillIds": [
+      200233
+    ],
+    "policyName": "横征暴敛",
+    "policyDesc": "令势力通过贼寇作乱获得资源提高20000，获得预备兵提高300",
+    "groupName": "行刺太师"
+  },
+  {
+    "id": 100010,
+    "name": "吕布",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "弓骑兵",
+      "铁骑兵"
+    ],
+    "position": "",
+    "cost": 4.0,
+    "distance": 3,
+    "base": {
+      "atk": 108.0,
+      "def": 92.0,
+      "int": 28.0,
+      "spd": 100.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 3.95,
+      "def": 2.42,
+      "int": 0.39,
+      "spd": 2.42,
+      "siege": 0.33
+    },
+    "mainSkillId": 200010,
+    "mainSkillName": "天下无双",
+    "dismantleSkillIds": [
+      200647
+    ],
+    "policyName": "",
+    "policyDesc": "",
+    "groupName": ""
+  },
+  {
+    "id": 100013,
+    "name": "马超",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "西凉铁骑"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 97.0,
+      "def": 91.0,
+      "int": 45.0,
+      "spd": 92.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 2.78,
+      "def": 1.84,
+      "int": 0.52,
+      "spd": 1.54,
+      "siege": 0.41
+    },
+    "mainSkillId": 200013,
+    "mainSkillName": "血溅黄砂",
+    "dismantleSkillIds": [
+      200233
+    ],
+    "policyName": "驰骋西州",
+    "policyDesc": "令势力所有骑兵武将所在部队练兵时经验增加40000；势力所有骑兵武将战斗时获得经验提高10.0%",
+    "groupName": "驰马西凉"
+  },
+  {
+    "id": 100015,
+    "name": "甄洛",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 2.0,
+    "distance": 3,
+    "base": {
+      "atk": 65.0,
+      "def": 75.0,
+      "int": 90.0,
+      "spd": 42.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 1.31,
+      "def": 1.29,
+      "int": 0.88,
+      "spd": 0.85,
+      "siege": 0.94
+    },
+    "mainSkillId": 200015,
+    "mainSkillName": "洛水佳人",
+    "dismantleSkillIds": [
+      200659
+    ],
+    "policyName": "济寒赈贫",
+    "policyDesc": "可担任主城或分城参军，令该城池资源产量提高30.0%，但税收降低20.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100016,
+    "name": "刘备",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "中军",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 80.0,
+      "def": 81.0,
+      "int": 80.0,
+      "spd": 38.0,
+      "siege": 18.0
+    },
+    "grow": {
+      "atk": 1.54,
+      "def": 1.83,
+      "int": 1.28,
+      "spd": 0.92,
+      "siege": 1.73
+    },
+    "mainSkillId": 200016,
+    "mainSkillName": "皇裔流离",
+    "dismantleSkillIds": [
+      200204
+    ],
+    "policyName": "民心所向",
+    "policyDesc": "每天$12$、$18$点获得士兵征召任务，可为任一武将立即征召1500(+{0})预备兵，势力每屯田完成一次，后续民心所向获得的预备兵数量永久提升60，可叠加25次；对于委任蜀、汉阵营参军的城池或军事设施，其所属部队在军事设施待命时也可使用士兵征召任务",
+    "groupName": "桃园结义、三足鼎立"
+  },
+  {
+    "id": 100017,
+    "name": "诸葛亮",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "弩兵",
+      "重步兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 49.0,
+      "def": 95.0,
+      "int": 108.0,
+      "spd": 22.0,
+      "siege": 21.0
+    },
+    "grow": {
+      "atk": 0.79,
+      "def": 1.67,
+      "int": 2.86,
+      "spd": 0.39,
+      "siege": 2.01
+    },
+    "mainSkillId": 200017,
+    "mainSkillName": "诸葛锦囊",
+    "dismantleSkillIds": [
+      200645
+    ],
+    "policyName": "隆中对策",
+    "policyDesc": "势力占领的益州、荆州土地所有资源产量提高150",
+    "groupName": "蜀之智"
+  },
+  {
+    "id": 100019,
+    "name": "马云禄",
+    "camp": "蜀",
+    "sex": "女",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 89.0,
+      "def": 78.0,
+      "int": 55.0,
+      "spd": 88.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 1.56,
+      "def": 1.14,
+      "int": 0.57,
+      "spd": 1.42,
+      "siege": 0.24
+    },
+    "mainSkillId": 200019,
+    "mainSkillName": "红颜铁骑",
+    "dismantleSkillIds": [
+      200643
+    ],
+    "policyName": "巾帼无双",
+    "policyDesc": "可担任戍城参军，令所属部队女性武将征兵时间降低10.0%",
+    "groupName": "驰马西凉"
+  },
+  {
+    "id": 100020,
+    "name": "黄月英",
+    "camp": "蜀",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 33.0,
+      "def": 70.0,
+      "int": 94.0,
+      "spd": 29.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 0.53,
+      "def": 1.13,
+      "int": 1.9,
+      "spd": 0.47,
+      "siege": 1.81
+    },
+    "mainSkillId": 200020,
+    "mainSkillName": "匠心不竭",
+    "dismantleSkillIds": [
+      200204
+    ],
+    "policyName": "机关奇巧",
+    "policyDesc": "令势力建造和升级城外建筑、主城设施的资源消耗及所需时间降低8.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100021,
+    "name": "赵云",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "长枪兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 101.0,
+      "def": 92.0,
+      "int": 78.0,
+      "spd": 65.0,
+      "siege": 13.0
+    },
+    "grow": {
+      "atk": 2.27,
+      "def": 2.23,
+      "int": 1.12,
+      "spd": 1.14,
+      "siege": 1.38
+    },
+    "mainSkillId": 200021,
+    "mainSkillName": "银龙冲阵",
+    "dismantleSkillIds": [
+      200644
+    ],
+    "policyName": "治军严整",
+    "policyDesc": "可担任戍城参军，对该城池所有待命的40级以下武将进行操演，令其每5分钟共获得3000点武将经验，所获得的武将经验平均分配，每有1个蜀阵营待命武将，则总经验额外增加600点",
+    "groupName": "五虎上将"
+  },
+  {
+    "id": 100022,
+    "name": "张飞",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 103.0,
+      "def": 87.0,
+      "int": 45.0,
+      "spd": 71.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 2.67,
+      "def": 1.68,
+      "int": 0.5,
+      "spd": 1.13,
+      "siege": 0.96
+    },
+    "mainSkillId": 200022,
+    "mainSkillName": "长坂之吼",
+    "dismantleSkillIds": [
+      200647
+    ],
+    "policyName": "横矛敌万",
+    "policyDesc": "可担任戍城参军，令所属部队蜀阵营武将体力恢复速度提高25.0%，但蜀阵营武将所在部队行军速度降低10.0",
+    "groupName": "桃园结义、五虎上将"
+  },
+  {
+    "id": 100023,
+    "name": "曹操",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "铁骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.5,
+    "distance": 2,
+    "base": {
+      "atk": 80.0,
+      "def": 107.0,
+      "int": 90.0,
+      "spd": 88.0,
+      "siege": 6.0
+    },
+    "grow": {
+      "atk": 1.28,
+      "def": 2.95,
+      "int": 1.59,
+      "spd": 1.26,
+      "siege": 0.4
+    },
+    "mainSkillId": 200023,
+    "mainSkillName": "魏武之世",
+    "dismantleSkillIds": [
+      200210
+    ],
+    "policyName": "奉天征下",
+    "policyDesc": "令势力所有军事设施中的部队每次与土地守军战斗胜利并占领土地后，可获得该土地单支守军兵力5.0%作为部队预备兵，在军事设施中或其补给范围内停留时可进行立即征兵。单支部队预备兵上限为10000。 部队撤退回城池后预备兵清空。",
+    "groupName": "三足鼎立"
+  },
+  {
+    "id": 100024,
+    "name": "荀彧",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 47.0,
+      "def": 89.0,
+      "int": 96.0,
+      "spd": 85.0,
+      "siege": 5.0
+    },
+    "grow": {
+      "atk": 0.55,
+      "def": 1.56,
+      "int": 2.25,
+      "spd": 1.49,
+      "siege": 0.44
+    },
+    "mainSkillId": 200024,
+    "mainSkillName": "驱虎吞狼",
+    "dismantleSkillIds": [
+      200659
+    ],
+    "policyName": "腹心谋臣",
+    "policyDesc": "令势力主城所在州己方领地（不含战场与守军城区）耐久上限提高40，由魏阵营武将担任参军的己方要塞及大型要塞补给范围提高1格",
+    "groupName": "魏之智"
+  },
+  {
+    "id": 100025,
+    "name": "曹丕",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 4,
+    "base": {
+      "atk": 83.0,
+      "def": 78.0,
+      "int": 83.0,
+      "spd": 45.0,
+      "siege": 11.0
+    },
+    "grow": {
+      "atk": 1.45,
+      "def": 1.26,
+      "int": 1.45,
+      "spd": 0.79,
+      "siege": 0.97
+    },
+    "mainSkillId": 200025,
+    "mainSkillName": "魏武之泽",
+    "dismantleSkillIds": [
+      200235
+    ],
+    "policyName": "谷帛易市",
+    "policyDesc": "令势力交易比率提高20.0%",
+    "groupName": "孟德之子"
+  },
+  {
+    "id": 100026,
+    "name": "关羽",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 1,
+    "base": {
+      "atk": 102.0,
+      "def": 86.0,
+      "int": 62.0,
+      "spd": 90.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 2.4,
+      "def": 1.77,
+      "int": 0.62,
+      "spd": 1.31,
+      "siege": 0.27
+    },
+    "mainSkillId": 200026,
+    "mainSkillName": "千里单骑",
+    "dismantleSkillIds": [
+      200201
+    ],
+    "policyName": "过关斩将",
+    "policyDesc": "可担任主城或戍城参军，令所属部队调动速度提高30.0点",
+    "groupName": "桃园结义"
+  },
+  {
+    "id": 100027,
+    "name": "张辽",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 91.0,
+      "def": 94.0,
+      "int": 83.0,
+      "spd": 105.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 2.21,
+      "def": 2.27,
+      "int": 1.05,
+      "spd": 2.72,
+      "siege": 0.29
+    },
+    "mainSkillId": 200027,
+    "mainSkillName": "其疾如风",
+    "dismantleSkillIds": [
+      200194
+    ],
+    "policyName": "驱马并进",
+    "policyDesc": "令势力所属部队行军速度增加20.0；且行军距离每提升10格，行军速度额外增加8.0，最多可额外增加80.0",
+    "groupName": "五子良将"
+  },
+  {
+    "id": 100028,
+    "name": "王异",
+    "camp": "魏",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 4,
+    "base": {
+      "atk": 88.0,
+      "def": 52.0,
+      "int": 90.0,
+      "spd": 53.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 1.42,
+      "def": 0.84,
+      "int": 1.7,
+      "spd": 0.86,
+      "siege": 0.72
+    },
+    "mainSkillId": 200028,
+    "mainSkillName": "世仇",
+    "dismantleSkillIds": [
+      200237
+    ],
+    "policyName": "轻赋薄敛",
+    "policyDesc": "可担任军事设施参军，令所属部队征兵消耗铜钱降低50.0%",
+    "groupName": "惧内"
+  },
+  {
+    "id": 100029,
+    "name": "张春华",
+    "camp": "魏",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 77.0,
+      "def": 56.0,
+      "int": 82.0,
+      "spd": 55.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 1.24,
+      "def": 0.75,
+      "int": 1.55,
+      "spd": 1.04,
+      "siege": 1.02
+    },
+    "mainSkillId": 200029,
+    "mainSkillName": "强势",
+    "dismantleSkillIds": [
+      200235
+    ],
+    "policyName": "灶火兴旺",
+    "policyDesc": "令势力粮草产量提高4800，部队维持消耗降低20.0%",
+    "groupName": "惧内"
+  },
+  {
+    "id": 100030,
+    "name": "孙权",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 76.0,
+      "def": 88.0,
+      "int": 85.0,
+      "spd": 58.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 1.22,
+      "def": 1.28,
+      "int": 1.62,
+      "spd": 1.11,
+      "siege": 1.13
+    },
+    "mainSkillId": 200030,
+    "mainSkillName": "九锡黄龙",
+    "dismantleSkillIds": [
+      200215
+    ],
+    "policyName": "鼎峙江东",
+    "policyDesc": "每有一个吴阵营的内政武将施政，则税收增加1200",
+    "groupName": "三足鼎立、枭雄父子"
+  },
+  {
+    "id": 100031,
+    "name": "周瑜",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 70.0,
+      "def": 92.0,
+      "int": 98.0,
+      "spd": 53.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 1.23,
+      "def": 1.34,
+      "int": 2.3,
+      "spd": 0.93,
+      "siege": 1.05
+    },
+    "mainSkillId": 200031,
+    "mainSkillName": "玄武洰流",
+    "dismantleSkillIds": [
+      200622
+    ],
+    "policyName": "雄略安邦",
+    "policyDesc": "令势力主城税收提高50.0%，由吴阵营武将担任参军的分城资源产量提高10.0%，担任参军的戍城预备兵恢复速度提高10.0%",
+    "groupName": "东吴大都督、二乔、苦肉计"
+  },
+  {
+    "id": 100032,
+    "name": "周姬",
+    "camp": "吴",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "弩兵",
+      "死士"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 27.0,
+      "def": 50.0,
+      "int": 85.0,
+      "spd": 37.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 0.36,
+      "def": 0.94,
+      "int": 1.72,
+      "spd": 0.5,
+      "siege": 0.96
+    },
+    "mainSkillId": 200032,
+    "mainSkillName": "复誓业火",
+    "dismantleSkillIds": [
+      200687
+    ],
+    "policyName": "食租衣税",
+    "policyDesc": "令势力税收提高4800",
+    "groupName": ""
+  },
+  {
+    "id": 100033,
+    "name": "孙坚",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "中军",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 90.0,
+      "def": 100.0,
+      "int": 72.0,
+      "spd": 36.0,
+      "siege": 20.0
+    },
+    "grow": {
+      "atk": 1.89,
+      "def": 2.09,
+      "int": 0.8,
+      "spd": 0.57,
+      "siege": 2.11
+    },
+    "mainSkillId": 200033,
+    "mainSkillName": "遗志",
+    "dismantleSkillIds": [
+      200228
+    ],
+    "policyName": "兵威破虏",
+    "policyDesc": "可担任主城或戍城参军，令所属部队扫荡土地守军时体力消耗提高20点，同时战斗获得经验提高100.0%",
+    "groupName": "枭雄父子"
+  },
+  {
+    "id": 100034,
+    "name": "甘宁",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 96.0,
+      "def": 87.0,
+      "int": 67.0,
+      "spd": 46.0,
+      "siege": 14.0
+    },
+    "grow": {
+      "atk": 2.11,
+      "def": 1.92,
+      "int": 0.78,
+      "spd": 0.67,
+      "siege": 1.35
+    },
+    "mainSkillId": 200034,
+    "mainSkillName": "侵掠如火",
+    "dismantleSkillIds": [
+      200646
+    ],
+    "policyName": "孤胆夜袭",
+    "policyDesc": "可担任军事设施参军，令所属己方部队深夜期间行军速度提高80.0，但无法恢复体力",
+    "groupName": "纵横江海、苦肉计"
+  },
+  {
+    "id": 100035,
+    "name": "吕蒙",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "中军",
+    "cost": 3.5,
+    "distance": 4,
+    "base": {
+      "atk": 86.0,
+      "def": 92.0,
+      "int": 93.0,
+      "spd": 54.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 1.66,
+      "def": 2.23,
+      "int": 1.64,
+      "spd": 0.87,
+      "siege": 0.87
+    },
+    "mainSkillId": 200648,
+    "mainSkillName": "白衣渡江",
+    "dismantleSkillIds": [
+      200204
+    ],
+    "policyName": "谈笑封侯",
+    "policyDesc": "令势力在荆州、扬州范围内的所有地图建筑和城池补给范围增加1，同时扬州范围内的城池所属部队征兵木材消耗额外降低40.0%",
+    "groupName": "东吴大都督"
+  },
+  {
+    "id": 100036,
+    "name": "孙尚香",
+    "camp": "吴",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 4,
+    "base": {
+      "atk": 90.0,
+      "def": 77.0,
+      "int": 62.0,
+      "spd": 59.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 1.7,
+      "def": 1.35,
+      "int": 0.57,
+      "spd": 0.79,
+      "siege": 0.72
+    },
+    "mainSkillId": 200035,
+    "mainSkillName": "枭姬",
+    "dismantleSkillIds": [
+      200220
+    ],
+    "policyName": "灵泽膏润",
+    "policyDesc": "令势力粮草产量提高4800，部队征兵粮草消耗降低5.0%",
+    "groupName": "惧内"
+  },
+  {
+    "id": 100037,
+    "name": "何太后",
+    "camp": "汉",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 68.0,
+      "def": 77.0,
+      "int": 81.0,
+      "spd": 53.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 0.82,
+      "def": 1.4,
+      "int": 1.37,
+      "spd": 0.64,
+      "siege": 0.72
+    },
+    "mainSkillId": 200037,
+    "mainSkillName": "母仪浮梦",
+    "dismantleSkillIds": [
+      200215
+    ],
+    "policyName": "衅隙之生",
+    "policyDesc": "令主城补给范围内己方领地所有资源产量提高300",
+    "groupName": "母仪天下、少帝父子、宦官斗外戚"
+  },
+  {
+    "id": 100072,
+    "name": "关银屏",
+    "camp": "蜀",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 80.0,
+      "def": 84.0,
+      "int": 63.0,
+      "spd": 33.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 1.52,
+      "def": 1.85,
+      "int": 0.63,
+      "spd": 0.43,
+      "siege": 1.17
+    },
+    "mainSkillId": 200070,
+    "mainSkillName": "巾帼战阵",
+    "dismantleSkillIds": [
+      200210
+    ],
+    "policyName": "宣化承流",
+    "policyDesc": "令势力粮草产量提高4800，蜀阵营武将征兵粮草消耗降低10.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100074,
+    "name": "姜维",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 92.0,
+      "def": 89.0,
+      "int": 91.0,
+      "spd": 29.0,
+      "siege": 19.0
+    },
+    "grow": {
+      "atk": 1.61,
+      "def": 1.68,
+      "int": 1.21,
+      "spd": 0.39,
+      "siege": 1.36
+    },
+    "mainSkillId": 200072,
+    "mainSkillName": "列营守险",
+    "dismantleSkillIds": [
+      200198
+    ],
+    "policyName": "武侯遗志",
+    "policyDesc": "可担任主城、分城或戍城参军，令该城池视野增加2，同时预警时间增加600秒，城区耐久上限提高300",
+    "groupName": ""
+  },
+  {
+    "id": 100090,
+    "name": "太史慈",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "弩兵",
+      "弓骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 5,
+    "base": {
+      "atk": 98.0,
+      "def": 89.0,
+      "int": 67.0,
+      "spd": 65.0,
+      "siege": 8.0
+    },
+    "grow": {
+      "atk": 1.98,
+      "def": 1.8,
+      "int": 0.62,
+      "spd": 1.05,
+      "siege": 0.57
+    },
+    "mainSkillId": 200088,
+    "mainSkillName": "方阵突击",
+    "dismantleSkillIds": [
+      200658
+    ],
+    "policyName": "弓马娴熟",
+    "policyDesc": "可担任主城或戍城参军，令所属部队练兵经验增加20000，弓兵武将额外增加10000",
+    "groupName": ""
+  },
+  {
+    "id": 100101,
+    "name": "灵帝",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "弩兵",
+      "死士"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 4,
+    "base": {
+      "atk": 85.0,
+      "def": 91.0,
+      "int": 84.0,
+      "spd": 65.0,
+      "siege": 13.0
+    },
+    "grow": {
+      "atk": 1.48,
+      "def": 1.85,
+      "int": 1.59,
+      "spd": 0.94,
+      "siege": 1.12
+    },
+    "mainSkillId": 200607,
+    "mainSkillName": "帝临回光",
+    "dismantleSkillIds": [
+      200194
+    ],
+    "policyName": "卖官鬻爵",
+    "policyDesc": "令势力税收提高6000",
+    "groupName": "献帝父子、汉朝皇族、少帝父子"
+  },
+  {
+    "id": 100310,
+    "name": "邓艾",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 92.0,
+      "def": 87.0,
+      "int": 89.0,
+      "spd": 60.0,
+      "siege": 24.0
+    },
+    "grow": {
+      "atk": 1.61,
+      "def": 1.53,
+      "int": 1.15,
+      "spd": 0.87,
+      "siege": 1.88
+    },
+    "mainSkillId": 200677,
+    "mainSkillName": "险途暗渡",
+    "dismantleSkillIds": [
+      200673
+    ],
+    "policyName": "积粮垦荒",
+    "policyDesc": "令势力屯田资源收益提高30.0%，在城池补给范围内屯田时收益额外提高15.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100337,
+    "name": "貂蝉",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 75.0,
+      "def": 72.0,
+      "int": 88.0,
+      "spd": 58.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 1.27,
+      "def": 1.33,
+      "int": 1.63,
+      "spd": 0.71,
+      "siege": 1.73
+    },
+    "mainSkillId": 200603,
+    "mainSkillName": "白楼独舞",
+    "dismantleSkillIds": [
+      200201
+    ],
+    "policyName": "互通有无",
+    "policyDesc": "市井中增加一个固定商品,可用{0}铜钱兑换资源包,资源包内包含木材、铁矿、石料、粮草各{1}",
+    "groupName": "温侯无双"
+  },
+  {
+    "id": 100358,
+    "name": "张姬",
+    "camp": "蜀",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 94.0,
+      "def": 81.0,
+      "int": 42.0,
+      "spd": 53.0,
+      "siege": 7.0
+    },
+    "grow": {
+      "atk": 1.77,
+      "def": 1.42,
+      "int": 0.39,
+      "spd": 0.86,
+      "siege": 0.45
+    },
+    "mainSkillId": 200094,
+    "mainSkillName": "将门虎女",
+    "dismantleSkillIds": [
+      200658
+    ],
+    "policyName": "安乐继美",
+    "policyDesc": "令势力木材产量提高4800，张飞所在部队征兵木材消耗降低8.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100372,
+    "name": "妲己",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 70.0,
+      "def": 76.0,
+      "int": 87.0,
+      "spd": 56.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 1.41,
+      "def": 1.53,
+      "int": 1.76,
+      "spd": 0.75,
+      "siege": 1.35
+    },
+    "mainSkillId": 200790,
+    "mainSkillName": "青丘媚祸",
+    "dismantleSkillIds": [
+      200734
+    ],
+    "policyName": "惑乱是修",
+    "policyDesc": "令势力税收提高3500，但部队维持消耗提高15.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100374,
+    "name": "妺喜",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "中军",
+    "cost": 2.0,
+    "distance": 2,
+    "base": {
+      "atk": 60.0,
+      "def": 65.0,
+      "int": 80.0,
+      "spd": 90.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 0.94,
+      "def": 1.21,
+      "int": 1.49,
+      "spd": 1.41,
+      "siege": 0.26
+    },
+    "mainSkillId": 200936,
+    "mainSkillName": "酩酊不休",
+    "dismantleSkillIds": [
+      200684
+    ],
+    "policyName": "醉酒撕绢",
+    "policyDesc": "令势力粮草产量提高4800，但军事设施征兵时间增加10.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100376,
+    "name": "褒姒",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 62.0,
+      "def": 58.0,
+      "int": 76.0,
+      "spd": 80.0,
+      "siege": 6.0
+    },
+    "grow": {
+      "atk": 1.25,
+      "def": 1.07,
+      "int": 1.53,
+      "spd": 1.1,
+      "siege": 0.78
+    },
+    "mainSkillId": 200887,
+    "mainSkillName": "烽火覆周",
+    "dismantleSkillIds": [
+      200853
+    ],
+    "policyName": "举烽致兵",
+    "policyDesc": "可担任军事设施参军，令己方部队向该军事设施调动时速度提高15.0%，同时该军事设施视野额外增加2",
+    "groupName": ""
+  },
+  {
+    "id": 100377,
+    "name": "骊姬",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "前锋",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 84.0,
+      "def": 83.0,
+      "int": 55.0,
+      "spd": 62.0,
+      "siege": 7.0
+    },
+    "grow": {
+      "atk": 1.86,
+      "def": 1.68,
+      "int": 0.7,
+      "spd": 0.91,
+      "siege": 1.09
+    },
+    "mainSkillId": 200851,
+    "mainSkillName": "陷储立齐",
+    "dismantleSkillIds": [
+      200734
+    ],
+    "policyName": "鸟飞鹿骤",
+    "policyDesc": "可担任军事设施参军，令所属己方部队出征补给范围内领地速度提高20.0%，但体力恢复速度降低10.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100424,
+    "name": "小乔＆大乔",
+    "camp": "吴",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "长枪兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 2,
+    "base": {
+      "atk": 80.0,
+      "def": 50.0,
+      "int": 88.0,
+      "spd": 31.0,
+      "siege": 30.0
+    },
+    "grow": {
+      "atk": 1.14,
+      "def": 0.88,
+      "int": 1.55,
+      "spd": 0.5,
+      "siege": 2.88
+    },
+    "mainSkillId": 200652,
+    "mainSkillName": "双艳",
+    "dismantleSkillIds": [
+      200684
+    ],
+    "policyName": "玉楼金阙",
+    "policyDesc": "令势力木材产量提高3800，石料产量提高3800",
+    "groupName": "二乔"
+  },
+  {
+    "id": 100435,
+    "name": "夏侯渊",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "弓骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 91.0,
+      "def": 90.0,
+      "int": 66.0,
+      "spd": 100.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 2.0,
+      "def": 1.85,
+      "int": 0.76,
+      "spd": 2.04,
+      "siege": 0.69
+    },
+    "mainSkillId": 200655,
+    "mainSkillName": "虎步关右",
+    "dismantleSkillIds": [
+      200233
+    ],
+    "policyName": "一马当先",
+    "policyDesc": "可担任戍城参军，令所属部队骑兵武将行军速度提高40.0",
+    "groupName": "魏武强将"
+  },
+  {
+    "id": 100442,
+    "name": "黄忠",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 1,
+    "base": {
+      "atk": 94.0,
+      "def": 99.0,
+      "int": 56.0,
+      "spd": 42.0,
+      "siege": 20.0
+    },
+    "grow": {
+      "atk": 1.79,
+      "def": 2.32,
+      "int": 0.56,
+      "spd": 0.74,
+      "siege": 1.74
+    },
+    "mainSkillId": 200680,
+    "mainSkillName": "定军扬威",
+    "dismantleSkillIds": [
+      200674
+    ],
+    "policyName": "建功平川",
+    "policyDesc": "可担任主城或戍城参军，令所属部队征兵粮草消耗降低18.0%；如果该部队中有五虎上将称号的武将，则该部队维持粮草消耗也降低20.0%",
+    "groupName": "五虎上将、老当益壮"
+  },
+  {
+    "id": 100443,
+    "name": "陈宫",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 60.0,
+      "def": 82.0,
+      "int": 95.0,
+      "spd": 60.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 0.9,
+      "def": 1.8,
+      "int": 2.4,
+      "spd": 1.01,
+      "siege": 0.72
+    },
+    "mainSkillId": 200805,
+    "mainSkillName": "迟智难酬",
+    "dismantleSkillIds": [
+      200801
+    ],
+    "policyName": "画策定谋",
+    "policyDesc": "令势力所有谋略大于攻击的武将征兵时间降低8.0%，群阵营武将如果谋略高于150，则征兵粮草消耗额外降低5.0%",
+    "groupName": "温侯无双"
+  },
+  {
+    "id": 100449,
+    "name": "夏侯惇",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "铁骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 1,
+    "base": {
+      "atk": 94.0,
+      "def": 98.0,
+      "int": 67.0,
+      "spd": 90.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 2.06,
+      "def": 2.3,
+      "int": 0.67,
+      "spd": 1.58,
+      "siege": 0.24
+    },
+    "mainSkillId": 200770,
+    "mainSkillName": "盲侯奋勇",
+    "dismantleSkillIds": [
+      200767
+    ],
+    "policyName": "筑塘灌田",
+    "policyDesc": "令势力粮草产量增加7500，屯田时粮草收益增加20.0%",
+    "groupName": "魏武强将"
+  },
+  {
+    "id": 100450,
+    "name": "孙策",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 96.0,
+      "def": 92.0,
+      "int": 72.0,
+      "spd": 82.0,
+      "siege": 6.0
+    },
+    "grow": {
+      "atk": 2.25,
+      "def": 1.75,
+      "int": 0.83,
+      "spd": 1.44,
+      "siege": 0.53
+    },
+    "mainSkillId": 200771,
+    "mainSkillName": "霸王渡江",
+    "dismantleSkillIds": [
+      200767
+    ],
+    "policyName": "奠定基业",
+    "policyDesc": "可担任主城参军，令所属部队吴阵营武将征兵资源消耗降低12.0%，同时征兵时间降低8.0%",
+    "groupName": "枭雄父子、二乔"
+  },
+  {
+    "id": 100451,
+    "name": "关羽",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 102.0,
+      "def": 90.0,
+      "int": 83.0,
+      "spd": 95.0,
+      "siege": 5.0
+    },
+    "grow": {
+      "atk": 2.54,
+      "def": 1.58,
+      "int": 1.08,
+      "spd": 1.81,
+      "siege": 0.44
+    },
+    "mainSkillId": 200769,
+    "mainSkillName": "樊渊泅囚",
+    "dismantleSkillIds": [
+      200767
+    ],
+    "policyName": "功业垂史",
+    "policyDesc": "势力所属部队在己方军事设施内出征且在单场战斗获得2000及以上武勋后，该军事设施所属己方部队出征作战时士气提升10.0，持续30分钟，重复触发刷新持续时间",
+    "groupName": "五虎上将、桃园结义"
+  },
+  {
+    "id": 100452,
+    "name": "木鹿大王",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "蛮兵",
+      "象兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 82.0,
+      "def": 85.0,
+      "int": 83.0,
+      "spd": 75.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 1.8,
+      "def": 1.86,
+      "int": 1.82,
+      "spd": 1.64,
+      "siege": 1.44
+    },
+    "mainSkillId": 200772,
+    "mainSkillName": "夔吼象踏",
+    "dismantleSkillIds": [
+      200766
+    ],
+    "policyName": "驭虎驱兽",
+    "policyDesc": "令势力所有部队中，象兵、蛮兵、藤甲兵武将体力上限增加30",
+    "groupName": ""
+  },
+  {
+    "id": 100472,
+    "name": "司马懿",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 72.0,
+      "def": 97.0,
+      "int": 98.0,
+      "spd": 30.0,
+      "siege": 18.0
+    },
+    "grow": {
+      "atk": 0.94,
+      "def": 1.85,
+      "int": 2.3,
+      "spd": 0.39,
+      "siege": 1.41
+    },
+    "mainSkillId": 200080,
+    "mainSkillName": "破凰",
+    "dismantleSkillIds": [
+      200645
+    ],
+    "policyName": "关陇抗蜀",
+    "policyDesc": "令势力所有部队驻守时，战斗后可恢复40.0%伤兵，如果为平局，战斗后伤兵恢复提升至50.0%",
+    "groupName": "司马氏霸府"
+  },
+  {
+    "id": 100474,
+    "name": "张宁",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "弩兵",
+      "重步兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 37.0,
+      "def": 72.0,
+      "int": 88.0,
+      "spd": 47.0,
+      "siege": 14.0
+    },
+    "grow": {
+      "atk": 0.88,
+      "def": 1.7,
+      "int": 2.38,
+      "spd": 0.71,
+      "siege": 1.26
+    },
+    "mainSkillId": 200685,
+    "mainSkillName": "黄天余音",
+    "dismantleSkillIds": [
+      200687
+    ],
+    "policyName": "承继太平",
+    "policyDesc": "令部队在晴天时，行军速度提高10.0，在雨天时，征兵资源消耗降低10.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100475,
+    "name": "郝昭",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 83.0,
+      "def": 92.0,
+      "int": 82.0,
+      "spd": 31.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 1.58,
+      "def": 2.29,
+      "int": 1.19,
+      "spd": 0.31,
+      "siege": 1.17
+    },
+    "mainSkillId": 200689,
+    "mainSkillName": "不动如山",
+    "dismantleSkillIds": [
+      200691
+    ],
+    "policyName": "画地守之",
+    "policyDesc": "令势力坚守持续时间提高60分钟，坚守期间己方所有部队征兵时间降低15.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100476,
+    "name": "郭嘉",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "死士",
+      "轻骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 40.0,
+      "def": 87.0,
+      "int": 100.0,
+      "spd": 78.0,
+      "siege": 2.0
+    },
+    "grow": {
+      "atk": 0.76,
+      "def": 1.79,
+      "int": 2.35,
+      "spd": 1.25,
+      "siege": 0.16
+    },
+    "mainSkillId": 200692,
+    "mainSkillName": "奇佐鬼谋",
+    "dismantleSkillIds": [
+      200715
+    ],
+    "policyName": "十胜十败",
+    "policyDesc": "令势力所有上阵武将体力上限增加20，如果部队中存在谋略大于150的武将，则所属部队的体力恢复速度额外增加15.0%",
+    "groupName": "魏之智"
+  },
+  {
+    "id": 100477,
+    "name": "庞统",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "弩兵",
+      "重步兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 71.0,
+      "def": 91.0,
+      "int": 98.0,
+      "spd": 42.0,
+      "siege": 20.0
+    },
+    "grow": {
+      "atk": 1.35,
+      "def": 1.83,
+      "int": 2.15,
+      "spd": 0.61,
+      "siege": 1.74
+    },
+    "mainSkillId": 200693,
+    "mainSkillName": "密谋定蜀",
+    "dismantleSkillIds": [
+      200715
+    ],
+    "policyName": "景星麟凤",
+    "policyDesc": "令势力所有部队出征益州领地时，行军速度提高20.0点；驻守己方地图建筑时，战斗后恢复15.0%伤兵；撤退时速度提高20.0点",
+    "groupName": "蜀之智"
+  },
+  {
+    "id": 100478,
+    "name": "陆逊",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 63.0,
+      "def": 95.0,
+      "int": 95.0,
+      "spd": 40.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 1.3,
+      "def": 2.09,
+      "int": 2.09,
+      "spd": 0.46,
+      "siege": 1.33
+    },
+    "mainSkillId": 200694,
+    "mainSkillName": "火势风威",
+    "dismantleSkillIds": [
+      200715
+    ],
+    "policyName": "社稷之臣",
+    "policyDesc": "使军事设施补给范围内领地（不含战场与守军城区）耐久上限提升20，不可叠加，势力有其他吴阵营武将施政时，所有部队征兵时间降低6.0%，势力有其他步兵或弓兵武将施政时，势力城外建造和升级资源消耗降低20.0%",
+    "groupName": "东吴大都督、吴之智"
+  },
+  {
+    "id": 100479,
+    "name": "吕布",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 4,
+    "base": {
+      "atk": 101.0,
+      "def": 72.0,
+      "int": 29.0,
+      "spd": 77.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 3.01,
+      "def": 1.87,
+      "int": 0.37,
+      "spd": 1.42,
+      "siege": 0.89
+    },
+    "mainSkillId": 200012,
+    "mainSkillName": "辕门射戟",
+    "dismantleSkillIds": [
+      200714
+    ],
+    "policyName": "英勇无双",
+    "policyDesc": "可担任军事设施参军，令所属己方部队在补给范围内战斗胜利后可恢复30.0%伤兵，同时所属部队中攻击成长大于2的武将征兵资源消耗额外降低30.0%",
+    "groupName": "温侯无双"
+  },
+  {
+    "id": 100480,
+    "name": "董卓",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 91.0,
+      "def": 100.0,
+      "int": 70.0,
+      "spd": 52.0,
+      "siege": 22.0
+    },
+    "grow": {
+      "atk": 1.81,
+      "def": 2.11,
+      "int": 1.01,
+      "spd": 0.54,
+      "siege": 1.73
+    },
+    "mainSkillId": 200014,
+    "mainSkillName": "酒池肉林",
+    "dismantleSkillIds": [
+      200714
+    ],
+    "policyName": "横征暴敛",
+    "policyDesc": "可担任分城参军，令该分城税收提高48.0%，但资源产量降低20.0%",
+    "groupName": "行刺太师"
+  },
+  {
+    "id": 100486,
+    "name": "潘凤",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 89.0,
+      "def": 80.0,
+      "int": 42.0,
+      "spd": 85.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 1.41,
+      "def": 1.15,
+      "int": 0.44,
+      "spd": 1.34,
+      "siege": 0.24
+    },
+    "mainSkillId": 200719,
+    "mainSkillName": "上将潘凤",
+    "dismantleSkillIds": [
+      200721
+    ],
+    "policyName": "斧失三合",
+    "policyDesc": "可担任军事设施参军，令所属己方部队与其他势力战斗在前三回合内失败时可回复10点体力，但该军事设施所属己方部队武将重伤时间延长1800秒",
+    "groupName": ""
+  },
+  {
+    "id": 100494,
+    "name": "祝融夫人",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "蛮兵",
+      "轻骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 88.0,
+      "def": 81.0,
+      "int": 30.0,
+      "spd": 73.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 1.91,
+      "def": 1.24,
+      "int": 0.32,
+      "spd": 1.01,
+      "siege": 0.25
+    },
+    "mainSkillId": 200730,
+    "mainSkillName": "火兽冲锋",
+    "dismantleSkillIds": [
+      200731
+    ],
+    "policyName": "同协归蜀",
+    "policyDesc": "令势力所有部队中，象兵、蛮兵、藤甲兵武将体力恢复速度提高40.0%",
+    "groupName": "惧内、南蛮王者"
+  },
+  {
+    "id": 100495,
+    "name": "颜良＆文丑",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重步兵",
+      "重骑兵"
+    ],
+    "position": "前锋",
+    "cost": 4.0,
+    "distance": 3,
+    "base": {
+      "atk": 98.0,
+      "def": 88.0,
+      "int": 39.0,
+      "spd": 85.0,
+      "siege": 2.0
+    },
+    "grow": {
+      "atk": 2.57,
+      "def": 1.95,
+      "int": 0.54,
+      "spd": 1.18,
+      "siege": 0.2
+    },
+    "mainSkillId": 200736,
+    "mainSkillName": "二夫之勇",
+    "dismantleSkillIds": [
+      200755
+    ],
+    "policyName": "统兵三军",
+    "policyDesc": "可担任军事设施参军，令所属己方部队中群阵营武将所在部队撤退时速度提高15.0%，同时群阵营武将征兵时间降低5.0%",
+    "groupName": "河北四庭柱"
+  },
+  {
+    "id": 100496,
+    "name": "诸葛亮",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 49.0,
+      "def": 95.0,
+      "int": 108.0,
+      "spd": 55.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 0.79,
+      "def": 1.52,
+      "int": 2.86,
+      "spd": 0.72,
+      "siege": 1.05
+    },
+    "mainSkillId": 200737,
+    "mainSkillName": "明其虚实",
+    "dismantleSkillIds": [
+      200754
+    ],
+    "policyName": "巴蜀之治",
+    "policyDesc": "名望达到5000时，势力四项资源产量各增加1800，名望达到10000时，势力税收增加4000，名望达到15000时，势力所有部队征兵时间降低8.0%，蜀阵营武将额外降低2.0%",
+    "groupName": "蜀之智"
+  },
+  {
+    "id": 100497,
+    "name": "步皇后",
+    "camp": "吴",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "长枪兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 70.0,
+      "def": 78.0,
+      "int": 88.0,
+      "spd": 36.0,
+      "siege": 20.0
+    },
+    "grow": {
+      "atk": 1.22,
+      "def": 1.26,
+      "int": 1.54,
+      "spd": 0.43,
+      "siege": 1.43
+    },
+    "mainSkillId": 200738,
+    "mainSkillName": "中宫追玺",
+    "dismantleSkillIds": [
+      200754
+    ],
+    "policyName": "无冕之后",
+    "policyDesc": "令势力粮草和石料产量分别增加2500，同时增强孙权内政政策【鼎峙江东】的效果20.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100498,
+    "name": "曹纯",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 96.0,
+      "def": 85.0,
+      "int": 68.0,
+      "spd": 88.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 1.97,
+      "def": 1.75,
+      "int": 0.99,
+      "spd": 1.41,
+      "siege": 0.24
+    },
+    "mainSkillId": 200739,
+    "mainSkillName": "虎豹督军",
+    "dismantleSkillIds": [
+      200755
+    ],
+    "policyName": "虎豹之骑",
+    "policyDesc": "可担任分城或戍城参军，令所属部队魏阵营武将体力上限增加20，骑兵武将体力恢复速度增加12.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100519,
+    "name": "兀突骨",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "蛮兵",
+      "藤甲兵"
+    ],
+    "position": "中军",
+    "cost": 3.5,
+    "distance": 2,
+    "base": {
+      "atk": 84.0,
+      "def": 128.0,
+      "int": 30.0,
+      "spd": 32.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 2.01,
+      "def": 1.87,
+      "int": 0.38,
+      "spd": 0.53,
+      "siege": 1.49
+    },
+    "mainSkillId": 200756,
+    "mainSkillName": "藤甲突击",
+    "dismantleSkillIds": [
+      200674
+    ],
+    "policyName": "乌戈国主",
+    "policyDesc": "可担任戍城参军，令所属部队练兵时行军速度提高6.0%，练兵可额外获得5000经验",
+    "groupName": ""
+  },
+  {
+    "id": 100522,
+    "name": "诸葛恪",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 58.0,
+      "def": 88.0,
+      "int": 90.0,
+      "spd": 50.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 1.02,
+      "def": 1.94,
+      "int": 1.71,
+      "spd": 0.73,
+      "siege": 0.87
+    },
+    "mainSkillId": 200762,
+    "mainSkillName": "计定山越",
+    "dismantleSkillIds": [
+      200646
+    ],
+    "policyName": "受诏辅政",
+    "policyDesc": "使势力执行资源获取（伐木、冶铁、屯粮）事件或任务时，额外获得20.0%资源产量",
+    "groupName": ""
+  },
+  {
+    "id": 100524,
+    "name": "沙摩柯",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "死士",
+      "蛮兵"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 95.0,
+      "def": 90.0,
+      "int": 36.0,
+      "spd": 71.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 2.61,
+      "def": 1.89,
+      "int": 0.4,
+      "spd": 1.37,
+      "siege": 0.78
+    },
+    "mainSkillId": 200764,
+    "mainSkillName": "落首箭",
+    "dismantleSkillIds": [
+      200724
+    ],
+    "policyName": "五溪蛮夷",
+    "policyDesc": "可担任军事设施参军，令所属己方武将处于疲劳状态时，每900秒钟额外恢复1点体力，同时使所属己方部队向5级以下土地出征时，行军速度额外增加5.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100526,
+    "name": "张机",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 81.0,
+      "def": 90.0,
+      "int": 88.0,
+      "spd": 55.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 1.17,
+      "def": 1.79,
+      "int": 1.63,
+      "spd": 0.87,
+      "siege": 0.85
+    },
+    "mainSkillId": 200773,
+    "mainSkillName": "金匮要略",
+    "dismantleSkillIds": [
+      200766
+    ],
+    "policyName": "医圣",
+    "policyDesc": "令势力所有拥有参军的军事设施，其所属己方部队每次出征时首场战斗后恢复伤兵，恢复比例为40.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100534,
+    "name": "徐庶",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 1,
+    "base": {
+      "atk": 80.0,
+      "def": 90.0,
+      "int": 97.0,
+      "spd": 88.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 1.15,
+      "def": 1.58,
+      "int": 2.13,
+      "spd": 1.28,
+      "siege": 0.28
+    },
+    "mainSkillId": 200785,
+    "mainSkillName": "破阵强袭",
+    "dismantleSkillIds": [
+      200684
+    ],
+    "policyName": "走马荐才",
+    "policyDesc": "每有一个蜀或魏阵营武将施政时，势力的四项资源产量各增加300",
+    "groupName": "蜀之智"
+  },
+  {
+    "id": 100553,
+    "name": "朱儁",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 89.0,
+      "def": 88.0,
+      "int": 77.0,
+      "spd": 52.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 1.77,
+      "def": 1.75,
+      "int": 1.11,
+      "spd": 0.75,
+      "siege": 0.85
+    },
+    "mainSkillId": 200791,
+    "mainSkillName": "西乡武功",
+    "dismantleSkillIds": [
+      200800
+    ],
+    "policyName": "平定黄巾",
+    "policyDesc": "令势力任命参军的军事设施耐久上限增加80，同时所属己方部队行军速度提高50.0",
+    "groupName": "末路尽忠、汉朝官军"
+  },
+  {
+    "id": 100557,
+    "name": "张梁",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 81.0,
+      "def": 85.0,
+      "int": 55.0,
+      "spd": 32.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 1.77,
+      "def": 2.0,
+      "int": 0.73,
+      "spd": 0.54,
+      "siege": 1.11
+    },
+    "mainSkillId": 200795,
+    "mainSkillName": "人公将军",
+    "dismantleSkillIds": [
+      200800
+    ],
+    "policyName": "五品之责",
+    "policyDesc": "可担任分城参军，令该分城补给范围内己方5级及以下土地产量提高10.0%，5级以上土地产量提高5.0%",
+    "groupName": "苍天已死"
+  },
+  {
+    "id": 100562,
+    "name": "张宝",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 4,
+    "base": {
+      "atk": 69.0,
+      "def": 78.0,
+      "int": 80.0,
+      "spd": 50.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 0.8,
+      "def": 1.31,
+      "int": 1.88,
+      "spd": 0.75,
+      "siege": 0.91
+    },
+    "mainSkillId": 200796,
+    "mainSkillName": "地公将军",
+    "dismantleSkillIds": [
+      200800
+    ],
+    "policyName": "缮城脩池",
+    "policyDesc": "使用民伕时，可在民伕基础上额外降低600秒建造时间",
+    "groupName": "苍天已死"
+  },
+  {
+    "id": 100574,
+    "name": "陆抗",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 82.0,
+      "def": 93.0,
+      "int": 93.0,
+      "spd": 43.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 1.07,
+      "def": 1.77,
+      "int": 2.05,
+      "spd": 0.56,
+      "siege": 1.4
+    },
+    "mainSkillId": 200824,
+    "mainSkillName": "西陵克晋",
+    "dismantleSkillIds": [
+      200833
+    ],
+    "policyName": "清白忠勤",
+    "policyDesc": "增强瞭望塔政策，令瞭望塔视野增加2，但耐久上限降低40.0%，同时己方部队驻守己方瞭望塔时行军速度提高40.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100582,
+    "name": "法正",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 60.0,
+      "def": 85.0,
+      "int": 99.0,
+      "spd": 91.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 0.78,
+      "def": 1.36,
+      "int": 2.18,
+      "spd": 1.46,
+      "siege": 0.32
+    },
+    "mainSkillId": 200828,
+    "mainSkillName": "难知如阴",
+    "dismantleSkillIds": [
+      200829
+    ],
+    "policyName": "奇谋鲜双",
+    "policyDesc": "可担任军事设施参军，令所属己方部队出发3分钟后撤退可退还本次行军消耗25.0%的体力，同时武将重伤时间降低120秒",
+    "groupName": "蜀之智、三国智将"
+  },
+  {
+    "id": 100585,
+    "name": "曹仁",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 88.0,
+      "def": 96.0,
+      "int": 74.0,
+      "spd": 57.0,
+      "siege": 13.0
+    },
+    "grow": {
+      "atk": 1.81,
+      "def": 2.26,
+      "int": 0.74,
+      "spd": 0.83,
+      "siege": 1.02
+    },
+    "mainSkillId": 200836,
+    "mainSkillName": "平壑拒吴",
+    "dismantleSkillIds": [
+      200839
+    ],
+    "policyName": "据守樊城",
+    "policyDesc": "可担任主城参军，以该主城耐久恢复速度降低20.0%为代价，令城区耐久上限提高500，如果曹操也在施政，魏阵营武将征兵时间额外降低3.0%",
+    "groupName": "魏武强将"
+  },
+  {
+    "id": 100589,
+    "name": "周泰",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 90.0,
+      "def": 102.0,
+      "int": 61.0,
+      "spd": 35.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 1.71,
+      "def": 2.25,
+      "int": 0.61,
+      "spd": 0.51,
+      "siege": 1.31
+    },
+    "mainSkillId": 200843,
+    "mainSkillName": "疮痍累身",
+    "dismantleSkillIds": [
+      200691
+    ],
+    "policyName": "卷土重来",
+    "policyDesc": "可担任军事设施参军，令所属己方部队武将重伤后恢复10点体力",
+    "groupName": "纵横江海"
+  },
+  {
+    "id": 100592,
+    "name": "董白",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "弩兵",
+      "死士"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 48.0,
+      "def": 83.0,
+      "int": 86.0,
+      "spd": 62.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 0.51,
+      "def": 1.4,
+      "int": 1.59,
+      "spd": 0.76,
+      "siege": 1.11
+    },
+    "mainSkillId": 200848,
+    "mainSkillName": "未笄难言",
+    "dismantleSkillIds": [
+      200228
+    ],
+    "policyName": "渭阳君",
+    "policyDesc": "可担任分城参军，令该分城的资源建筑产量增加20.0%，如果董卓位于该分城上阵，则其所在部队征兵粮草消耗额外降低10.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100593,
+    "name": "张郃",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 93.0,
+      "def": 88.0,
+      "int": 68.0,
+      "spd": 88.0,
+      "siege": 5.0
+    },
+    "grow": {
+      "atk": 1.88,
+      "def": 1.78,
+      "int": 1.02,
+      "spd": 1.32,
+      "siege": 0.35
+    },
+    "mainSkillId": 200849,
+    "mainSkillName": "兵行巧变",
+    "dismantleSkillIds": [
+      200850
+    ],
+    "policyName": "所向克定",
+    "policyDesc": "可担任预备兵营参军，令该预备兵营训练消耗铜钱降低50.0%，训练时间降低30.0%",
+    "groupName": "河北四庭柱"
+  },
+  {
+    "id": 100603,
+    "name": "卞夫人",
+    "camp": "魏",
+    "sex": "女",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "中军",
+    "cost": 2.0,
+    "distance": 2,
+    "base": {
+      "atk": 35.0,
+      "def": 78.0,
+      "int": 87.0,
+      "spd": 88.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 0.44,
+      "def": 0.97,
+      "int": 1.41,
+      "spd": 1.09,
+      "siege": 0.3
+    },
+    "mainSkillId": 200852,
+    "mainSkillName": "俭仪蹈和",
+    "dismantleSkillIds": [
+      200853
+    ],
+    "policyName": "躬行节俭",
+    "policyDesc": "令势力部队维持消耗降低50.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100604,
+    "name": "李儒",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 42.0,
+      "def": 82.0,
+      "int": 94.0,
+      "spd": 59.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 0.45,
+      "def": 1.52,
+      "int": 2.19,
+      "spd": 0.91,
+      "siege": 0.99
+    },
+    "mainSkillId": 200857,
+    "mainSkillName": "计谕废立",
+    "dismantleSkillIds": [
+      200917
+    ],
+    "policyName": "料定败亡",
+    "policyDesc": "势力主城位于扬、荆、益、凉、并、冀、幽、青、徐州时，四项资源产量各增加1000，势力主城位于雍、兖、豫州或司隶时，四项资源产量各增加1200，同时税收增加3000",
+    "groupName": ""
+  },
+  {
+    "id": 100615,
+    "name": "马岱",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 92.0,
+      "def": 86.0,
+      "int": 72.0,
+      "spd": 88.0,
+      "siege": 6.0
+    },
+    "grow": {
+      "atk": 2.03,
+      "def": 1.77,
+      "int": 0.94,
+      "spd": 1.41,
+      "siege": 0.47
+    },
+    "mainSkillId": 200865,
+    "mainSkillName": "奉令护蜀",
+    "dismantleSkillIds": [
+      200863
+    ],
+    "policyName": "平北将军",
+    "policyDesc": "可担任军事设施参军，令所属部队中骑兵武将征兵铁矿消耗降低30.0%，弓兵武将征兵木材消耗降低30.0%，步兵武将征兵粮草消耗降低30.0%",
+    "groupName": "驰马西凉"
+  },
+  {
+    "id": 100616,
+    "name": "凌统",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 85.0,
+      "def": 94.0,
+      "int": 70.0,
+      "spd": 62.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 1.75,
+      "def": 2.07,
+      "int": 0.91,
+      "spd": 0.9,
+      "siege": 1.05
+    },
+    "mainSkillId": 200864,
+    "mainSkillName": "国士无双",
+    "dismantleSkillIds": [
+      200863
+    ],
+    "policyName": "旋略勇进",
+    "policyDesc": "可担任斥候营地参军，令该斥候营地可调动部队增加1，但耐久上限降低20.0%，同时己方部队向该斥候营地调动时行军速度提高15.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100618,
+    "name": "贾诩",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 48.0,
+      "def": 93.0,
+      "int": 101.0,
+      "spd": 40.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 0.77,
+      "def": 1.77,
+      "int": 2.38,
+      "spd": 0.7,
+      "siege": 1.05
+    },
+    "mainSkillId": 200882,
+    "mainSkillName": "谋谟帷幄",
+    "dismantleSkillIds": [
+      200883
+    ],
+    "policyName": "审时度势",
+    "policyDesc": "势力当前任一资源产量低于其他所有时，该资源额外增加5400产量，部队当前兵力低于上限50%时，征兵时间额外降低6.0%",
+    "groupName": "魏之智"
+  },
+  {
+    "id": 100619,
+    "name": "大乔",
+    "camp": "吴",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "长枪兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 44.0,
+      "def": 68.0,
+      "int": 69.0,
+      "spd": 46.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 0.59,
+      "def": 1.86,
+      "int": 2.0,
+      "spd": 0.68,
+      "siege": 1.64
+    },
+    "mainSkillId": 200884,
+    "mainSkillName": "巧音唤蝶",
+    "dismantleSkillIds": [
+      200886
+    ],
+    "policyName": "国色流离",
+    "policyDesc": "女性武将担任军事设施参军时，令该军事设施耐久上限提高50",
+    "groupName": "二乔"
+  },
+  {
+    "id": 100620,
+    "name": "张绣",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 1,
+    "base": {
+      "atk": 90.0,
+      "def": 85.0,
+      "int": 68.0,
+      "spd": 85.0,
+      "siege": 2.0
+    },
+    "grow": {
+      "atk": 2.13,
+      "def": 1.72,
+      "int": 0.79,
+      "spd": 1.42,
+      "siege": 0.23
+    },
+    "mainSkillId": 200885,
+    "mainSkillName": "宣威再战",
+    "dismantleSkillIds": [
+      200886
+    ],
+    "policyName": "乱世军阀",
+    "policyDesc": "令势力讨伐贼寇作乱时，可额外获得3000铜钱",
+    "groupName": ""
+  },
+  {
+    "id": 100630,
+    "name": "皇甫嵩",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "长枪兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 92.0,
+      "def": 75.0,
+      "int": 88.0,
+      "spd": 47.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 1.83,
+      "def": 1.19,
+      "int": 1.75,
+      "spd": 0.62,
+      "siege": 1.39
+    },
+    "mainSkillId": 200898,
+    "mainSkillName": "京观垒冢",
+    "dismantleSkillIds": [
+      200900
+    ],
+    "policyName": "将门孝廉",
+    "policyDesc": "执行巡察时，多生成1个战法演练事件，可获得400战法经验；完成战法演练时，额外获得80战法经验",
+    "groupName": "末路尽忠、汉朝官军"
+  },
+  {
+    "id": 100631,
+    "name": "严颜",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 83.0,
+      "def": 97.0,
+      "int": 68.0,
+      "spd": 84.0,
+      "siege": 5.0
+    },
+    "grow": {
+      "atk": 1.71,
+      "def": 2.14,
+      "int": 0.89,
+      "spd": 1.47,
+      "siege": 0.39
+    },
+    "mainSkillId": 200899,
+    "mainSkillName": "断首何怒",
+    "dismantleSkillIds": [
+      200900
+    ],
+    "policyName": "豪杰壮气",
+    "policyDesc": "可担任主城参军，所属部队完成贼寇作乱时，可额外恢复大营武将40点体力，同时所属部队中蜀阵营武将所在部队驻守时，体力消耗降低50.0%",
+    "groupName": "老当益壮"
+  },
+  {
+    "id": 100634,
+    "name": "吕姬",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 85.0,
+      "def": 74.0,
+      "int": 51.0,
+      "spd": 35.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 1.86,
+      "def": 1.49,
+      "int": 0.59,
+      "spd": 0.53,
+      "siege": 1.21
+    },
+    "mainSkillId": 200902,
+    "mainSkillName": "缚父临危",
+    "dismantleSkillIds": [
+      200853
+    ],
+    "policyName": "烁玉流金",
+    "policyDesc": "令势力铁矿产量提高4800，吕布所在部队行军速度提高10.0点",
+    "groupName": "温侯无双"
+  },
+  {
+    "id": 100645,
+    "name": "徐晃",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 95.0,
+      "def": 84.0,
+      "int": 89.0,
+      "spd": 95.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 2.09,
+      "def": 1.73,
+      "int": 1.16,
+      "spd": 1.95,
+      "siege": 0.39
+    },
+    "mainSkillId": 200915,
+    "mainSkillName": "统军畏慎",
+    "dismantleSkillIds": [
+      200917
+    ],
+    "policyName": "功成名就",
+    "policyDesc": "可担任军事设施参军，令所属部队中，当前兵力低于该部队其他所有武将的武将征兵时间降低25.0%，其他武将征兵资源消耗降低15.0%",
+    "groupName": "五子良将"
+  },
+  {
+    "id": 100647,
+    "name": "华雄",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 2,
+    "base": {
+      "atk": 93.0,
+      "def": 86.0,
+      "int": 42.0,
+      "spd": 77.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 2.42,
+      "def": 1.91,
+      "int": 0.62,
+      "spd": 1.56,
+      "siege": 0.3
+    },
+    "mainSkillId": 200927,
+    "mainSkillName": "将出关西",
+    "dismantleSkillIds": [
+      200929
+    ],
+    "policyName": "阻抗联军",
+    "policyDesc": "可担任大型要塞参军，令该大型要塞耐久上限提高120，预备兵上限增加2500，所属部队使用立即征兵时体力消耗降低25.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100648,
+    "name": "张昭",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 35.0,
+      "def": 96.0,
+      "int": 99.0,
+      "spd": 65.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 0.35,
+      "def": 1.83,
+      "int": 2.18,
+      "spd": 0.95,
+      "siege": 0.6
+    },
+    "mainSkillId": 200928,
+    "mainSkillName": "竭忠尽智",
+    "dismantleSkillIds": [
+      200929
+    ],
+    "policyName": "功勋克举",
+    "policyDesc": "势力每施政一个军务政策，吴阵营武将征兵资源消耗降低2.0%，每施政一个土木政策，城外建造和升级资源消耗降低2.0%，每施政一个农桑政策，四项资源产量各提高300，每施政一个商业政策，税收增加600",
+    "groupName": "吴之智"
+  },
+  {
+    "id": 100649,
+    "name": "魏延",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "死士",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 93.0,
+      "def": 90.0,
+      "int": 69.0,
+      "spd": 50.0,
+      "siege": 14.0
+    },
+    "grow": {
+      "atk": 1.91,
+      "def": 1.71,
+      "int": 1.11,
+      "spd": 0.8,
+      "siege": 1.1
+    },
+    "mainSkillId": 200930,
+    "mainSkillName": "奇兵拒北",
+    "dismantleSkillIds": [
+      200883
+    ],
+    "policyName": "以勇略任",
+    "policyDesc": "可担任戍城参军，令所属部队与系统守军战斗时获得经验增加10.0%，部队中等级低于其他所有武将的武将额外获得2.0%经验",
+    "groupName": ""
+  },
+  {
+    "id": 100652,
+    "name": "王朗",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 80.0,
+      "def": 80.0,
+      "int": 96.0,
+      "spd": 60.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 1.07,
+      "def": 1.29,
+      "int": 2.07,
+      "spd": 1.05,
+      "siege": 0.72
+    },
+    "mainSkillId": 200934,
+    "mainSkillName": "言出必克",
+    "dismantleSkillIds": [
+      200935
+    ],
+    "policyName": "曹魏三公",
+    "policyDesc": "势力有其他魏阵营武将施政时，木材、石料资源产量各增加2000，势力魏阵营施政武将数量多于其他阵营时，魏阵营武将征兵资源消耗降低10.0%，征兵时间降低10.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100653,
+    "name": "关兴＆张苞",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "前锋",
+    "cost": 4.0,
+    "distance": 3,
+    "base": {
+      "atk": 101.0,
+      "def": 92.0,
+      "int": 55.0,
+      "spd": 30.0,
+      "siege": 23.0
+    },
+    "grow": {
+      "atk": 2.31,
+      "def": 1.94,
+      "int": 0.66,
+      "spd": 0.58,
+      "siege": 1.91
+    },
+    "mainSkillId": 200933,
+    "mainSkillName": "将门有将",
+    "dismantleSkillIds": [
+      200935
+    ],
+    "policyName": "将门所望",
+    "policyDesc": "可担任军事设施参军，所属部队每有一个蜀阵营武将上阵，则征兵铁矿、粮草消耗降低6.0%，如果关羽或张飞上阵，则该部队征兵时间降低5.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100654,
+    "name": "孙鲁班",
+    "camp": "吴",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 70.0,
+      "def": 82.0,
+      "int": 87.0,
+      "spd": 68.0,
+      "siege": 8.0
+    },
+    "grow": {
+      "atk": 1.02,
+      "def": 1.44,
+      "int": 1.53,
+      "spd": 1.09,
+      "siege": 0.7
+    },
+    "mainSkillId": 200937,
+    "mainSkillName": "全主诿异",
+    "dismantleSkillIds": [
+      200938
+    ],
+    "policyName": "同心盈赋",
+    "policyDesc": "令势力税收增加4000，若所有施政的武将为同一阵营，税收额外增加2000",
+    "groupName": ""
+  },
+  {
+    "id": 100655,
+    "name": "郭皇后",
+    "camp": "魏",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 61.0,
+      "def": 77.0,
+      "int": 92.0,
+      "spd": 72.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 0.65,
+      "def": 1.35,
+      "int": 1.61,
+      "spd": 0.96,
+      "siege": 0.86
+    },
+    "mainSkillId": 200940,
+    "mainSkillName": "文德椒房",
+    "dismantleSkillIds": [
+      200734
+    ],
+    "policyName": "文德皇后",
+    "policyDesc": "可担任分城参军，令该分城城内设施的建造和升级资源消耗降低20.0%，如果曹丕也在施政，则城内设施的建造和升级时间额外降低15.0%",
+    "groupName": "母仪天下"
+  },
+  {
+    "id": 100656,
+    "name": "高顺",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 92.0,
+      "def": 87.0,
+      "int": 56.0,
+      "spd": 91.0,
+      "siege": 8.0
+    },
+    "grow": {
+      "atk": 2.02,
+      "def": 1.76,
+      "int": 0.84,
+      "spd": 1.52,
+      "siege": 0.72
+    },
+    "mainSkillId": 200939,
+    "mainSkillName": "登锋陷阵",
+    "dismantleSkillIds": [
+      200941
+    ],
+    "policyName": "军备严整",
+    "policyDesc": "令势力所属部队获得以下效果：如果没有弓兵且总兵力<10000，则该部队总攻城值增加50.0，如果为纯步兵则行军速度额外增加15.0",
+    "groupName": "温侯无双"
+  },
+  {
+    "id": 100670,
+    "name": "袁绍",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 88.0,
+      "def": 79.0,
+      "int": 83.0,
+      "spd": 67.0,
+      "siege": 11.0
+    },
+    "grow": {
+      "atk": 1.79,
+      "def": 1.15,
+      "int": 1.53,
+      "spd": 1.23,
+      "siege": 0.97
+    },
+    "mainSkillId": 200947,
+    "mainSkillName": "威震河朔",
+    "dismantleSkillIds": [
+      200949
+    ],
+    "policyName": "政宽德民",
+    "policyDesc": "势力位于冀州、并州的部队，征兵资源消耗降低10.0%，同时在外征兵消耗铜钱降低30.0%，势力位于冀州、并州的5级及以下土地与采垦场，产量额外增加100",
+    "groupName": ""
+  },
+  {
+    "id": 100671,
+    "name": "蒋钦",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 89.0,
+      "def": 82.0,
+      "int": 60.0,
+      "spd": 69.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 1.83,
+      "def": 1.69,
+      "int": 0.96,
+      "spd": 1.11,
+      "siege": 0.63
+    },
+    "mainSkillId": 200948,
+    "mainSkillName": "怒浪伐敌",
+    "dismantleSkillIds": [
+      200949
+    ],
+    "policyName": "从平江东",
+    "policyDesc": "可担任军事设施参军，令所属己方部队中，当前总兵力低于其他所有己方部队的部队所属武将征兵时间降低10.0%，同时征兵资源消耗额外降低8.0%",
+    "groupName": "东吴老将"
+  },
+  {
+    "id": 100672,
+    "name": "曹植",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 46.0,
+      "def": 80.0,
+      "int": 94.0,
+      "spd": 76.0,
+      "siege": 6.0
+    },
+    "grow": {
+      "atk": 0.55,
+      "def": 1.51,
+      "int": 2.03,
+      "spd": 1.12,
+      "siege": 0.38
+    },
+    "mainSkillId": 200950,
+    "mainSkillName": "七步释嫌",
+    "dismantleSkillIds": [
+      200938
+    ],
+    "policyName": "务农殖谷",
+    "policyDesc": "可担任分城参军，令该分城补给范围内己方土地产量提高20.0%",
+    "groupName": "孟德之子"
+  },
+  {
+    "id": 100675,
+    "name": "刘表",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 68.0,
+      "def": 86.0,
+      "int": 88.0,
+      "spd": 58.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 0.98,
+      "def": 1.71,
+      "int": 1.87,
+      "spd": 0.76,
+      "siege": 0.71
+    },
+    "mainSkillId": 200952,
+    "mainSkillName": "抚民励德",
+    "dismantleSkillIds": [
+      200953
+    ],
+    "policyName": "治荆有道",
+    "policyDesc": "令势力位于荆州的所有领地（不含战场与守军城区）获得以下效果：耐久上限提升20，城外建造石料消耗降低40.0%，建造时间降低20.0%，5级及以上土地的产量额外增加125",
+    "groupName": "偏安一隅"
+  },
+  {
+    "id": 100676,
+    "name": "王昭君",
+    "camp": "汉",
+    "sex": "女",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 45.0,
+      "def": 79.0,
+      "int": 93.0,
+      "spd": 75.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 0.6,
+      "def": 1.34,
+      "int": 1.58,
+      "spd": 0.99,
+      "siege": 0.26
+    },
+    "mainSkillId": 200954,
+    "mainSkillName": "汉韵旷野",
+    "dismantleSkillIds": [
+      200956
+    ],
+    "policyName": "塞外思弦",
+    "policyDesc": "令势力所有五级及以下土地产量提高60.0",
+    "groupName": ""
+  },
+  {
+    "id": 100677,
+    "name": "公孙瓒",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "弓骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 93.0,
+      "def": 85.0,
+      "int": 46.0,
+      "spd": 100.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 2.2,
+      "def": 1.86,
+      "int": 0.69,
+      "spd": 2.02,
+      "siege": 0.27
+    },
+    "mainSkillId": 200955,
+    "mainSkillName": "动如雷震",
+    "dismantleSkillIds": [
+      200956
+    ],
+    "policyName": "白马义从",
+    "policyDesc": "令势力所有骑兵武将战斗获得经验提高10.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100683,
+    "name": "曹彰",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 98.0,
+      "def": 91.0,
+      "int": 65.0,
+      "spd": 96.0,
+      "siege": 6.0
+    },
+    "grow": {
+      "atk": 2.16,
+      "def": 1.87,
+      "int": 0.65,
+      "spd": 1.68,
+      "siege": 0.42
+    },
+    "mainSkillId": 200957,
+    "mainSkillName": "五兵之烈",
+    "dismantleSkillIds": [
+      200959
+    ],
+    "policyName": "夺骑克虏",
+    "policyDesc": "可担任军事设施参军，所属己方部队有骑兵武将时，该部队与系统守军战斗时获得的经验增加5.0%，所属己方部队有步兵武将时，该部队在补给范围内驻守时战斗后恢复10.0%伤兵，所属己方部队有弓兵武将时，该部队征兵木材消耗降低10.0%",
+    "groupName": "孟德之子"
+  },
+  {
+    "id": 100684,
+    "name": "程普",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 85.0,
+      "def": 90.0,
+      "int": 83.0,
+      "spd": 43.0,
+      "siege": 13.0
+    },
+    "grow": {
+      "atk": 1.24,
+      "def": 2.12,
+      "int": 1.33,
+      "spd": 0.56,
+      "siege": 1.37
+    },
+    "mainSkillId": 200958,
+    "mainSkillName": "鏖兵卫主",
+    "dismantleSkillIds": [
+      200959
+    ],
+    "policyName": "镇守江东",
+    "policyDesc": "可担任主城参军，所属部队中如果3个武将全部为吴阵营时，则该部队行军速度额外增加10.0，如果孙权已在主城上阵，则孙权所在部队征兵资源消耗降低5.0%",
+    "groupName": "东吴老将"
+  },
+  {
+    "id": 100685,
+    "name": "乐进",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 96.0,
+      "def": 87.0,
+      "int": 67.0,
+      "spd": 46.0,
+      "siege": 14.0
+    },
+    "grow": {
+      "atk": 2.13,
+      "def": 1.95,
+      "int": 0.73,
+      "spd": 0.64,
+      "siege": 1.21
+    },
+    "mainSkillId": 200961,
+    "mainSkillName": "奋疾先登",
+    "dismantleSkillIds": [
+      200956
+    ],
+    "policyName": "每战先登",
+    "policyDesc": "可担任主城参军，令所属部队兵力最低武将征兵时间降低12.0%，征兵资源消耗也降低12.0%",
+    "groupName": "五子良将"
+  },
+  {
+    "id": 100687,
+    "name": "小乔",
+    "camp": "吴",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 36.0,
+      "def": 60.0,
+      "int": 90.0,
+      "spd": 50.0,
+      "siege": 11.0
+    },
+    "grow": {
+      "atk": 0.73,
+      "def": 1.21,
+      "int": 1.64,
+      "spd": 0.67,
+      "siege": 0.7
+    },
+    "mainSkillId": 200960,
+    "mainSkillName": "鸾凤和鸣",
+    "dismantleSkillIds": [
+      200673
+    ],
+    "policyName": "秋水并蒂",
+    "policyDesc": "势力在扬州的城池，城池税收额外增加600",
+    "groupName": "二乔"
+  },
+  {
+    "id": 100689,
+    "name": "刘禅",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 51.0,
+      "def": 74.0,
+      "int": 83.0,
+      "spd": 32.0,
+      "siege": 18.0
+    },
+    "grow": {
+      "atk": 0.69,
+      "def": 1.51,
+      "int": 1.29,
+      "spd": 0.56,
+      "siege": 1.25
+    },
+    "mainSkillId": 200962,
+    "mainSkillName": "赐剑长驱",
+    "dismantleSkillIds": [
+      200964
+    ],
+    "policyName": "止戈养民",
+    "policyDesc": "由蜀阵营武将担任参军的所有城池，部队均在该城池内时，若为主城或分城则该城池各项资源产量提升520，若为主城或戍城则该城池所属部队征兵时间降低3.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100690,
+    "name": "西施",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "中军",
+    "cost": 2.0,
+    "distance": 2,
+    "base": {
+      "atk": 45.0,
+      "def": 78.0,
+      "int": 71.0,
+      "spd": 43.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 0.56,
+      "def": 1.12,
+      "int": 1.64,
+      "spd": 0.76,
+      "siege": 0.92
+    },
+    "mainSkillId": 200963,
+    "mainSkillName": "绮阁飘香",
+    "dismantleSkillIds": [
+      200964
+    ],
+    "policyName": "醉卧姑苏",
+    "policyDesc": "令势力所有分城城内设施的建造和升级资源消耗降低6.0%，但建造和升级时间提升5.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100691,
+    "name": "周仓",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 89.0,
+      "def": 88.0,
+      "int": 73.0,
+      "spd": 48.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 1.81,
+      "def": 1.8,
+      "int": 0.89,
+      "spd": 0.77,
+      "siege": 1.32
+    },
+    "mainSkillId": 200965,
+    "mainSkillName": "持刀从武",
+    "dismantleSkillIds": [
+      200967
+    ],
+    "policyName": "撑筏擒将",
+    "policyDesc": "可担任军事设施参军，令所属己方部队向河流相邻的土地出征时，行军速度提升30.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100692,
+    "name": "田丰",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 59.0,
+      "def": 87.0,
+      "int": 95.0,
+      "spd": 92.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 0.68,
+      "def": 1.55,
+      "int": 2.23,
+      "spd": 1.52,
+      "siege": 0.31
+    },
+    "mainSkillId": 200966,
+    "mainSkillName": "尽言直谏",
+    "dismantleSkillIds": [
+      200967
+    ],
+    "policyName": "久持庙胜",
+    "policyDesc": "在己方同盟占领城池的县内，拥有的粮草土地产量提升200，且己方所有部队向县内土地驻守时，行军速度提升5.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100693,
+    "name": "王允",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 81.0,
+      "def": 94.0,
+      "int": 93.0,
+      "spd": 58.0,
+      "siege": 13.0
+    },
+    "grow": {
+      "atk": 0.91,
+      "def": 1.33,
+      "int": 1.97,
+      "spd": 0.82,
+      "siege": 0.72
+    },
+    "mainSkillId": 200968,
+    "mainSkillName": "连环计",
+    "dismantleSkillIds": [
+      200673
+    ],
+    "policyName": "青琐忠魂",
+    "policyDesc": "无法迁城与重振，令势力所有城池预备兵恢复速度增加20.0%，由汉阵营武将担任参军的军事设施耐久上限提升20",
+    "groupName": "行刺太师、汉朝仕官"
+  },
+  {
+    "id": 100701,
+    "name": "司马师",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 78.0,
+      "def": 90.0,
+      "int": 94.0,
+      "spd": 85.0,
+      "siege": 5.0
+    },
+    "grow": {
+      "atk": 1.17,
+      "def": 1.66,
+      "int": 2.22,
+      "spd": 1.42,
+      "siege": 0.45
+    },
+    "mainSkillId": 200983,
+    "mainSkillName": "运筹决胜",
+    "dismantleSkillIds": [
+      200979
+    ],
+    "policyName": "浮淮隐略",
+    "policyDesc": "可担任军事设施参军，令军事设施可使用预备兵征兵，且预备兵存储上限提升5000；并令该军事设施每30秒回复1名预备兵",
+    "groupName": "司马氏霸府"
+  },
+  {
+    "id": 100702,
+    "name": "司马昭",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "重骑兵",
+      "轻骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 82.0,
+      "def": 83.0,
+      "int": 91.0,
+      "spd": 92.0,
+      "siege": 5.0
+    },
+    "grow": {
+      "atk": 1.23,
+      "def": 1.68,
+      "int": 1.99,
+      "spd": 1.54,
+      "siege": 0.45
+    },
+    "mainSkillId": 200984,
+    "mainSkillName": "怀德畏威",
+    "dismantleSkillIds": [
+      200979
+    ],
+    "policyName": "慑贼以威",
+    "policyDesc": "令势力获得劝降计略，消耗1点政令派遣部队出征目标地块，本次出征中发生战斗时，有60.0%几率使敌军全体武将在本场战斗中士气降低10点",
+    "groupName": "司马氏霸府"
+  },
+  {
+    "id": 100703,
+    "name": "司马炎",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "中军",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 69.0,
+      "def": 89.0,
+      "int": 88.0,
+      "spd": 42.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 1.01,
+      "def": 1.98,
+      "int": 2.12,
+      "spd": 0.86,
+      "siege": 1.31
+    },
+    "mainSkillId": 200985,
+    "mainSkillName": "谋议宏图",
+    "dismantleSkillIds": [
+      200979
+    ],
+    "policyName": "绥静四方",
+    "policyDesc": "令势力拥有参军的军事设施补给范围提高1格，其下属己方部队在该军事设施补给范围内作战时士气提升10点",
+    "groupName": "司马氏霸府"
+  },
+  {
+    "id": 100704,
+    "name": "文鸯",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 105.0,
+      "def": 85.0,
+      "int": 25.0,
+      "spd": 99.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 2.48,
+      "def": 2.05,
+      "int": 0.38,
+      "spd": 2.0,
+      "siege": 0.27
+    },
+    "mainSkillId": 200986,
+    "mainSkillName": "盛气横凌",
+    "dismantleSkillIds": [
+      200980
+    ],
+    "policyName": "奇袭敌营",
+    "policyDesc": "可担任军事设施参军，令所属己方部队向距离10以内敌方建筑出征时行军速度提升20.0点",
+    "groupName": "一门虎将"
+  },
+  {
+    "id": 100705,
+    "name": "杜预",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 84.0,
+      "def": 86.0,
+      "int": 95.0,
+      "spd": 50.0,
+      "siege": 6.0
+    },
+    "grow": {
+      "atk": 1.55,
+      "def": 1.58,
+      "int": 2.29,
+      "spd": 0.92,
+      "siege": 0.53
+    },
+    "mainSkillId": 200987,
+    "mainSkillName": "三军夺帅",
+    "dismantleSkillIds": [
+      200980
+    ],
+    "policyName": "武库尚书",
+    "policyDesc": "每天$12$点会获得上谏任务，可采纳任一谏言：\n·储备物资：完成后获得木材、铁矿、粮草资源各60000\n·筹措军饷：完成后获得15000铜钱\n·部队操演：派遣部队操演后可获得60000武将经验\n·战法演练：完成后可获得350战法经验",
+    "groupName": ""
+  },
+  {
+    "id": 100706,
+    "name": "王元姬",
+    "camp": "晋",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 69.0,
+      "def": 67.0,
+      "int": 89.0,
+      "spd": 66.0,
+      "siege": 11.0
+    },
+    "grow": {
+      "atk": 0.84,
+      "def": 1.03,
+      "int": 1.65,
+      "spd": 0.91,
+      "siege": 1.12
+    },
+    "mainSkillId": 200988,
+    "mainSkillName": "明慧通透",
+    "dismantleSkillIds": [
+      200981
+    ],
+    "policyName": "崇俭抑奢",
+    "policyDesc": "施政后，每日首次屯田消耗政令-2，且该次屯田结束时根据佣工所在地块资源种类获得额外80.0%各项资源，并额外获得8000铜钱，24点刷新",
+    "groupName": ""
+  },
+  {
+    "id": 100707,
+    "name": "卫瓘",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 88.0,
+      "def": 84.0,
+      "int": 85.0,
+      "spd": 52.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 1.62,
+      "def": 1.55,
+      "int": 1.57,
+      "spd": 0.78,
+      "siege": 1.35
+    },
+    "mainSkillId": 200989,
+    "mainSkillName": "持节镇西",
+    "dismantleSkillIds": [
+      200981
+    ],
+    "policyName": "监抚军眾",
+    "policyDesc": "令势力获得监军计略，可消耗2点政令派遣部队前往己方或友方领地进行驻守，在驻守期间令在该领地上驻守的所有己方部队进入战斗时，有80.0%几率使己方全体武将在本场战斗中士气提升5点",
+    "groupName": ""
+  },
+  {
+    "id": 100708,
+    "name": "贾充",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 43.0,
+      "def": 81.0,
+      "int": 97.0,
+      "spd": 38.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 0.59,
+      "def": 1.5,
+      "int": 2.1,
+      "spd": 0.59,
+      "siege": 1.17
+    },
+    "mainSkillId": 200990,
+    "mainSkillName": "赏顺伐逆",
+    "dismantleSkillIds": [
+      200982
+    ],
+    "policyName": "假令营私",
+    "policyDesc": "势力在5-7级木材和铁矿资源地屯田时，有100.0%几率额外获得1个宝物强化材料，有60.0%几率额外再获得2个宝物强化材料",
+    "groupName": ""
+  },
+  {
+    "id": 100709,
+    "name": "羊祜",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 51.0,
+      "def": 85.0,
+      "int": 81.0,
+      "spd": 35.0,
+      "siege": 18.0
+    },
+    "grow": {
+      "atk": 1.03,
+      "def": 1.86,
+      "int": 2.01,
+      "spd": 0.65,
+      "siege": 1.43
+    },
+    "mainSkillId": 200991,
+    "mainSkillName": "潜谋远计",
+    "dismantleSkillIds": [
+      200982
+    ],
+    "policyName": "广为戎备",
+    "policyDesc": "粮草产量提高2500(+{0})，自施政起产量提升效果每日$6$点增加500，最多可叠加16次；部队维持消耗降低10.0%(+{1})，自施政起维持降低效果每日$6$点时增加2.0%，最多可叠加16次",
+    "groupName": ""
+  },
+  {
+    "id": 100741,
+    "name": "鲁肃",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 78.0,
+      "def": 91.0,
+      "int": 90.0,
+      "spd": 42.0,
+      "siege": 18.0
+    },
+    "grow": {
+      "atk": 1.03,
+      "def": 1.76,
+      "int": 2.09,
+      "spd": 0.53,
+      "siege": 1.7
+    },
+    "mainSkillId": 201006,
+    "mainSkillName": "同仇敌忾",
+    "dismantleSkillIds": [
+      201008
+    ],
+    "policyName": "榻上策",
+    "policyDesc": "5级~7级土地所在州内，每有一座己方城池，产量提升40",
+    "groupName": "东吴大都督、三国智将、吴之智"
+  },
+  {
+    "id": 100742,
+    "name": "阴丽华",
+    "camp": "汉",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "禁卫"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 50.0,
+      "def": 74.0,
+      "int": 83.0,
+      "spd": 44.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 0.73,
+      "def": 1.39,
+      "int": 1.48,
+      "spd": 0.66,
+      "siege": 0.68
+    },
+    "mainSkillId": 201007,
+    "mainSkillName": "辞后定朝",
+    "dismantleSkillIds": [
+      201008
+    ],
+    "policyName": "恭俭矜慈",
+    "policyDesc": "主城民居和资源类设施的建造和升级资源消耗降低10.0%；主城建造封禅台后，所有分城城内设施的建造和升级资源消耗降低5.0%",
+    "groupName": "母仪天下"
+  },
+  {
+    "id": 100769,
+    "name": "典韦",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "长枪兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 1,
+    "base": {
+      "atk": 102.0,
+      "def": 97.0,
+      "int": 33.0,
+      "spd": 35.0,
+      "siege": 18.0
+    },
+    "grow": {
+      "atk": 2.5,
+      "def": 2.0,
+      "int": 0.33,
+      "spd": 0.51,
+      "siege": 1.73
+    },
+    "mainSkillId": 200993,
+    "mainSkillName": "舍身卫主",
+    "dismantleSkillIds": [
+      200676
+    ],
+    "policyName": "竭忠卫主",
+    "policyDesc": "可担任军事设施参军，令所属部队驻守己方或同盟建筑时，行军速度提升20",
+    "groupName": ""
+  },
+  {
+    "id": 100770,
+    "name": "许劭",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 61.0,
+      "def": 88.0,
+      "int": 86.0,
+      "spd": 55.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 0.62,
+      "def": 1.4,
+      "int": 1.8,
+      "spd": 0.88,
+      "siege": 0.6
+    },
+    "mainSkillId": 200242,
+    "mainSkillName": "举抑臧否",
+    "dismantleSkillIds": [
+      200731
+    ],
+    "policyName": "月旦评",
+    "policyDesc": "每日$12$点可获得任务“月旦评”，可品评一名武将，得到不同品评结果，并获得战法经验、士兵征召、铜钱等，或使该武将等级提升、主战法等级提升等。效果随政策等级提高而提高，每名武将在赛季内仅可获得一次品评。",
+    "groupName": ""
+  },
+  {
+    "id": 100771,
+    "name": "沮授",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 52.0,
+      "def": 80.0,
+      "int": 95.0,
+      "spd": 35.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 1.01,
+      "def": 1.6,
+      "int": 2.33,
+      "spd": 0.44,
+      "siege": 1.39
+    },
+    "mainSkillId": 200246,
+    "mainSkillName": "缓师徐持",
+    "dismantleSkillIds": [
+      201008
+    ],
+    "policyName": "谋定河北",
+    "policyDesc": "势力主城位于幽、并、青、冀州时，屯田资源收益增加25.0%，若所属同盟、聚义或国家占领上述任意州府，则令主城税收提升1500",
+    "groupName": ""
+  },
+  {
+    "id": 100783,
+    "name": "黄盖",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "死士",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 86.0,
+      "def": 80.0,
+      "int": 70.0,
+      "spd": 51.0,
+      "siege": 18.0
+    },
+    "grow": {
+      "atk": 1.8,
+      "def": 2.16,
+      "int": 1.49,
+      "spd": 0.61,
+      "siege": 1.19
+    },
+    "mainSkillId": 200251,
+    "mainSkillName": "烈火焚舟",
+    "dismantleSkillIds": [
+      200252
+    ],
+    "policyName": "厉兵蓄锐",
+    "policyDesc": "令势力部队练兵时，部队额外获取周围8块己方已占领土地10.0%的练兵收益",
+    "groupName": "苦肉计、东吴老将、老当益壮"
+  },
+  {
+    "id": 100784,
+    "name": "周瑜",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 3.5,
+    "distance": 2,
+    "base": {
+      "atk": 67.0,
+      "def": 86.0,
+      "int": 107.0,
+      "spd": 50.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 0.98,
+      "def": 2.07,
+      "int": 2.48,
+      "spd": 0.44,
+      "siege": 1.7
+    },
+    "mainSkillId": 200254,
+    "mainSkillName": "衔命建功",
+    "dismantleSkillIds": [
+      200982
+    ],
+    "policyName": "逐胜沙场",
+    "policyDesc": "令势力所有军事设施所属部队征兵时间降低5.0%；同一州内，每存在一个任命中的参军，该州任命参军的军事设施所属部队征兵时间额外降低5.0%，额外效果可叠加3次",
+    "groupName": "二乔、苦肉计、东吴大都督"
+  },
+  {
+    "id": 100785,
+    "name": "马腾",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 80.0,
+      "def": 94.0,
+      "int": 62.0,
+      "spd": 95.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 1.9,
+      "def": 1.8,
+      "int": 0.72,
+      "spd": 1.56,
+      "siege": 0.4
+    },
+    "mainSkillId": 200255,
+    "mainSkillName": "伏波扬砂",
+    "dismantleSkillIds": [
+      200252
+    ],
+    "policyName": "纵横三辅",
+    "policyDesc": "使势力进行部队操演获取经验额外增加40.0%，执行巡察时额外刷新一个部队操演事件，完成后可获得经验100000",
+    "groupName": "驰马西凉"
+  },
+  {
+    "id": 100786,
+    "name": "卫子夫",
+    "camp": "汉",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 68.0,
+      "def": 76.0,
+      "int": 85.0,
+      "spd": 38.0,
+      "siege": 22.0
+    },
+    "grow": {
+      "atk": 0.91,
+      "def": 1.48,
+      "int": 1.75,
+      "spd": 0.42,
+      "siege": 1.52
+    },
+    "mainSkillId": 200256,
+    "mainSkillName": "持玺兴兵",
+    "dismantleSkillIds": [
+      200833
+    ],
+    "policyName": "卫后戒终",
+    "policyDesc": "使势力武将中，等级非最高的武将战斗获得经验增加6.0%，练兵经验增加15000",
+    "groupName": "母仪天下"
+  },
+  {
+    "id": 100787,
+    "name": "程昱",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 60.0,
+      "def": 96.0,
+      "int": 95.0,
+      "spd": 45.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 0.94,
+      "def": 1.92,
+      "int": 2.21,
+      "spd": 0.83,
+      "siege": 0.72
+    },
+    "mainSkillId": 200257,
+    "mainSkillName": "审时定计",
+    "dismantleSkillIds": [
+      200259
+    ],
+    "policyName": "协谋完城",
+    "policyDesc": "使势力进入坚守准备时间减少30分钟，坚守期间部队维持粮草消耗减少70.0%，征兵消耗粮草减少15.0%",
+    "groupName": "魏之智、三国智将"
+  },
+  {
+    "id": 100788,
+    "name": "丁奉",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 93.0,
+      "def": 80.0,
+      "int": 60.0,
+      "spd": 52.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 1.95,
+      "def": 1.58,
+      "int": 1.02,
+      "spd": 0.7,
+      "siege": 1.5
+    },
+    "mainSkillId": 200258,
+    "mainSkillName": "雪奋短兵",
+    "dismantleSkillIds": [
+      200259
+    ],
+    "policyName": "辟军径进",
+    "policyDesc": "可担任军事设施参军，所属己方部队中，步兵所在部队行军速度提升30.0",
+    "groupName": ""
+  },
+  {
+    "id": 100789,
+    "name": "陆绩",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 58.0,
+      "def": 67.0,
+      "int": 87.0,
+      "spd": 60.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 0.56,
+      "def": 1.29,
+      "int": 1.75,
+      "spd": 0.82,
+      "siege": 0.83
+    },
+    "mainSkillId": 200266,
+    "mainSkillName": "怀橘遗亲",
+    "dismantleSkillIds": [
+      200676
+    ],
+    "policyName": "浑天图",
+    "policyDesc": "每日21点获得浑天图任务，根据星象不同于次日0时获得一种增益，包含：政令恢复速度提升，宝物强化成功率提升，税收提升，四项资源产量提升，主城预备兵每小时恢复数量提升，武将战斗获得经验提升，部队行军速度提升。增益持续24小时，效果随政策等级提高，不占用任务上限",
+    "groupName": ""
+  },
+  {
+    "id": 100790,
+    "name": "袁术",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.5,
+    "distance": 2,
+    "base": {
+      "atk": 68.0,
+      "def": 98.0,
+      "int": 50.0,
+      "spd": 38.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 1.35,
+      "def": 2.12,
+      "int": 0.67,
+      "spd": 0.88,
+      "siege": 1.42
+    },
+    "mainSkillId": 200262,
+    "mainSkillName": "僭号天子",
+    "dismantleSkillIds": [
+      200261
+    ],
+    "policyName": "奢恣钞掠",
+    "policyDesc": "令势力通过贼寇作乱任务可额外获得6000铜钱，若主城位于扬州或者豫州，则获得预备兵提高600",
+    "groupName": ""
+  },
+  {
+    "id": 100791,
+    "name": "陆逊",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 85.0,
+      "def": 82.0,
+      "int": 96.0,
+      "spd": 55.0,
+      "siege": 13.0
+    },
+    "grow": {
+      "atk": 1.13,
+      "def": 2.24,
+      "int": 2.11,
+      "spd": 0.9,
+      "siege": 1.13
+    },
+    "mainSkillId": 200264,
+    "mainSkillName": "疲兵沮意",
+    "dismantleSkillIds": [
+      200267
+    ],
+    "policyName": "都统军务",
+    "policyDesc": "令势力的要塞等级提升至2、4级时，可额外委任1名参军，其效果可叠加；额外委任的参军内政等级若超过此内政等级，则按此内政等级下的效果生效；令参军卸任后，等待时间缩短7200秒",
+    "groupName": "东吴大都督、吴之智"
+  },
+  {
+    "id": 100792,
+    "name": "马良",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 46.0,
+      "def": 80.0,
+      "int": 87.0,
+      "spd": 40.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 0.76,
+      "def": 1.7,
+      "int": 1.71,
+      "spd": 0.57,
+      "siege": 1.39
+    },
+    "mainSkillId": 200265,
+    "mainSkillName": "雅虑适时",
+    "dismantleSkillIds": [
+      200267
+    ],
+    "policyName": "招抚蛮夷",
+    "policyDesc": "贼寇作乱改为派遣部队前往安抚贼寇，无需与贼寇发生战斗；完成贼寇作乱额外获得10000资源，500预备兵。",
+    "groupName": ""
+  },
+  {
+    "id": 100793,
+    "name": "陈到",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "禁卫",
+      "白毦兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 86.0,
+      "def": 70.0,
+      "int": 86.0,
+      "spd": 41.0,
+      "siege": 13.0
+    },
+    "grow": {
+      "atk": 2.36,
+      "def": 1.75,
+      "int": 1.2,
+      "spd": 0.74,
+      "siege": 1.12
+    },
+    "mainSkillId": 200268,
+    "mainSkillName": "忠克猛烈",
+    "dismantleSkillIds": [
+      200261
+    ],
+    "policyName": "统时选士",
+    "policyDesc": "每日首次派出部队练兵不消耗政令及体力；势力所有部队练兵时经验增加20000(+{0})，势力每完成一次练兵，后续练兵经验额外提高2000，可叠加10次",
+    "groupName": ""
+  },
+  {
+    "id": 100794,
+    "name": "荀彧",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 2,
+    "base": {
+      "atk": 42.0,
+      "def": 85.0,
+      "int": 99.0,
+      "spd": 46.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 0.53,
+      "def": 1.82,
+      "int": 2.55,
+      "spd": 0.48,
+      "siege": 1.48
+    },
+    "mainSkillId": 200269,
+    "mainSkillName": "举贤决机",
+    "dismantleSkillIds": [
+      200271
+    ],
+    "policyName": "扶义致才",
+    "policyDesc": "每有一个汉阵营武将施政，主城预备兵每小时恢复速度提升6.0%，每有一个魏阵营武将施政，主城所在部队征兵消耗木材、铁矿减少4.0%，当献帝施政时，税收额外提升3000",
+    "groupName": ""
+  },
+  {
+    "id": 100795,
+    "name": "献帝",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "禁卫",
+      "铁骑兵"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 38.0,
+      "def": 88.0,
+      "int": 80.0,
+      "spd": 77.0,
+      "siege": 5.0
+    },
+    "grow": {
+      "atk": 0.48,
+      "def": 1.37,
+      "int": 1.33,
+      "spd": 1.27,
+      "siege": 0.35
+    },
+    "mainSkillId": 200270,
+    "mainSkillName": "天子诏令",
+    "dismantleSkillIds": [
+      200271
+    ],
+    "policyName": "汉帝声威",
+    "policyDesc": "获得计略“四方勤王”，消耗3政令对城池使用，使其立即获得每小时预备兵恢复速度300%的预备兵，每天可使用2次",
+    "groupName": "汉朝皇族、献帝父子"
+  },
+  {
+    "id": 100796,
+    "name": "于禁",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 85.0,
+      "def": 90.0,
+      "int": 62.0,
+      "spd": 43.0,
+      "siege": 20.0
+    },
+    "grow": {
+      "atk": 2.0,
+      "def": 2.1,
+      "int": 0.8,
+      "spd": 0.58,
+      "siege": 1.4
+    },
+    "mainSkillId": 200272,
+    "mainSkillName": "当敌制决",
+    "dismantleSkillIds": [
+      200274
+    ],
+    "policyName": "筑堡坚垒",
+    "policyDesc": "令非冀州、兖州的军事设施建造所需时间降低5.0%；令冀州、兖州的军事设施建造所需时间降低20.0%，且军事设施建造时资源消耗降低10.0%",
+    "groupName": "五子良将"
+  },
+  {
+    "id": 100797,
+    "name": "胡芳",
+    "camp": "晋",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "长枪兵",
+      "禁卫"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 75.0,
+      "def": 70.0,
+      "int": 71.0,
+      "spd": 40.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 1.19,
+      "def": 1.23,
+      "int": 1.03,
+      "spd": 0.5,
+      "siege": 1.2
+    },
+    "mainSkillId": 200273,
+    "mainSkillName": "率尔方雅",
+    "dismantleSkillIds": [
+      200829
+    ],
+    "policyName": "摴蒲博戏",
+    "policyDesc": "每日12点获得摴蒲任务，需压注一定数量的同类资源或铜钱方可进行摴蒲；若在摴蒲中平局或获胜，则获得压注3.0倍的同类型资源或铜钱；若在摴蒲中落败，则获得0.5倍同类型资源或铜钱。摴蒲后获得的资源不可超出仓库上限，最多可投入200000除石料外的单项资源或18000铜钱。",
+    "groupName": ""
+  },
+  {
+    "id": 100799,
+    "name": "马谡",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 55.0,
+      "def": 88.0,
+      "int": 90.0,
+      "spd": 92.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 0.65,
+      "def": 1.19,
+      "int": 1.79,
+      "spd": 1.48,
+      "siege": 0.38
+    },
+    "mainSkillId": 200275,
+    "mainSkillName": "心战为上",
+    "dismantleSkillIds": [
+      200276
+    ],
+    "policyName": "用间伐谋",
+    "policyDesc": "令势力获得惑心计略，可消耗3点政令派遣部队出征目标地块。该部队在本次出征中至少战胜一支部队且获得的总武勋达到4000后，令最后到达该地块且在建筑外的五支敌方队伍士气下降10点，|惑心计略不可叠加|",
+    "groupName": ""
+  },
+  {
+    "id": 100800,
+    "name": "蒋琬",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 77.0,
+      "def": 92.0,
+      "int": 97.0,
+      "spd": 39.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 0.82,
+      "def": 1.53,
+      "int": 2.08,
+      "spd": 0.95,
+      "siege": 1.52
+    },
+    "mainSkillId": 200277,
+    "mainSkillName": "守静却敌",
+    "dismantleSkillIds": [
+      200276
+    ],
+    "policyName": "足食足兵",
+    "policyDesc": "势力的城池历史最大兵力每增加10000,则该城池设施产量提升5.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100801,
+    "name": "裴秀",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "长枪兵",
+      "禁卫"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 40.0,
+      "def": 82.0,
+      "int": 85.0,
+      "spd": 46.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 0.53,
+      "def": 1.45,
+      "int": 1.88,
+      "spd": 0.78,
+      "siege": 1.48
+    },
+    "mainSkillId": 200278,
+    "mainSkillName": "佐命晋武",
+    "dismantleSkillIds": [
+      200801
+    ],
+    "policyName": "禹贡地域图",
+    "policyDesc": "获得“制图”任务，每日$12$点选择指定州进行1次探查，每次探查可使势力税收增加200，至多叠加26次；每个州经过2次探查可绘制该州地图，并解锁对应州的特殊效果，首次解锁时立即激活该效果，仅可同时生效1个，更换效果需消耗1内政点。",
+    "groupName": ""
+  },
+  {
+    "id": 100802,
+    "name": "左慈",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 76.0,
+      "def": 75.0,
+      "int": 85.0,
+      "spd": 50.0,
+      "siege": 2.0
+    },
+    "grow": {
+      "atk": 1.46,
+      "def": 1.76,
+      "int": 1.69,
+      "spd": 1.49,
+      "siege": 0.33
+    },
+    "mainSkillId": 200279,
+    "mainSkillName": "奇门遁甲",
+    "dismantleSkillIds": [
+      200280
+    ],
+    "policyName": "六甲行厨",
+    "policyDesc": "使势力每次屯田，有60.0%几率从6种宝物强化材料中随机获得1个，使势力每次练兵，有60.0%几率获得500主城预备兵",
+    "groupName": ""
+  },
+  {
+    "id": 100803,
+    "name": "刘备",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "中军",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 73.0,
+      "def": 76.0,
+      "int": 70.0,
+      "spd": 36.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 1.32,
+      "def": 1.52,
+      "int": 1.18,
+      "spd": 0.83,
+      "siege": 1.48
+    },
+    "mainSkillId": 200286,
+    "mainSkillName": "知人待士",
+    "dismantleSkillIds": [
+      200289
+    ],
+    "policyName": "豪侠争附",
+    "policyDesc": "使势力进行士兵征召任务或贼寇作乱时，可额外获得300预备兵，施政后，每日首次进行士兵征召任务或贼寇作乱时，额外恢复武将所在部队内全部武将20点体力",
+    "groupName": "不忘初心、桃园结义"
+  },
+  {
+    "id": 100804,
+    "name": "曹操",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 76.0,
+      "def": 88.0,
+      "int": 72.0,
+      "spd": 78.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 1.48,
+      "def": 2.32,
+      "int": 1.38,
+      "spd": 1.16,
+      "siege": 0.33
+    },
+    "mainSkillId": 200287,
+    "mainSkillName": "举义诛暴",
+    "dismantleSkillIds": [
+      200289
+    ],
+    "policyName": "命世之才",
+    "policyDesc": "势力所属部队征兵时间降低3.0%，屯田获得资源收益提高10.0%",
+    "groupName": "不忘初心、行刺太师"
+  },
+  {
+    "id": 100805,
+    "name": "孙坚",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "弩兵",
+      "死士"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 84.0,
+      "def": 83.0,
+      "int": 62.0,
+      "spd": 56.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 1.72,
+      "def": 1.83,
+      "int": 0.72,
+      "spd": 1.18,
+      "siege": 1.38
+    },
+    "mainSkillId": 200288,
+    "mainSkillName": "勇挚刚毅",
+    "dismantleSkillIds": [
+      200289
+    ],
+    "policyName": "破虏治兵",
+    "policyDesc": "可担任军事设施参军，使军事设施内所有汉阵营、吴阵营武将征兵时间降低8.0%，征兵消耗铜钱降低25.0%，重伤时间缩短60秒",
+    "groupName": "不忘初心"
+  },
+  {
+    "id": 100806,
+    "name": "姜维",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "木牛流马"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 82.0,
+      "def": 84.0,
+      "int": 89.0,
+      "spd": 84.0,
+      "siege": 4.0
+    },
+    "grow": {
+      "atk": 1.66,
+      "def": 1.45,
+      "int": 1.97,
+      "spd": 1.25,
+      "siege": 0.45
+    },
+    "mainSkillId": 200290,
+    "mainSkillName": "九伐中原",
+    "dismantleSkillIds": [
+      200291
+    ],
+    "policyName": "倾财兴师",
+    "policyDesc": "主城中每有一支部队不在所属城池内，主城部队使用铜钱征兵的时间降低4.0%，铜钱消耗也提升10.0%，至多叠加5次",
+    "groupName": ""
+  },
+  {
+    "id": 100807,
+    "name": "司马懿",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "禁卫",
+      "白衣死士"
+    ],
+    "position": "中军",
+    "cost": 3.5,
+    "distance": 2,
+    "base": {
+      "atk": 85.0,
+      "def": 92.0,
+      "int": 108.0,
+      "spd": 37.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 1.01,
+      "def": 1.94,
+      "int": 2.87,
+      "spd": 0.54,
+      "siege": 1.42
+    },
+    "mainSkillId": 200282,
+    "mainSkillName": "其徐如林",
+    "dismantleSkillIds": [
+      200291
+    ],
+    "policyName": "荫士储锋",
+    "policyDesc": "获得“死士突袭”计略，消耗1点政令出征目标地块，行军速度提高100.0%，且首场战斗后立即恢复30.0%的伤兵。",
+    "groupName": "司马氏霸府"
+  },
+  {
+    "id": 100808,
+    "name": "孙权",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "弩兵",
+      "解烦兵"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 4,
+    "base": {
+      "atk": 75.0,
+      "def": 86.0,
+      "int": 92.0,
+      "spd": 59.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 0.78,
+      "def": 1.78,
+      "int": 2.26,
+      "spd": 0.87,
+      "siege": 0.7
+    },
+    "mainSkillId": 200283,
+    "mainSkillName": "自擅江表",
+    "dismantleSkillIds": [
+      200291
+    ],
+    "policyName": "理赋安边",
+    "policyDesc": "势力每使用1政令，获得800铜钱；势力每施政1个商业类政策，政令恢复速度提升5.0%，最多叠加6次。",
+    "groupName": "枭雄父子"
+  },
+  {
+    "id": 100810,
+    "name": "黄忠",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 4,
+    "base": {
+      "atk": 95.0,
+      "def": 86.0,
+      "int": 72.0,
+      "spd": 55.0,
+      "siege": 22.0
+    },
+    "grow": {
+      "atk": 2.51,
+      "def": 1.88,
+      "int": 0.56,
+      "spd": 0.88,
+      "siege": 1.02
+    },
+    "mainSkillId": 200292,
+    "mainSkillName": "万军取首",
+    "dismantleSkillIds": [
+      200280
+    ],
+    "policyName": "乘高推锋",
+    "policyDesc": "令我方在山脉旁边5格内的要塞和大型要塞耐久提升100.0，所属队伍行军速度提升40.0，所属部队攻城值提升30.0",
+    "groupName": "老当益壮、五虎上将"
+  },
+  {
+    "id": 100811,
+    "name": "司马徽",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "长枪兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 55.0,
+      "def": 83.0,
+      "int": 93.0,
+      "spd": 45.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 0.64,
+      "def": 1.7,
+      "int": 2.25,
+      "spd": 0.6,
+      "siege": 0.9
+    },
+    "mainSkillId": 200294,
+    "mainSkillName": "徽言龙凤",
+    "dismantleSkillIds": [
+      200274
+    ],
+    "policyName": "躬耕乐道",
+    "policyDesc": "可担任主城或分城参军，令该城池补给范围内的采垦场产量提升效果额外提升20.0%",
+    "groupName": ""
+  },
+  {
+    "id": 100812,
+    "name": "冯嫽",
+    "camp": "汉",
+    "sex": "女",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "禁卫",
+      "轻骑兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 50.0,
+      "def": 86.0,
+      "int": 82.0,
+      "spd": 86.0,
+      "siege": 12.0
+    },
+    "grow": {
+      "atk": 0.73,
+      "def": 1.46,
+      "int": 1.72,
+      "spd": 1.52,
+      "siege": 0.79
+    },
+    "mainSkillId": 200295,
+    "mainSkillName": "锦车持节",
+    "dismantleSkillIds": [
+      200964
+    ],
+    "policyName": "西域珍宝",
+    "policyDesc": "市井内新增一个固定商品，可用500铜钱购买一件|西域珍宝|，每日可购买3次，购买后可获得包括四项资源、宝物材料、预备兵、战法经验、政令等商品之一，随着政策等级的提升，获得的商品数量也将随之增加",
+    "groupName": ""
+  },
+  {
+    "id": 100814,
+    "name": "刘徽",
+    "camp": "晋",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 50.0,
+      "def": 85.0,
+      "int": 95.0,
+      "spd": 55.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 0.66,
+      "def": 1.65,
+      "int": 2.18,
+      "spd": 0.88,
+      "siege": 0.8
+    },
+    "mainSkillId": 200296,
+    "mainSkillName": "敛微穷极",
+    "dismantleSkillIds": [
+      200850
+    ],
+    "policyName": "锱铢无耗",
+    "policyDesc": "施政后，每日交易的前500000.0资源，交易比率提升至100%(不与城池交易比率叠加）",
+    "groupName": ""
+  },
+  {
+    "id": 100815,
+    "name": "孟获",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "蛮兵",
+      "藤甲兵"
+    ],
+    "position": "前锋",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 92.0,
+      "def": 93.0,
+      "int": 55.0,
+      "spd": 45.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 1.95,
+      "def": 1.85,
+      "int": 0.7,
+      "spd": 0.61,
+      "siege": 1.3
+    },
+    "mainSkillId": 200297,
+    "mainSkillName": "蛮王御众",
+    "dismantleSkillIds": [
+      200299
+    ],
+    "policyName": "百折不回",
+    "policyDesc": "令群阵营武将所在部队单次出征战斗后恢复10.0%伤兵；该部队每在连续战斗中获得一次胜利，该回复比例提升5.0%，最多叠加2次。部队返回归属点后，其伤兵恢复比例重置",
+    "groupName": "南蛮王者"
+  },
+  {
+    "id": 100840,
+    "name": "许褚",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "前锋",
+    "cost": 3.5,
+    "distance": 2,
+    "base": {
+      "atk": 97.0,
+      "def": 88.0,
+      "int": 53.0,
+      "spd": 51.0,
+      "siege": 17.0
+    },
+    "grow": {
+      "atk": 2.2,
+      "def": 1.95,
+      "int": 0.48,
+      "spd": 0.46,
+      "siege": 1.2
+    },
+    "mainSkillId": 200300,
+    "mainSkillName": "裸衣鏖战",
+    "dismantleSkillIds": [
+      200301
+    ],
+    "policyName": "警戒护主",
+    "policyDesc": "担任军事设施参军并获得警戒护主计略；消耗3政令，令该军事设施视野提升4，持续1800.0秒",
+    "groupName": ""
+  },
+  {
+    "id": 100841,
+    "name": "刘秀",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "铁骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 89.0,
+      "def": 80.0,
+      "int": 95.0,
+      "spd": 92.0,
+      "siege": 6.0
+    },
+    "grow": {
+      "atk": 1.65,
+      "def": 1.87,
+      "int": 2.35,
+      "spd": 1.38,
+      "siege": 0.4
+    },
+    "mainSkillId": 200302,
+    "mainSkillName": "光武中兴",
+    "dismantleSkillIds": [
+      200301
+    ],
+    "policyName": "轻徭薄赋",
+    "policyDesc": "以降低500.0税收为代价，令势力木材、铁矿、石料产量提升4000.0，主城预备兵每小时恢复数量提升100.0",
+    "groupName": ""
+  },
+  {
+    "id": 102001,
+    "name": "赵云",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "长枪兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 3.5,
+    "distance": 3,
+    "base": {
+      "atk": 101.0,
+      "def": 92.0,
+      "int": 78.0,
+      "spd": 65.0,
+      "siege": 13.0
+    },
+    "grow": {
+      "atk": 2.27,
+      "def": 2.23,
+      "int": 1.12,
+      "spd": 1.14,
+      "siege": 1.38
+    },
+    "mainSkillId": 200704,
+    "mainSkillName": "银龙孤胆",
+    "dismantleSkillIds": [
+      200644
+    ],
+    "policyName": "治军严整",
+    "policyDesc": "可担任戍城参军，对该城池所有待命的40级以下武将进行操演，令其每5分钟共获得3000点武将经验，所获得的武将经验平均分配，每有1个蜀阵营待命武将，则总经验额外增加600点",
+    "groupName": "五虎上将"
+  },
+  {
+    "id": 102002,
+    "name": "夏侯渊",
+    "camp": "魏",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "轻骑兵",
+      "弓骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 3,
+    "base": {
+      "atk": 91.0,
+      "def": 90.0,
+      "int": 66.0,
+      "spd": 100.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 2.0,
+      "def": 1.85,
+      "int": 0.76,
+      "spd": 2.04,
+      "siege": 0.69
+    },
+    "mainSkillId": 200705,
+    "mainSkillName": "定军绝战",
+    "dismantleSkillIds": [
+      200233
+    ],
+    "policyName": "一马当先",
+    "policyDesc": "可担任戍城参军，令所属部队骑兵武将行军速度提高40.0",
+    "groupName": "魏武强将"
+  },
+  {
+    "id": 102003,
+    "name": "太史慈",
+    "camp": "吴",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "弩兵",
+      "弓骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 5,
+    "base": {
+      "atk": 98.0,
+      "def": 89.0,
+      "int": 67.0,
+      "spd": 65.0,
+      "siege": 8.0
+    },
+    "grow": {
+      "atk": 1.98,
+      "def": 1.8,
+      "int": 0.62,
+      "spd": 1.05,
+      "siege": 0.57
+    },
+    "mainSkillId": 200706,
+    "mainSkillName": "方阵掩杀",
+    "dismantleSkillIds": [
+      200658
+    ],
+    "policyName": "弓马娴熟",
+    "policyDesc": "可担任主城或戍城参军，令所属部队练兵经验增加20000，弓兵武将额外增加10000",
+    "groupName": ""
+  },
+  {
+    "id": 102004,
+    "name": "卢植",
+    "camp": "汉",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "禁卫",
+      "重骑兵"
+    ],
+    "position": "前锋",
+    "cost": 2.5,
+    "distance": 1,
+    "base": {
+      "atk": 108.0,
+      "def": 132.0,
+      "int": 123.0,
+      "spd": 89.0,
+      "siege": 7.0
+    },
+    "grow": {
+      "atk": 0.75,
+      "def": 1.32,
+      "int": 0.82,
+      "spd": 1.53,
+      "siege": 0.67
+    },
+    "mainSkillId": 200707,
+    "mainSkillName": "中郎尽瘁",
+    "dismantleSkillIds": [
+      200644
+    ],
+    "policyName": "国之桢干",
+    "policyDesc": "可担任戍城参军，令所属部队与补给范围内领地守军战斗时获得经验提高20.0%，汉阵营武将额外获得4000经验",
+    "groupName": "末路尽忠"
+  },
+  {
+    "id": 102005,
+    "name": "甄洛",
+    "camp": "群",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "中军",
+    "cost": 2.0,
+    "distance": 3,
+    "base": {
+      "atk": 65.0,
+      "def": 75.0,
+      "int": 90.0,
+      "spd": 42.0,
+      "siege": 10.0
+    },
+    "grow": {
+      "atk": 1.31,
+      "def": 1.29,
+      "int": 0.88,
+      "spd": 0.85,
+      "siege": 0.94
+    },
+    "mainSkillId": 200708,
+    "mainSkillName": "幽兰洛神",
+    "dismantleSkillIds": [
+      200659
+    ],
+    "policyName": "济寒赈贫",
+    "policyDesc": "可担任主城或分城参军，令该城池资源产量提高30.0%，但税收降低20.0%",
+    "groupName": ""
+  },
+  {
+    "id": 102011,
+    "name": "蔡文姬",
+    "camp": "汉",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 2,
+    "base": {
+      "atk": 61.0,
+      "def": 82.0,
+      "int": 90.0,
+      "spd": 45.0,
+      "siege": 16.0
+    },
+    "grow": {
+      "atk": 0.89,
+      "def": 0.99,
+      "int": 1.53,
+      "spd": 0.54,
+      "siege": 1.14
+    },
+    "mainSkillId": 200004,
+    "mainSkillName": "胡笳离愁",
+    "dismantleSkillIds": [
+      200622
+    ],
+    "policyName": "作金石声",
+    "policyDesc": "令势力铁矿产量提高4800，部队位于城池待命时，体力恢复速度提高10.0%",
+    "groupName": ""
+  },
+  {
+    "id": 102012,
+    "name": "姜维",
+    "camp": "蜀",
+    "sex": "男",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "弩兵"
+    ],
+    "position": "前锋",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 92.0,
+      "def": 89.0,
+      "int": 91.0,
+      "spd": 61.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 1.61,
+      "def": 1.68,
+      "int": 1.21,
+      "spd": 0.82,
+      "siege": 0.65
+    },
+    "mainSkillId": 200072,
+    "mainSkillName": "列营守险",
+    "dismantleSkillIds": [
+      200198
+    ],
+    "policyName": "武侯遗志",
+    "policyDesc": "可担任主城、分城或戍城参军，令该城池视野增加2，同时预警时间增加600秒，城区耐久上限提高300",
+    "groupName": ""
+  },
+  {
+    "id": 102014,
+    "name": "张角",
+    "camp": "群",
+    "sex": "男",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "死士",
+      "轻骑兵"
+    ],
+    "position": "大营",
+    "cost": 3.0,
+    "distance": 2,
+    "base": {
+      "atk": 21.0,
+      "def": 67.0,
+      "int": 93.0,
+      "spd": 85.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 0.32,
+      "def": 1.01,
+      "int": 2.36,
+      "spd": 1.72,
+      "siege": 0.27
+    },
+    "mainSkillId": 200008,
+    "mainSkillName": "黄天当立",
+    "dismantleSkillIds": [
+      200220
+    ],
+    "policyName": "太平要术",
+    "policyDesc": "令势力群阵营武将征兵时间降低7.5%，处于灾害范围内时额外降低7.5%",
+    "groupName": "苍天已死"
+  },
+  {
+    "id": 102015,
+    "name": "孙尚香",
+    "camp": "蜀",
+    "sex": "女",
+    "baseTroop": "弓",
+    "troopAvailable": [
+      "长弓兵",
+      "死士"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 4,
+    "base": {
+      "atk": 90.0,
+      "def": 77.0,
+      "int": 62.0,
+      "spd": 59.0,
+      "siege": 9.0
+    },
+    "grow": {
+      "atk": 1.7,
+      "def": 1.35,
+      "int": 0.57,
+      "spd": 0.79,
+      "siege": 0.72
+    },
+    "mainSkillId": 200035,
+    "mainSkillName": "枭姬",
+    "dismantleSkillIds": [
+      200220
+    ],
+    "policyName": "灵泽膏润",
+    "policyDesc": "令势力粮草产量提高4800，部队征兵粮草消耗降低5.0%",
+    "groupName": "惧内"
+  },
+  {
+    "id": 102016,
+    "name": "祝融夫人",
+    "camp": "蜀",
+    "sex": "女",
+    "baseTroop": "骑",
+    "troopAvailable": [
+      "蛮兵",
+      "轻骑兵"
+    ],
+    "position": "大营",
+    "cost": 2.5,
+    "distance": 3,
+    "base": {
+      "atk": 88.0,
+      "def": 81.0,
+      "int": 30.0,
+      "spd": 73.0,
+      "siege": 3.0
+    },
+    "grow": {
+      "atk": 1.91,
+      "def": 1.24,
+      "int": 0.32,
+      "spd": 1.01,
+      "siege": 0.25
+    },
+    "mainSkillId": 200730,
+    "mainSkillName": "火兽冲锋",
+    "dismantleSkillIds": [
+      200731
+    ],
+    "policyName": "同协归蜀",
+    "policyDesc": "令势力所有部队中，象兵、蛮兵、藤甲兵武将体力恢复速度提高40.0%",
+    "groupName": "南蛮王者、惧内"
+  },
+  {
+    "id": 102017,
+    "name": "周姬",
+    "camp": "吴",
+    "sex": "女",
+    "baseTroop": "步",
+    "troopAvailable": [
+      "重步兵",
+      "禁卫"
+    ],
+    "position": "大营",
+    "cost": 2.0,
+    "distance": 3,
+    "base": {
+      "atk": 25.0,
+      "def": 49.0,
+      "int": 80.0,
+      "spd": 35.0,
+      "siege": 15.0
+    },
+    "grow": {
+      "atk": 0.3,
+      "def": 0.99,
+      "int": 1.62,
+      "spd": 0.47,
+      "siege": 1.2
+    },
+    "mainSkillId": 200032,
+    "mainSkillName": "复誓业火",
+    "dismantleSkillIds": [
+      200687
+    ],
+    "policyName": "食租衣税",
+    "policyDesc": "令势力税收提高4800",
+    "groupName": ""
+  }
+]

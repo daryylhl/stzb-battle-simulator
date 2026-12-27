@@ -1,0 +1,456 @@
+{
+  "schemaVersion": "1.0.0",
+  "designPrinciples": [
+    "单一事实来源：每个数值只在 Catalog 或 Instance 中定义一次，派生值由 Compiler 产出",
+    "四类效果（战法/兵种特性/宝物/规则）统一为 EffectSpec，共用一套 op 分发表",
+    "只读目录与用户配置分离，Override 以 JSON 路径打补丁并带 revision",
+    "编译快照不可变，战斗运行时只依赖快照，战报与统计由同一事件流派生"
+  ],
+  "entities": {
+    "HeroDef": {
+      "layer": "Catalog",
+      "primaryKey": "id",
+      "count": "176 SR",
+      "fields": {
+        "id": "int",
+        "name": "str",
+        "camp": "str",
+        "sex": "男|女",
+        "baseTroop": "str",
+        "troopAvailable": "str[]",
+        "position": "str",
+        "cost": "float",
+        "distance": "int",
+        "base": "{atk,def,int,spd,siege}",
+        "grow": "{atk,def,int,spd,siege}",
+        "mainSkillId": "int?",
+        "mainSkillName": "str?",
+        "dismantleSkillIds": "int[]",
+        "policyName": "str",
+        "policyDesc": "str"
+      },
+      "invariants": [
+        "troopAvailable 必须全部属于官方可转兵种表",
+        "内政政策不进入战斗效果管线"
+      ],
+      "source": "hero_extra.json (quality=4-SR)"
+    },
+    "SkillDef": {
+      "layer": "Catalog",
+      "primaryKey": "id",
+      "count": "153",
+      "fields": {
+        "id": "int",
+        "name": "str",
+        "type": "被动|指挥|主动|追击",
+        "quality": "S|A|B",
+        "category": "str",
+        "probability": "str",
+        "rate": "float",
+        "targetType": "str",
+        "targetCount": "int",
+        "distance": "int?",
+        "soldierType": "str?",
+        "descLevel1": "str",
+        "descLevel10": "str",
+        "damageRate1": "float",
+        "damageRate10": "float",
+        "phase": "str",
+        "impact": "str",
+        "note": "str",
+        "tags": "str[]",
+        "dismantle": "str[]",
+        "effects": "EffectSpec[]",
+        "effectsCalibrated": "bool"
+      },
+      "invariants": [
+        "effects[].op 必须属于 effectSpec.ops",
+        "备注由 type/desc/effect 派生，手工校准写入 Override"
+      ],
+      "source": "skill_extra.json + battle.parse_effects 基线"
+    },
+    "TroopDef": {
+      "layer": "Catalog",
+      "primaryKey": "name",
+      "count": "24 (3 基础 + 21 高级)",
+      "fields": {
+        "name": "str",
+        "branch": "步|骑|弓",
+        "advanced": "bool",
+        "baseTroop": "str?",
+        "attackDistanceMod": "int",
+        "exclusive": "{name,desc}[]",
+        "combos": "str[][]",
+        "comboCount": "int"
+      },
+      "invariants": [
+        "高级兵种 combos = 本兵系 5 项通用特性取 2 的穷举，共 10 种",
+        "210 条搭配由 TroopDef 派生，不单独手填"
+      ],
+      "source": "engine.TROOP_BRANCH / EXCLUSIVE_TRAITS"
+    },
+    "TraitDef": {
+      "layer": "Catalog",
+      "primaryKey": "name",
+      "count": "15 通用 + 专属",
+      "fields": {
+        "name": "str",
+        "branch": "步|骑|弓?",
+        "troop": "str?",
+        "desc": "str",
+        "effects": "EffectSpec[]"
+      },
+      "invariants": [
+        "「地利」等官方数值只在此定义一次",
+        "cond 仅允许 rounds/sources/kinds/vs_branch/vs_pos/defender/max_hp"
+      ],
+      "source": "engine.COMMON_TRAITS / EXCLUSIVE_EFFECTS"
+    },
+    "TreasureDef": {
+      "layer": "Catalog",
+      "primaryKey": "id",
+      "count": "42 稀世",
+      "fields": {
+        "id": "int",
+        "name": "str",
+        "quality": "稀世",
+        "type": "str",
+        "featureGroup": "int",
+        "baseSkillName": "str[]",
+        "baseSkillDesc": "str[]",
+        "desc": "str",
+        "obtain": "str",
+        "condition": "str",
+        "forges": "ForgeSpec[]"
+      },
+      "invariants": [
+        "锻造词条含波动区间 low/high 与模板 template",
+        "不存用户强化的具体数值"
+      ],
+      "source": "gear_id.json + gear_feature_extra.json"
+    },
+    "RuleDef": {
+      "layer": "Catalog",
+      "primaryKey": "version",
+      "count": "1",
+      "fields": {
+        "maxRound": 8,
+        "defaultTroops": 10000,
+        "cityAttrBonus": 20,
+        "moraleBase": 110,
+        "dmgScale": 1.68,
+        "troopsPow": 0.8,
+        "attrScale": 400.0,
+        "attrMin": 0.4,
+        "attrMax": 1.8,
+        "dmgFloor": 0.1,
+        "counter": "{兵系对:减伤}",
+        "campBonus": "{2人/3人基数+点将台系数}",
+        "branchBonusAttrs": "{步:[atk,def],骑:[atk,spd],弓:[def,spd]}",
+        "distanceRule": "我方大营↔敌方大营=5；前锋↔前锋=1；阵亡后该方整体-1",
+        "prepTimeline": "5.1~5.8",
+        "actionOrder": "先手→速度→固定序",
+        "skillOrder": "被动/指挥/主动/普攻/追击"
+      },
+      "invariants": [
+        "全部全局数值常量唯一出处，引擎与前端均不得重复定义"
+      ],
+      "source": "engine.py / battle.py 常量"
+    },
+    "Team": {
+      "layer": "Instance",
+      "primaryKey": "id",
+      "count": "用户定义",
+      "fields": {
+        "id": "int",
+        "name": "str",
+        "commandLevel": "1..10",
+        "morale": "int",
+        "slots": "Slot[3]"
+      },
+      "invariants": [
+        "COST ≤ 10",
+        "同阵容三武将不重名",
+        "兵种必须在武将官转列表内",
+        "不存储 totalCost / warnings 等派生字段"
+      ],
+      "source": "data/teams.json"
+    },
+    "Slot": {
+      "layer": "Instance",
+      "primaryKey": "position",
+      "count": "3 / Team",
+      "fields": {
+        "position": "前锋|中军|大营",
+        "heroId": "int",
+        "level": "1..50",
+        "advance": "0..5",
+        "alloc": "{atk,def,int,spd}",
+        "troop": "str",
+        "troopTraits": "str[2]",
+        "skills": "int[2]",
+        "treasureUid": "str?",
+        "troops": "int"
+      },
+      "invariants": [
+        "alloc 总和 ≤ attr_point_limit(level, advance, sex)",
+        "troopTraits 必须属于所选兵种所属兵系的 5 项通用特性"
+      ],
+      "source": "teams.json[].slots"
+    },
+    "TreasureInstance": {
+      "layer": "Instance",
+      "primaryKey": "uid",
+      "count": "用户定义",
+      "fields": {
+        "uid": "tid-N",
+        "id": "int",
+        "forge": "str?",
+        "forgeValue": "float?",
+        "enhance": "[int,int]"
+      },
+      "invariants": [
+        "同一 tid 可无限新增实例",
+        "Slot.treasureUid 必须引用存在的 uid"
+      ],
+      "source": "data/treasure_config.json"
+    },
+    "Override": {
+      "layer": "Calibration",
+      "primaryKey": "entityId+path",
+      "count": "按需",
+      "fields": {
+        "entityType": "SkillDef|TraitDef|TreasureDef|RuleDef",
+        "entityId": "str|int",
+        "path": "JSON路径，如 effects[0].params.rate",
+        "value": "any",
+        "reason": "str?",
+        "revision": "int"
+      },
+      "invariants": [
+        "只覆盖指定路径，不替换整份目录",
+        "revision 变更即失效编译缓存并热重载"
+      ],
+      "source": "data/overrides.json（P1 引入）"
+    },
+    "CompiledSlot": {
+      "layer": "Compiled",
+      "primaryKey": "slotIndex",
+      "count": "3 / CompiledTeam",
+      "fields": {
+        "heroId": "int",
+        "camp": "str",
+        "branch": "str",
+        "troop": "str",
+        "panel": "{atk,def,int,spd}",
+        "final": "{atk,def,int,spd}",
+        "breakdown": "{panel,campRate,troopRate,treasureFixed,treasureRate,city,traits}",
+        "attackDistance": "int",
+        "effects": "CompiledEffect[]",
+        "skills": "CompiledSkill[]",
+        "treasure": "CompiledTreasure?"
+      },
+      "invariants": [
+        "前后端共用同一编译器",
+        "不可变；一次战斗只 clone 数值状态"
+      ],
+      "source": "Compiler(Slot, Catalog, Overrides)"
+    },
+    "CompiledPlan": {
+      "layer": "Compiled",
+      "primaryKey": "hash",
+      "count": "1 / 对战",
+      "fields": {
+        "teamA": "CompiledSlot[3]",
+        "teamB": "CompiledSlot[3]",
+        "commandLevelA": "int",
+        "commandLevelB": "int",
+        "moraleA": "int",
+        "moraleB": "int",
+        "prepSteps": "PrepStep[]",
+        "revision": "str"
+      },
+      "invariants": [
+        "战前 5.1~5.8 明细与四维拆解唯一来源",
+        "按 revision 缓存"
+      ],
+      "source": "Compiler(TeamA, TeamB, Catalog)"
+    },
+    "Fighter": {
+      "layer": "Runtime",
+      "primaryKey": "side+position",
+      "count": "6 / Battle",
+      "fields": {
+        "plan": "CompiledSlot",
+        "troops": "float",
+        "maxTroops": "int",
+        "slot": "EffectStack",
+        "triggers": "{trigger:CompiledEffect[]}"
+      },
+      "invariants": [
+        "不直接引用 Catalog，只执行编译后的效果"
+      ],
+      "source": "CompiledPlan"
+    },
+    "EffectStack": {
+      "layer": "Runtime",
+      "primaryKey": "fighter",
+      "count": "6 / Battle",
+      "fields": {
+        "attr": "float[4]",
+        "outMod": "float",
+        "inMod": "float",
+        "outRate": "float",
+        "states": "{state:(ttl,sourceId)}",
+        "controls": "{control:(ttl,sourceId)}",
+        "dots": "DotInstance[]"
+      },
+      "invariants": [
+        "定长槽位，叠加/到期 O(1)",
+        "每项携带来源战法/特性 id"
+      ],
+      "source": "Fighter"
+    },
+    "BattleEvent": {
+      "layer": "Output",
+      "primaryKey": "seq",
+      "count": "每场动态",
+      "fields": {
+        "seq": "int",
+        "round": "int",
+        "stage": "str",
+        "text": "str",
+        "damage": "int",
+        "hpAfter": "int",
+        "sourceId": "str?",
+        "effectIndex": "int?",
+        "paramsSnapshot": "object?",
+        "calcNote": "str?"
+      },
+      "invariants": [
+        "战报、武将统计、战法统计均由同一事件流派生"
+      ],
+      "source": "BattleState"
+    },
+    "BattleReport": {
+      "layer": "Output",
+      "primaryKey": "seed",
+      "count": "1 / 单次对战",
+      "fields": {
+        "winner": "A|B|draw",
+        "endRound": "int",
+        "prep": "object",
+        "events": "BattleEvent[]",
+        "rows": "HeroStat[]",
+        "skillStats": "SkillStat[]",
+        "summary": "object"
+      },
+      "invariants": [
+        "同 seed + 同 CompiledPlan 必须逐行可复现"
+      ],
+      "source": "BattleState"
+    }
+  },
+  "effectSpec": {
+    "shape": {
+      "op": "str",
+      "params": "object",
+      "trigger": "trigger",
+      "cond": "cond?",
+      "target": "target",
+      "duration": "int?",
+      "stack": "max|add|replace|refresh",
+      "source": "sourceRef"
+    },
+    "ops": [
+      "Damage",
+      "Dot",
+      "Heal",
+      "AttrMod",
+      "OutDmgMod",
+      "InDmgMod",
+      "CastRateMod",
+      "State",
+      "Control",
+      "Guard",
+      "Dodge",
+      "Split",
+      "Counter",
+      "Ignore",
+      "PrepareMod",
+      "ExtraAction",
+      "NoActive",
+      "CastMod",
+      "InvokeSkill",
+      "SubstituteDamage",
+      "SkillInstanceMod",
+      "Dispel",
+      "MoraleMod"
+    ],
+    "triggers": [
+      "battleStart",
+      "commandPhase",
+      "roundStart",
+      "turnAction",
+      "beforeAction",
+      "afterCommanderAction",
+      "afterNormalAttack",
+      "onNormalAttack",
+      "onDamageTaken",
+      "onDeath",
+      "passive",
+      "onAttrUp",
+      "onAttrDown",
+      "onSelfAction",
+      "onEnemyDamagedAfterAct",
+      "onEvent"
+    ],
+    "targets": [
+      "self",
+      "allySingle",
+      "allyGroup",
+      "allyAll",
+      "allyAdjacent",
+      "friendlySingle",
+      "friendlyGroup",
+      "friendlyAll",
+      "enemySingle",
+      "enemyGroup",
+      "enemyAll",
+      "enemyAdjacent",
+      "enemyHighestTroops",
+      "randomEnemy",
+      "mixedGroup",
+      "mixedAll",
+      "anySingle",
+      "attackTarget",
+      "enemy",
+      "enemyLowestAttr",
+      "friendlyHighestAttr",
+      "eventTarget",
+      "allyLowestHp",
+      "allyHighestAttr"
+    ],
+    "condKeys": [
+      "rounds",
+      "sources",
+      "kinds",
+      "vs_branch",
+      "vsBranch",
+      "vs_pos",
+      "vsPos",
+      "defender",
+      "max_hp",
+      "maxHp",
+      "self_state",
+      "target_state",
+      "firstPerRound",
+      "firstNormal"
+    ],
+    "sourceRef": {
+      "entityType": "SkillDef|TraitDef|TreasureDef|RuleDef",
+      "entityId": "int|str",
+      "index": "int"
+    }
+  }
+}

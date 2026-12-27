@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceHashes": {
+    "hero_extra.json": "f70595c1dc818570",
+    "skill_extra.json": "00a332bb32478f0f",
+    "gear_id.json": "c077f7f91bf457db",
+    "gear_feature_extra.json": "7eadae41e847360f",
+    "troop_traits.json": "d3ddb460c41de459",
+    "treasure_config.json": "9ebe45217e84aeb4",
+    "teams.json": "3644ebdcb5f55c7b"
+  },
+  "counts": {
+    "heroes.json": 170,
+    "skills.json": 323,
+    "troops.json": 24,
+    "traits.json": 1,
+    "treasures.json": 42,
+    "rules.json": 1
+  },
+  "scope": {
+    "positioning": "5★武将离线对战模拟器",
+    "heroes": "仅收录官网 4-SR（5★）武将 176 名；4★/3★武将及其拆解来源不在库内",
+    "skills": "收录全部 S/A/B 可学/可拆战法 + 全部 5★武将关联战法（主战法/可拆战法）；官网 skill_extra.json 648 条全量保留于 SQLite catalog_skill，目录 skills.json 仅含库内条目",
+    "treasures": "仅收录官网「稀世」品质宝物 42 件；官网「精品」「罕俦」两品阶不在库内（126 条 = 42 组 × 三品阶）",
+    "troops": "24 个兵种（含 21 个高级兵种 × 10 搭配 = 210 条通用特性组合）",
+    "armyGroups": "官网 army_extra.json 全部 42 组称号组合",
+    "season": "以 2025-06-25 战斗平衡性调整与 2026-03-25《烽火无疆》军备公告为基准"
+  }
+}

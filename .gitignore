@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.pyo
+engine/data/*.sqlite3-wal
+engine/data/*.sqlite3-shm

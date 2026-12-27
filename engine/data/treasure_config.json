@@ -1,0 +1,114 @@
+{
+  "items": [
+    {
+      "forge": "骁锐",
+      "forgeValue": 8.0,
+      "enhance": [
+        5,
+        5
+      ],
+      "id": 1003,
+      "uid": "1003-1"
+    },
+    {
+      "forge": "灵动",
+      "forgeValue": 12.0,
+      "enhance": [
+        5,
+        5
+      ],
+      "id": 1027,
+      "uid": "1027-1"
+    },
+    {
+      "forge": "骁锐",
+      "forgeValue": 7.0,
+      "enhance": [
+        5,
+        5
+      ],
+      "id": 1102,
+      "uid": "1102-1"
+    },
+    {
+      "uid": "1003-2",
+      "id": 1003,
+      "forge": "英勇",
+      "forgeValue": 7.0,
+      "enhance": [
+        10,
+        0
+      ]
+    },
+    {
+      "uid": "1027-2",
+      "id": 1027,
+      "forge": "灵动",
+      "forgeValue": 20.0,
+      "enhance": [
+        5,
+        5
+      ]
+    },
+    {
+      "uid": "1003-9",
+      "id": 1003,
+      "forge": "英勇",
+      "forgeValue": 8.0,
+      "enhance": [
+        5,
+        5
+      ]
+    },
+    {
+      "uid": "1048-9",
+      "id": 1048,
+      "forge": "机敏",
+      "forgeValue": 3.0,
+      "enhance": [
+        5,
+        5
+      ]
+    },
+    {
+      "uid": "1048-10",
+      "id": 1048,
+      "forge": "仁心",
+      "forgeValue": 6.0,
+      "enhance": [
+        5,
+        5
+      ]
+    },
+    {
+      "uid": "1021-9",
+      "id": 1021,
+      "forge": "破敌",
+      "forgeValue": 11.0,
+      "enhance": [
+        5,
+        5
+      ]
+    },
+    {
+      "uid": "1102-9",
+      "id": 1102,
+      "forge": "骁锐",
+      "forgeValue": 7.0,
+      "enhance": [
+        5,
+        5
+      ]
+    },
+    {
+      "uid": "1027-9",
+      "id": 1027,
+      "forge": "灵动",
+      "forgeValue": 12.0,
+      "enhance": [
+        5,
+        5
+      ]
+    }
+  ]
+}

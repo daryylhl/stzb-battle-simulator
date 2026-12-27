@@ -1,0 +1,5082 @@
+{
+  "version": "6",
+  "stage": "阶段二第三类起 + 阈值公式 46 条复合效果拆分（独立人工效果行）",
+  "note": "行字段遵循 catalog_effect 表结构；cond 使用 EffectSpec.condKeys，新增机制参数放在 params。重导 catalog_effect 时 provenance=manual 行优先保留。 目标类型按用户确认口径（我军含自身/友军不含自身/敌我群体与全体/敌友单体/攻击目标）逐行校准。 4条混合阵营战法（200283/200269/200242/200273）按官网逐条拆分为独立 EffectSpec 行。 按「增益对己方/减益对敌方」规则全量排查，修正24处阵营/操作方向理解错误。 修正疲兵沮意燃烧错挂我军群体的方向错误。；另含 22 条 provenance=rule 句式规则校准行（从 20261226g 静态包恢复为可复现源）；42条单轨升格行已按网易官网skill_extra.json满级描述与语义总表逐条校准",
+  "rows": [
+    {
+      "source_type": "SkillDef",
+      "source_id": "200034",
+      "seq": 1,
+      "op": "State",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "state": "先手",
+        "calibrationNote": "战斗中可以优先行动"
+      },
+      "origin_text": "在战斗中可以优先行动，攻击类主动战法发动率提升20.0%，进行攻击时有30.0%的几率使本次攻击伤害提高50.0%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200034",
+      "seq": 2,
+      "op": "CastRateMod",
+      "trigger": "passive",
+      "cond": {
+        "sources": [
+          "主动战法"
+        ],
+        "kinds": [
+          "攻击"
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "value": 20.0,
+        "isRate": true,
+        "sources": [
+          "主动战法"
+        ],
+        "kinds": [
+          "攻击"
+        ]
+      },
+      "origin_text": "攻击类主动战法发动率提升20.0%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200034",
+      "seq": 3,
+      "op": "OutDmgMod",
+      "trigger": "onNormalAttack",
+      "cond": {
+        "kinds": [
+          "攻击"
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "value": 50.0,
+        "isRate": true,
+        "prob": 0.3,
+        "kinds": [
+          "攻击"
+        ],
+        "onEvent": "normalAttack",
+        "once": true
+      },
+      "origin_text": "进行攻击时有30.0%的几率使本次攻击伤害提高50.0%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200646",
+      "seq": 1,
+      "op": "State",
+      "trigger": "battleStart",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "state": "先手",
+        "calibrationNote": "战斗中能够优先行动"
+      },
+      "origin_text": "战斗中能够优先行动，第3回合开始，当普通攻击命中目标后将有40.0%的几率使其混乱，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200646",
+      "seq": 2,
+      "op": "Control",
+      "trigger": "afterNormalAttack",
+      "cond": {
+        "rounds": [
+          3,
+          8
+        ]
+      },
+      "target": "enemySingle",
+      "duration": 1,
+      "stack": "max",
+      "params": {
+        "control": "混乱",
+        "prob": 0.4,
+        "onEvent": "normalAttackHit"
+      },
+      "origin_text": "第3回合开始，当普通攻击命中目标后将有40.0%的几率使其混乱，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200955",
+      "seq": 1,
+      "op": "CastRateMod",
+      "trigger": "turnAction",
+      "cond": {
+        "sources": [
+          "追击战法"
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 1,
+      "stack": "max",
+      "params": {
+        "value": 100.0,
+        "isRate": true,
+        "sources": [
+          "追击战法"
+        ]
+      },
+      "origin_text": "使我军群体追击战法发动率提升100.0%，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200955",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {
+        "sources": [
+          "追击战法"
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "value": 40.0,
+        "isRate": true,
+        "intScale": true,
+        "scaleAttr": "speed",
+        "sources": [
+          "追击战法"
+        ]
+      },
+      "origin_text": "追击战法伤害提升40.0%（受速度属性影响），持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200967",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "afterCommanderAction",
+      "cond": {
+        "vs_pos": [
+          "前锋",
+          "中军"
+        ],
+        "sources": [
+          "主动战法",
+          "追击战法"
+        ]
+      },
+      "target": "allyGroup",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": 40.0,
+        "isRate": true,
+        "sources": [
+          "主动战法",
+          "追击战法"
+        ],
+        "allyAction": "大营",
+        "nextActionOnly": true,
+        "maxStack": 80,
+        "scaleStatus": "none"
+      },
+      "origin_text": "我方大营每次发动主动战法或追击战法后，前锋和中军下次行动阶段主动战法和追击战法造成的伤害提升40.0%，此效果可额外叠加1次。",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200941",
+      "seq": 1,
+      "op": "CastRateMod",
+      "trigger": "onDamageTaken",
+      "cond": {
+        "sources": [
+          "主战法"
+        ],
+        "kinds": [
+          "攻击",
+          "策略攻击"
+        ],
+        "max_hp": [
+          0.9,
+          0.7,
+          0.5,
+          0.3
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "value": 50.0,
+        "isRate": true,
+        "hpThresholds": [
+          0.9,
+          0.7,
+          0.5,
+          0.3
+        ],
+        "firstCrossOnly": true,
+        "nextActionOnly": true,
+        "sources": [
+          "主战法"
+        ],
+        "kinds": [
+          "攻击",
+          "策略攻击"
+        ]
+      },
+      "origin_text": "当自身兵力首次低于初始兵力的90%、70%、50%和30%时，使自身下次行动时武将主战法发动率提高50.0%，该效果仅对可造成攻击伤害或策略伤害的战法生效",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200899",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "onDamageTaken",
+      "cond": {
+        "kinds": [
+          "攻击",
+          "策略攻击"
+        ]
+      },
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -42.0,
+        "isRate": true,
+        "prob": 0.6,
+        "intScale": true,
+        "scaleAttr": "defense",
+        "toSource": true,
+        "nextAttackOnly": true,
+        "kinds": [
+          "攻击",
+          "策略攻击"
+        ]
+      },
+      "origin_text": "自身受到伤害后有60.0%的几率使伤害来源的下一次攻击和策略攻击伤害下降42.0%（受防御属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200899",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -80.0,
+        "isRate": true,
+        "allKinds": true,
+        "decayPerHit": 0.2
+      },
+      "origin_text": "每回合行动时使自身受到的所有伤害降低80.0%，每当受到攻击或策略攻击伤害后，减伤效果将降低1/5",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200266",
+      "seq": 1,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {
+        "vs_pos": [
+          "前锋",
+          "中军"
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "attack",
+        "value": -10.0,
+        "isRate": false,
+        "vs_pos": [
+          "前锋",
+          "中军"
+        ]
+      },
+      "origin_text": "每回合开始时，降低自身和我军除大营外友军单体10.0点攻击、防御、谋略属性",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200266",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {
+        "vs_pos": [
+          "前锋",
+          "中军"
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "defense",
+        "value": -10.0,
+        "isRate": false,
+        "vs_pos": [
+          "前锋",
+          "中军"
+        ]
+      },
+      "origin_text": "每回合开始时，降低自身和我军除大营外友军单体10.0点攻击、防御、谋略属性",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200266",
+      "seq": 3,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {
+        "vs_pos": [
+          "前锋",
+          "中军"
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "ruse",
+        "value": -10.0,
+        "isRate": false,
+        "vs_pos": [
+          "前锋",
+          "中军"
+        ]
+      },
+      "origin_text": "每回合开始时，降低自身和我军除大营外友军单体10.0点攻击、防御、谋略属性",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200266",
+      "seq": 4,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {
+        "vs_pos": [
+          "大营"
+        ]
+      },
+      "target": "allySingle",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "attack",
+        "value": 20.0,
+        "isRate": false,
+        "vs_pos": [
+          "大营"
+        ]
+      },
+      "origin_text": "并提升我军大营20.0点攻击、防御、谋略属性，持续至该回合结束",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200266",
+      "seq": 5,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {
+        "vs_pos": [
+          "大营"
+        ]
+      },
+      "target": "allySingle",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "defense",
+        "value": 20.0,
+        "isRate": false,
+        "vs_pos": [
+          "大营"
+        ]
+      },
+      "origin_text": "并提升我军大营20.0点攻击、防御、谋略属性，持续至该回合结束",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200266",
+      "seq": 6,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {
+        "vs_pos": [
+          "大营"
+        ]
+      },
+      "target": "allySingle",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "ruse",
+        "value": 20.0,
+        "isRate": false,
+        "vs_pos": [
+          "大营"
+        ]
+      },
+      "origin_text": "并提升我军大营20.0点攻击、防御、谋略属性，持续至该回合结束",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200280",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {
+        "sources": [
+          "主动战法"
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": 30.0,
+        "isRate": true,
+        "sources": [
+          "主动战法"
+        ],
+        "nextDamageOnly": true,
+        "maxStack": 4
+      },
+      "origin_text": "自身每次试图发动主动战法时，使主动战法造成的下一次伤害提升30.0%，此效果最多叠加4次",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200280",
+      "seq": 2,
+      "op": "CastRateMod",
+      "trigger": "turnAction",
+      "cond": {
+        "sources": [
+          "主动战法"
+        ],
+        "kinds": [
+          "攻击",
+          "策略攻击"
+        ]
+      },
+      "target": "self",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "value": 10.0,
+        "isRate": true,
+        "sources": [
+          "主动战法"
+        ],
+        "kinds": [
+          "攻击",
+          "策略攻击"
+        ],
+        "oddRounds": [
+          1,
+          3,
+          5,
+          7
+        ]
+      },
+      "origin_text": "第1、3、5、7回合自身行动时，本回合内造成攻击或策略攻击伤害的主动战法发动率提升10.0%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200851",
+      "seq": 1,
+      "op": "AttrMod",
+      "trigger": "onDamageTaken",
+      "cond": {},
+      "target": "allyAll",
+      "duration": 2,
+      "stack": "max",
+      "params": {
+        "attr": "attack",
+        "value": 70.0,
+        "isRate": false,
+        "randomOneOf": [
+          "attack",
+          "defense",
+          "ruse"
+        ],
+        "fromDamageSource": true,
+        "firstPerRound": true
+      },
+      "origin_text": "我军全体每回合首次受到伤害后会随机吸取伤害来源的攻击、防御、谋略属性中的一种70.0并附加于自身，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200851",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "onDamageTaken",
+      "cond": {},
+      "target": "allyAll",
+      "duration": 2,
+      "stack": "max",
+      "params": {
+        "attr": "defense",
+        "value": 70.0,
+        "isRate": false,
+        "randomOneOf": [
+          "attack",
+          "defense",
+          "ruse"
+        ],
+        "fromDamageSource": true,
+        "firstPerRound": true
+      },
+      "origin_text": "我军全体每回合首次受到伤害后会随机吸取伤害来源的攻击、防御、谋略属性中的一种70.0并附加于自身，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200851",
+      "seq": 3,
+      "op": "AttrMod",
+      "trigger": "onDamageTaken",
+      "cond": {},
+      "target": "allyAll",
+      "duration": 2,
+      "stack": "max",
+      "params": {
+        "attr": "ruse",
+        "value": 70.0,
+        "isRate": false,
+        "randomOneOf": [
+          "attack",
+          "defense",
+          "ruse"
+        ],
+        "fromDamageSource": true,
+        "firstPerRound": true
+      },
+      "origin_text": "我军全体每回合首次受到伤害后会随机吸取伤害来源的攻击、防御、谋略属性中的一种70.0并附加于自身，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200865",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {
+        "sources": [
+          "普通攻击"
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": 35.0,
+        "isRate": true,
+        "intScale": true,
+        "scaleAttr": "attack",
+        "sources": [
+          "普通攻击"
+        ],
+        "allyAction": "any",
+        "nextActionOnly": true,
+        "maxStack": 5,
+        "calibrationNote": "splitRow=105；奉令护蜀：下1次普通攻击伤害提升35.0%（受攻击影响，以官网为准）"
+      },
+      "origin_text": "任意友军发动普通攻击、主动战法、追击战法后，马岱的下1次普通攻击造成的伤害提升35.0%（受攻击属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200865",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": -20.0,
+        "isRate": true,
+        "intScale": true,
+        "scaleAttr": "defense",
+        "allKinds": true,
+        "nextHitOnly": true,
+        "maxStack": 5
+      },
+      "origin_text": "下1次受到的所有伤害降低20.0%（受防御属性影响），以上效果可叠加5次",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200883",
+      "seq": 1,
+      "op": "InDmgMod",
+      "trigger": "roundStart",
+      "cond": {
+        "kinds": [
+          "攻击"
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "value": -60.0,
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "prob": 0.3,
+        "probStepPerRound": 0.1,
+        "independentCheck": true
+      },
+      "origin_text": "我军群体每回合行动时有30.0%几率使自身受到的攻击和策略攻击降低60.0%，持续1回合，两个效果独立判断，该效果生效几率每回合提升10%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200883",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "roundStart",
+      "cond": {
+        "kinds": [
+          "策略攻击"
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "value": -60.0,
+        "isRate": true,
+        "kinds": [
+          "策略攻击"
+        ],
+        "prob": 0.3,
+        "probStepPerRound": 0.1,
+        "independentCheck": true
+      },
+      "origin_text": "我军群体每回合行动时有30.0%几率使自身受到的攻击和策略攻击降低60.0%，持续1回合，两个效果独立判断，该效果生效几率每回合提升10%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200935",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": -10.0,
+        "isRate": true,
+        "allKinds": true,
+        "firstPerRound": true,
+        "maxStack": 6,
+        "durationEnd": true
+      },
+      "origin_text": "每回合自身首次造成伤害后，使目标单体造成的所有伤害降低10.0%；以上效果可叠加6次，持续直到战斗结束",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200935",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "onDamageTaken",
+      "cond": {},
+      "target": "allySingle",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": -10.0,
+        "isRate": true,
+        "allKinds": true,
+        "firstOnly": true,
+        "maxStack": 6,
+        "durationEnd": true
+      },
+      "origin_text": "自身首次受到伤害后，使我军单体受到的所有伤害降低10.0%。以上效果可叠加6次，持续直到战斗结束",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200949",
+      "seq": 1,
+      "op": "Ignore",
+      "trigger": "passive",
+      "cond": {
+        "sources": [
+          "追击战法"
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "ignoreDodge": true,
+        "nextDamageOnly": true,
+        "sources": [
+          "追击战法"
+        ]
+      },
+      "origin_text": "自身每次试图发动追击战法时，使下一次造成伤害无视规避",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200949",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {
+        "sources": [
+          "追击战法"
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": 40.0,
+        "isRate": true,
+        "sources": [
+          "追击战法"
+        ],
+        "nextDamageOnly": true,
+        "maxStack": 3
+      },
+      "origin_text": "且下一次发动追击战法造成伤害提升40.0%，伤害提升效果最多可叠加3次",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200966",
+      "seq": 1,
+      "op": "CastRateMod",
+      "trigger": "turnAction",
+      "cond": {
+        "sources": [
+          "主动战法"
+        ]
+      },
+      "target": "friendlyGroup",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "value": 10.0,
+        "isRate": true,
+        "sources": [
+          "主动战法"
+        ],
+        "randomSkillCount": 2,
+        "expandCountIfCast": 3,
+        "nextActionOnly": true
+      },
+      "origin_text": "自身每回合行动时，随机令友方群体2个主动战法在下次行动阶段发动率提升10.0%，若持续时间内任一战法发动，则下回合可选择3个主动战法",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200966",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {
+        "sources": [
+          "主动战法"
+        ]
+      },
+      "target": "friendlyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 30.0,
+        "isRate": true,
+        "sources": [
+          "主动战法"
+        ],
+        "randomSkillCount": 2,
+        "expandCountIfCast": 3,
+        "nextActionOnly": true
+      },
+      "origin_text": "且造成的伤害增加30.0%，若持续时间内任一战法发动，则下回合可选择3个主动战法",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200002",
+      "seq": 1,
+      "op": "Control",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": 2,
+      "stack": "max",
+      "params": {
+        "control": "随机负面",
+        "prob": 1.0,
+        "randomOneOf": [
+          "动摇",
+          "恐慌",
+          "燃烧",
+          "妖术",
+          "混乱",
+          "犹豫",
+          "暴走",
+          "怯战",
+          "挑衅",
+          "围困"
+        ],
+        "times": 3,
+        "independentTarget": true,
+        "levelScaleStates": [
+          "动摇",
+          "恐慌",
+          "燃烧",
+          "妖术"
+        ]
+      },
+      "origin_text": "使敌军单体获得如下10个负面效果中的1个：动摇、恐慌、燃烧、妖术、混乱、犹豫、暴走、怯战、挑衅、围困，持续2回合，该效果执行3次，每次的目标和效果独立判定",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200248",
+      "seq": 1,
+      "op": "Ignore",
+      "trigger": "battleStart",
+      "cond": {
+        "vs_pos": [
+          "大营"
+        ]
+      },
+      "target": "allySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "ignoreDodge": true,
+        "teamCondition": "distinctBaseDistance"
+      },
+      "origin_text": "当我军3名武将基础攻击距离均不相同时，大营造成的伤害无视规避",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200248",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "battleStart",
+      "cond": {
+        "vs_pos": [
+          "中军"
+        ]
+      },
+      "target": "allySingle",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "attr": "attack",
+        "value": 20.0,
+        "isRate": false,
+        "teamCondition": "distinctBaseDistance"
+      },
+      "origin_text": "中军攻击、防御、谋略属性增加20.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200248",
+      "seq": 3,
+      "op": "AttrMod",
+      "trigger": "battleStart",
+      "cond": {
+        "vs_pos": [
+          "中军"
+        ]
+      },
+      "target": "allySingle",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "attr": "defense",
+        "value": 20.0,
+        "isRate": false,
+        "teamCondition": "distinctBaseDistance"
+      },
+      "origin_text": "中军攻击、防御、谋略属性增加20.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200248",
+      "seq": 4,
+      "op": "AttrMod",
+      "trigger": "battleStart",
+      "cond": {
+        "vs_pos": [
+          "中军"
+        ]
+      },
+      "target": "allySingle",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "attr": "ruse",
+        "value": 20.0,
+        "isRate": false,
+        "teamCondition": "distinctBaseDistance"
+      },
+      "origin_text": "中军攻击、防御、谋略属性增加20.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200248",
+      "seq": 5,
+      "op": "InDmgMod",
+      "trigger": "roundStart",
+      "cond": {
+        "vs_pos": [
+          "前锋"
+        ],
+        "kinds": [
+          "攻击",
+          "策略攻击"
+        ]
+      },
+      "target": "allySingle",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "value": -50.0,
+        "isRate": true,
+        "kinds": [
+          "攻击",
+          "策略攻击"
+        ],
+        "firstPerRound": true,
+        "teamCondition": "distinctBaseDistance"
+      },
+      "origin_text": "前锋每回合受到的首次攻击或策略攻击伤害减少50.0%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200248",
+      "seq": 6,
+      "op": "InDmgMod",
+      "trigger": "afterNormalAttack",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": 15.0,
+        "isRate": true,
+        "allKinds": true,
+        "toAttackTarget": true,
+        "durationEnd": true,
+        "stackable": true
+      },
+      "origin_text": "且我军全体在发动普通攻击后，使攻击目标本回合受到的所有伤害提高15.0%，可叠加",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200262",
+      "seq": 1,
+      "op": "SubstituteDamage",
+      "trigger": "battleStart",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "carrier": "玉玺",
+        "shareRatio": 32.0,
+        "isRate": true,
+        "intScale": true,
+        "scaleAttr": "defense",
+        "allKinds": true
+      },
+      "origin_text": "战斗开始后获得玉玺：我军全体受到的所有伤害的32.0%（受防御属性影响）由玉玺承担",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200262",
+      "seq": 2,
+      "op": "SubstituteDamage",
+      "trigger": "roundStart",
+      "cond": {
+        "rounds": [
+          2,
+          8
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "carrier": "玉玺",
+        "reflectToOwner": true,
+        "reflectStartRound": 2,
+        "reflectRatioOfCarried": 1.0,
+        "ownerTakenRatio": 0.5,
+        "ownerRatioStepPerRound": 0.1,
+        "reflectBasis": "previousRoundCarried"
+      },
+      "origin_text": "第二回合起，每回合开始时玉玺对袁术造成其上一回合承担所有伤害，袁术仅受到来自玉玺伤害的50%，该比例每回合上升10%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200279",
+      "seq": 1,
+      "op": "InvokeSkill",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "mode": "randomOne",
+        "pool": "allActiveExceptSelf",
+        "count": 1,
+        "skipPrepare": true,
+        "inheritLevel": true
+      },
+      "origin_text": "使自身随机发动除自身外的敌我全体所有主动战法中的1个，跳过全部准备回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200293",
+      "seq": 1,
+      "op": "SkillInstanceMod",
+      "trigger": "battleStart",
+      "cond": {
+        "sources": [
+          "主动战法",
+          "追击战法"
+        ]
+      },
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "firstSkillOnly": true,
+        "reduceFirstDamage": true,
+        "reductionDesc": "大幅降低",
+        "perUnit": true
+      },
+      "origin_text": "【常规】使敌军群体各自首个主动或追击战法的造成的伤害大幅降低",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200293",
+      "seq": 2,
+      "op": "SkillInstanceMod",
+      "trigger": "turnAction",
+      "cond": {
+        "rounds": [
+          4,
+          4
+        ],
+        "sources": [
+          "主动战法",
+          "追击战法"
+        ],
+        "kinds": [
+          "攻击"
+        ]
+      },
+      "target": "allySingle",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "selectHighestAttr": "attack",
+        "castRateAdd": 100.0,
+        "nextCastOnly": true,
+        "sources": [
+          "主动战法",
+          "追击战法"
+        ],
+        "kinds": [
+          "攻击"
+        ],
+        "targetOverride": {
+          "prob": 0.4,
+          "target": "enemyCommander",
+          "onEvent": "firstDamageOrFirstNormalAttack"
+        },
+        "heroBonus": {
+          "黄忠": 0.5
+        }
+      },
+      "origin_text": "第四回合自身行动时，使我军攻击属性最高单体下1次攻击类主动或追击战法发动率提升100.0%，同时使其主动战法的首次伤害或首次普通攻击有40.0%几率选中敌军大营【追加】黄忠发动此战法时，选中敌军大营的几率提升至50.0%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200828",
+      "seq": 1,
+      "op": "SkillInstanceMod",
+      "trigger": "roundStart",
+      "cond": {
+        "sources": [
+          "主战法"
+        ]
+      },
+      "target": "friendlySingle",
+      "duration": 1,
+      "stack": "max",
+      "params": {
+        "period": 2,
+        "sources": [
+          "主动主战法"
+        ],
+        "castRateAdd": 120.0,
+        "expandToAllRounds": [
+          3,
+          5,
+          7
+        ],
+        "skipPrepareProb": 0.6,
+        "intScale": true,
+        "scaleAttr": "speed",
+        "skipPrepareTurns": 1,
+        "calibrationNote": "splitRow=100；难知如阴：跳过1回合准备时间概率60.0%（受速度影响）"
+      },
+      "origin_text": "每2回合使友军单体在1回合内主动主战法发动率提高120.0%，第3，5，7回合发动时目标调整为友军全体，如该主战法需要准备，则60.0%的几率（受速度属性影响）跳过1回合准备时间",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200847",
+      "seq": 1,
+      "op": "InvokeSkill",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "mode": "sequenceRandom",
+        "groups": [
+          [
+            "落雷",
+            "迷阵",
+            "溃堤",
+            "夹攻"
+          ],
+          [
+            "伐谋",
+            "雀伏",
+            "火辎",
+            "毒泉"
+          ]
+        ],
+        "count": 2,
+        "skipPrepare": true,
+        "overrideDist": 4,
+        "inheritLevel": true
+      },
+      "origin_text": "【常规】随机发动落雷、迷阵、溃堤、夹攻中的一种，并再次随机发动伐谋、雀伏、火辎、毒泉中的一种。发动的战法有效距离为4，并跳过准备回合，每个战法的效果与原战法在同等级下效果相同",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200847",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "value": -10.0,
+        "isRate": true,
+        "allKinds": true,
+        "hero": "司马懿",
+        "triggerOn": "afterSkillCast"
+      },
+      "origin_text": "【追加】司马懿发动此战法后，自身受到的所有伤害降低10.0%，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200964",
+      "seq": 1,
+      "op": "CastMod",
+      "trigger": "battleStart",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "skillDistanceMod": 1,
+        "teamCondition": "distinctCamp3"
+      },
+      "origin_text": "我方出战的3名武将阵营均不相同时，令我军全体武将战法距离+1",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200964",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 10.0,
+        "isRate": true,
+        "vsCampDiff": true,
+        "calibrationNote": "官网：我方3名武将阵营均不相同时，我军对非自身阵营武将造成攻击与策略伤害提升10.0%"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200964",
+      "seq": 3,
+      "op": "Control",
+      "trigger": "afterNormalAttack",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": 1,
+      "stack": "max",
+      "params": {
+        "control": "围困",
+        "prob": 0.4,
+        "vsCampDiff": true,
+        "teamCondition": "distinctCamp3"
+      },
+      "origin_text": "对非自身阵营的武将普通攻击后有40.0%几率使目标陷入围困状态，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200968",
+      "seq": 1,
+      "op": "InvokeSkill",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "mode": "conditional",
+        "inheritLevel": true,
+        "steps": [
+          {
+            "skillName": "伐谋",
+            "target": "primary",
+            "cond": null
+          },
+          {
+            "skillName": "迷阵",
+            "target": "randomEnemy",
+            "cond": {
+              "targetRuseLtSelf": true
+            }
+          },
+          {
+            "skillName": "落雷",
+            "target": "randomEnemy",
+            "cond": {
+              "targetState": "暴走"
+            }
+          }
+        ]
+      },
+      "origin_text": "对敌军单体施加连环计，依次发动下列战法：对连环计目标发动一次伐谋；若连环计目标谋略低于自身，则对随机敌军单体发动一次迷阵；若连环计目标处于暴走状态，则对随机敌军单体发动一次落雷。每个战法的效果与原战法在同等级下效果相同",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200245",
+      "seq": 1,
+      "op": "MoraleMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -5.0,
+        "toSource": true,
+        "moraleNote": "以自身士气下降5为代价"
+      },
+      "origin_text": "以自身士气下降5为代价，对敌军群体发动一次猛攻",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200275",
+      "seq": 1,
+      "op": "MoraleMod",
+      "trigger": "onEvent",
+      "cond": {
+        "kinds": [
+          "物理",
+          "策略"
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -5.0,
+        "toAttackTarget": true,
+        "maxTriggers": 9
+      },
+      "origin_text": "每对敌军造成一次伤害时，伤害目标士气降低5点，我军全体累计可触发9次",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200294",
+      "seq": 1,
+      "op": "MoraleMod",
+      "trigger": "onEvent",
+      "cond": {},
+      "target": "friendlyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 10.0,
+        "teamDamageCountAtLeast": 6,
+        "once": true
+      },
+      "origin_text": "友军全体共计造成6次伤害后，使友军全体士气提升10.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200251",
+      "seq": 1,
+      "op": "MoraleMod",
+      "trigger": "onEvent",
+      "cond": {
+        "hasDot": "燃烧"
+      },
+      "target": "attackTarget",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -10.0,
+        "toAttackTarget": true
+      },
+      "origin_text": "若目标已处于烈火焚舟的燃烧状态，使其和相邻的敌军士气降低10.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200677",
+      "seq": 1,
+      "op": "MoraleMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -10.0
+      },
+      "origin_text": "对敌军群体发动一次攻击，同时使其士气降低10.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200979",
+      "seq": 1,
+      "op": "MoraleMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -10.0
+      },
+      "origin_text": "对敌军群体发动一次攻击并使其士气降低10.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200985",
+      "seq": 1,
+      "op": "MoraleMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 8.0
+      },
+      "origin_text": "我军全体每回合开始时士气提升8.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200997",
+      "seq": 1,
+      "op": "MoraleMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 5.0
+      },
+      "origin_text": "为友军全体恢复一定兵力，并使随机友军单体士气提升5.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200278",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 4.8,
+        "isRate": true,
+        "onMoraleGainStack": true,
+        "maxStack": 8
+      },
+      "origin_text": "我军全体士气提升时，造成的所有伤害提升4.8%，最多叠加8次",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200072",
+      "seq": 2,
+      "op": "Dodge",
+      "trigger": "turnAction",
+      "cond": {
+        "moraleTier": [
+          "高昂"
+        ]
+      },
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "intScale": true,
+        "prob": 0.5
+      },
+      "origin_text": "若自身士气高昂时，规避状态的目标变为我军全体",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200707",
+      "seq": 1,
+      "op": "Heal",
+      "trigger": "turnAction",
+      "cond": {
+        "moraleTier": [
+          "高昂"
+        ]
+      },
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 152.0,
+        "calibrationNote": "量纲校准：官网满级描述「恢复率152.0%」；原生 Heal 行按百分点存储"
+      },
+      "origin_text": "若自身处于士气高昂时，使自身进入休整状态，恢复一定兵力（恢复率152.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200762",
+      "seq": 1,
+      "op": "Control",
+      "trigger": "turnAction",
+      "cond": {
+        "targetMorale": true,
+        "moraleTier": [
+          "一般",
+          "低落"
+        ]
+      },
+      "target": "enemyGroup",
+      "duration": 2,
+      "stack": "replace",
+      "params": {
+        "control": "围困",
+        "prob": 1.0
+      },
+      "origin_text": "若敌军群体士气一般或低落，则额外使其陷入围困状态，无法恢复兵力，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200981",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {
+        "moraleTier": [
+          "高昂"
+        ]
+      },
+      "target": "self",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "value": 40.0,
+        "isRate": true,
+        "sources": [
+          "主动战法",
+          "追击战法"
+        ]
+      },
+      "origin_text": "若士气高昂，则使自身造成的主动和追击战法伤害提升40.0%，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200986",
+      "seq": 3,
+      "op": "Control",
+      "trigger": "afterNormalAttack",
+      "cond": {
+        "targetMorale": true,
+        "moraleTier": [
+          "高昂"
+        ]
+      },
+      "target": "attackTarget",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "control": "混乱",
+        "prob": 1.0
+      },
+      "origin_text": "若攻击目标士气高昂，则使其陷入混乱状态，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200986",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "afterNormalAttack",
+      "cond": {
+        "targetMorale": true,
+        "moraleTier": [
+          "一般",
+          "低落"
+        ]
+      },
+      "target": "attackTarget",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "kind": "物理",
+        "rate": 120.0,
+        "calibrationNote": "量纲校准：官网满级描述「伤害率80.0%-160.0%」取中值120%；原生 Damage 行按百分点存储"
+      },
+      "origin_text": "若攻击目标士气一般或低落，则额外对其发动一次攻击（伤害率80.0%-160.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200992",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "attr": "int",
+        "value": -20.0,
+        "isRate": false,
+        "intScale": true,
+        "moraleLtSelf": true,
+        "calibrationNote": "官网：若目标士气低于自身，则使其谋略属性降低20.0，持续1回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200687",
+      "seq": 1,
+      "op": "State",
+      "trigger": "onDamageTaken",
+      "cond": {
+        "rounds": [
+          1,
+          4
+        ]
+      },
+      "target": "self",
+      "duration": 1,
+      "stack": "max",
+      "params": {
+        "state": "洞察",
+        "roundOnly": true,
+        "clearControl": true,
+        "scaleStatus": "none",
+        "targetCount": 1,
+        "calibrationNote": "官网：战斗前4回合，自身受到攻击或策略攻击伤害后，于本回合内进入洞察状态，免疫混乱、犹豫、怯战、暴走和挑衅效果"
+      },
+      "origin_text": "并在自身受到攻击或策略攻击伤害后，于本回合内进入洞察状态，免疫混乱、犹豫、怯战、暴走和挑衅效果",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200687",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "beforeAction",
+      "cond": {
+        "rounds": [
+          1,
+          4
+        ]
+      },
+      "target": "allySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 20.0,
+        "isRate": true,
+        "kinds": [
+          "攻击",
+          "策略"
+        ],
+        "firstPerRound": true,
+        "nextDamageOnly": true,
+        "calibrationNote": "splitRow=1；始计：前4回合自身行动前，我军大营下一次攻击或策略伤害提高（受谋略影响）",
+        "targetPos": [
+          "大营"
+        ]
+      },
+      "origin_text": "始计：前4回合自身行动前，我军大营下一次攻击或策略伤害提高（受谋略影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200915",
+      "seq": 3,
+      "op": "OutDmgMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 25.0,
+        "isRate": true,
+        "prob": 0.8,
+        "probStepPerRound": -0.1,
+        "independentCheck": true,
+        "kinds": [
+          "攻击",
+          "策略"
+        ],
+        "calibrationNote": "splitRow=8；统军畏慎：我军全体每回合80%几率攻击/策略伤害提高25%，几率每回合降10%"
+      },
+      "origin_text": "统军畏慎：我军全体每回合80%几率攻击/策略伤害提高25%，几率每回合降10%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200959",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "friendlyGroup",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": 5.0,
+        "isRate": true,
+        "kinds": [
+          "策略"
+        ],
+        "stack": "add",
+        "maxStack": 25.0,
+        "calibrationNote": "splitRow=11；久战熟谋：友军群体每造成一次策略伤害后策略伤害提高5%，最多叠加5次",
+        "targetCount": 2
+      },
+      "origin_text": "久战熟谋：友军群体每造成一次策略伤害后策略伤害提高5%，最多叠加5次",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200296",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "friendlyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 40.0,
+        "isRate": true,
+        "kinds": [
+          "策略"
+        ],
+        "decayPerRound": 0.16667,
+        "calibrationNote": "splitRow=12；敛微穷极：友军全体策略伤害提升40%，每回合末降低1/6"
+      },
+      "origin_text": "敛微穷极：友军全体策略伤害提升40%，每回合末降低1/6",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200294",
+      "seq": 3,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "friendlyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 7.0,
+        "isRate": true,
+        "teamDamageCountAtLeast": 6,
+        "rounds": [
+          1,
+          8
+        ],
+        "calibrationNote": "splitRow=14；徽言龙凤：友军累计6次伤害后每回合行动时所有伤害提升7%，可叠加"
+      },
+      "origin_text": "徽言龙凤：友军累计6次伤害后每回合行动时所有伤害提升7%，可叠加",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200270",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": 16.0,
+        "isRate": true,
+        "stack": "add",
+        "maxStack": 64.0,
+        "calibrationNote": "splitRow=16；天子诏令：每回合开始随机敌军单体受到所有伤害提升16%，可叠加"
+      },
+      "origin_text": "天子诏令：每回合开始随机敌军单体受到所有伤害提升16%，可叠加",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200257",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "enemyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 30.0,
+        "isRate": true,
+        "prob": 0.5,
+        "independentCheck": true,
+        "calibrationNote": "splitRow=17；审时定计：敌军被施加负面效果前50%概率使其本回合受伤提升30%"
+      },
+      "origin_text": "审时定计：敌军被施加负面效果前50%概率使其本回合受伤提升30%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200272",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "onEvent",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 8.0,
+        "isRate": true,
+        "toSource": true,
+        "maxStack": 40.0,
+        "scaleAttr": "def",
+        "calibrationNote": "splitRow=18；当敌制决：受到伤害后，使伤害来源受到的伤害提升8%（对敌易伤，非敌军增伤），可叠加",
+        "scaleStatus": "calibrated",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.025,
+        "scaleInitialValue": 8.0,
+        "scaleTarget": "value",
+        "scaleUnit": "percentPoint",
+        "scaleKey": "200272:2",
+        "scaleRoundTo": 1.0,
+        "scaleThresholdRow": 18
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200731",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 28.0,
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "nextDamageOnly": true,
+        "calibrationNote": "splitRow=20；全军突击：我军骑兵及步兵接下来2次攻击伤害提高28%"
+      },
+      "origin_text": "全军突击：我军骑兵及步兵接下来2次攻击伤害提高28%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200017",
+      "seq": 5,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 14.0,
+        "isRate": true,
+        "kinds": [
+          "攻击",
+          "策略"
+        ],
+        "roundDuration": 2,
+        "calibrationNote": "splitRow=23；诸葛锦囊：我军全体攻击与策略伤害提高14%，持续2回合"
+      },
+      "origin_text": "诸葛锦囊：我军全体攻击与策略伤害提高14%，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200926",
+      "seq": 3,
+      "op": "InDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 24.0,
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "roundDuration": 2,
+        "calibrationNote": "splitRow=25；威震逍遥：敌军群体受到的攻击伤害提升24%，持续2回合，无法被移除"
+      },
+      "origin_text": "威震逍遥：敌军群体受到的攻击伤害提升24%，持续2回合，无法被移除",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200290",
+      "seq": 3,
+      "op": "OutDmgMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": 5.0,
+        "isRate": true,
+        "stack": "add",
+        "maxStack": 45.0,
+        "calibrationNote": "splitRow=32；九伐中原：每回合开始时自身造成所有伤害提升5%，可叠加至战斗结束"
+      },
+      "origin_text": "九伐中原：每回合开始时自身造成所有伤害提升5%，可叠加至战斗结束",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200014",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -32.0,
+        "isRate": true,
+        "rounds": [
+          1,
+          2
+        ],
+        "calibrationNote": "splitRow=34；酒池肉林：前2回合我军全体受到的所有伤害降低32%"
+      },
+      "origin_text": "酒池肉林：前2回合我军全体受到的所有伤害降低32%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200773",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -20.4,
+        "isRate": true,
+        "rounds": [
+          1,
+          3
+        ],
+        "calibrationNote": "splitRow=35；金匮要略：前3回合我军全体受到的所有伤害降低20.4%"
+      },
+      "origin_text": "金匮要略：前3回合我军全体受到的所有伤害降低20.4%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200985",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -30.0,
+        "isRate": true,
+        "decayPerRound": 0.125,
+        "calibrationNote": "splitRow=36；谋议宏图：首回合我军全体受到伤害降低30%，每回合开始减少1/8"
+      },
+      "origin_text": "谋议宏图：首回合我军全体受到伤害降低30%，每回合开始减少1/8",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200952",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -20.0,
+        "isRate": true,
+        "oddRounds": [
+          2,
+          4,
+          6
+        ],
+        "roundDuration": 2,
+        "calibrationNote": "splitRow=38；抚民励德：第2/4/6回合我军全体受到的所有伤害减少20%，持续2回合"
+      },
+      "origin_text": "抚民励德：第2/4/6回合我军全体受到的所有伤害减少20%，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200934",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -40.0,
+        "isRate": true,
+        "kinds": [
+          "策略"
+        ],
+        "decayPerHit": 0.125,
+        "calibrationNote": "splitRow=39；言出必克：我军全体受到策略伤害降低40%，每次受击后降低1/8"
+      },
+      "origin_text": "言出必克：我军全体受到策略伤害降低40%，每次受击后降低1/8",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200264",
+      "seq": 3,
+      "op": "InDmgMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "allyGroup",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": -10.0,
+        "isRate": true,
+        "stack": "add",
+        "nextHitOnly": true,
+        "maxStack": 20.0,
+        "calibrationNote": "splitRow=40；疲兵沮意：每回合叠加2层避锐，消耗1层令该次伤害降低10%"
+      },
+      "origin_text": "疲兵沮意：每回合叠加2层避锐，消耗1层令该次伤害降低10%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200687",
+      "seq": 3,
+      "op": "OutDmgMod",
+      "trigger": "beforeAction",
+      "cond": {
+        "rounds": [
+          1,
+          4
+        ]
+      },
+      "target": "enemyHighestTroops",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -30.0,
+        "isRate": true,
+        "scaleAttr": "int",
+        "calibrationNote": "splitRow=45；始计：前4回合敌方兵力最多单体下一次攻击或策略伤害降低30%（对敌减益，非敌军受击减伤）",
+        "scaleStatus": "calibrated",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.25,
+        "scaleInitialValue": 30.0,
+        "scaleTarget": "value",
+        "scaleUnit": "percentPoint",
+        "scaleKey": "200687:3",
+        "scaleRoundTo": 1.0,
+        "scaleThresholdRow": 45
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200037",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "enemyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -40.0,
+        "isRate": true,
+        "prob": 0.6,
+        "rounds": [
+          1,
+          4
+        ],
+        "independentCheck": true,
+        "scaleAttr": "int",
+        "calibrationNote": "splitRow=47；母仪浮梦：前4回合敌军攻击或策略攻击时60%几率使本次造成伤害降低40%（对敌减益，非敌军受击减伤）",
+        "scaleStatus": "calibrated",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.2,
+        "scaleInitialValue": 40.0,
+        "scaleTarget": "value",
+        "scaleUnit": "percentPoint",
+        "scaleKey": "200037:2",
+        "scaleRoundTo": 1.0,
+        "scaleThresholdRow": 47
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200862",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "onEvent",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -25.0,
+        "isRate": true,
+        "toSource": true,
+        "roundDuration": 1,
+        "calibrationNote": "splitRow=48；单骑救主：受到伤害后使敌方单体造成的所有伤害下降25%，持续1回合"
+      },
+      "origin_text": "单骑救主：受到伤害后使敌方单体造成的所有伤害下降25%，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200017",
+      "seq": 6,
+      "op": "InDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -35.0,
+        "isRate": true,
+        "kinds": [
+          "策略"
+        ],
+        "roundDuration": 2,
+        "calibrationNote": "splitRow=49；诸葛锦囊：我军全体受到策略攻击伤害降低35%，持续2回合"
+      },
+      "origin_text": "诸葛锦囊：我军全体受到策略攻击伤害降低35%，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200693",
+      "seq": 3,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -30.0,
+        "isRate": true,
+        "roundDuration": 2,
+        "calibrationNote": "splitRow=50；密谋定蜀：敌军群体进行攻击和策略攻击的伤害降低30%，持续2回合"
+      },
+      "origin_text": "密谋定蜀：敌军群体进行攻击和策略攻击的伤害降低30%，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200029",
+      "seq": 3,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -48.0,
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "roundDuration": 2,
+        "calibrationNote": "splitRow=51；强势：敌军群体进行攻击时的伤害降低48%，持续2回合"
+      },
+      "origin_text": "强势：敌军群体进行攻击时的伤害降低48%，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200714",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -50.0,
+        "isRate": true,
+        "kinds": [
+          "策略"
+        ],
+        "roundDuration": 1,
+        "calibrationNote": "splitRow=52；万箭齐发：敌军群体进行策略攻击的伤害降低50%，持续1回合"
+      },
+      "origin_text": "万箭齐发：敌军群体进行策略攻击的伤害降低50%，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200297",
+      "seq": 3,
+      "op": "InDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -30.0,
+        "isRate": true,
+        "calibrationNote": "splitRow=60；蛮王御众：令自身受到的所有伤害降低30%"
+      },
+      "origin_text": "蛮王御众：令自身受到的所有伤害降低30%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200989",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "friendlyAll",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "atk",
+        "value": 22.0,
+        "isRate": false,
+        "calibrationNote": "splitRow=63；持节镇西：造成攻击伤害前攻击提高22.0（受攻击影响），可叠加4次，持续1回合"
+      },
+      "origin_text": "持节镇西：造成攻击伤害前攻击提高22.0（受攻击影响），可叠加4次，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200989",
+      "seq": 3,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "friendlyAll",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "def",
+        "value": 22.0,
+        "isRate": false,
+        "calibrationNote": "splitRow=64；持节镇西：受到伤害前防御提高22.0（受防御影响），可叠加4次，持续1回合"
+      },
+      "origin_text": "持节镇西：受到伤害前防御提高22.0（受防御影响），可叠加4次，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200989",
+      "seq": 4,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "friendlyAll",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "int",
+        "value": 22.0,
+        "isRate": false,
+        "calibrationNote": "splitRow=65；持节镇西：造成策略伤害前谋略提高22.0（受谋略影响），可叠加4次，持续1回合"
+      },
+      "origin_text": "持节镇西：造成策略伤害前谋略提高22.0（受谋略影响），可叠加4次，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200023",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "enemyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "attr": "atk",
+        "percentOfCurrent": -15.0,
+        "isRate": false,
+        "calibrationNote": "splitRow=67；魏武之世：敌军全体四维下降15.0%（受谋略影响）"
+      },
+      "origin_text": "魏武之世：敌军全体四维下降15.0%（受谋略影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200072",
+      "seq": 3,
+      "op": "AttrMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allyAll",
+      "duration": 2,
+      "stack": "replace",
+      "params": {
+        "attr": "int",
+        "value": 29.2,
+        "isRate": false,
+        "calibrationNote": "splitRow=68；列营守险：我军全体四维提高29.2（受谋略影响），持续2回合"
+      },
+      "origin_text": "列营守险：我军全体四维提高29.2（受谋略影响），持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200685",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "attr": "int",
+        "value": 26.0,
+        "isRate": false,
+        "drain": true,
+        "calibrationNote": "官网满级描述：吸取敌军单体26.0的全属性（受谋略属性影响）并附加于自身与友军单体，持续1回合；四维各吸同一数值",
+        "drainAllAttrs": true
+      },
+      "origin_text": "黄天余音：吸取敌军单体26.0全属性（攻击/防御/谋略/速度，受谋略影响）附加于自身与友军单体，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200683",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": 2,
+      "stack": "replace",
+      "params": {
+        "attr": "int",
+        "value": -45.0,
+        "isRate": false,
+        "calibrationNote": "splitRow=70；伐谋：敌军单体攻击与谋略属性下降45.0（受谋略影响），持续2回合"
+      },
+      "origin_text": "伐谋：敌军单体攻击与谋略属性下降45.0（受谋略影响），持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200884",
+      "seq": 5,
+      "op": "Heal",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "allySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 0.82,
+        "targetHpBelowHalf": true,
+        "calibrationNote": "splitRow=81；巧音唤蝶：休整状态，目标兵力低于初始兵力50%时恢复82%（受谋略影响）"
+      },
+      "origin_text": "巧音唤蝶：休整状态，目标兵力低于初始兵力50%时恢复82%（受谋略影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200282",
+      "seq": 2,
+      "op": "Split",
+      "trigger": "passive",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 15.0,
+        "spellSplit": true,
+        "calibrationNote": "splitRow=93；其徐如林：策略伤害额外对相邻敌军造成15.0%法伤分兵（受谋略影响）"
+      },
+      "origin_text": "其徐如林：策略伤害额外对相邻敌军造成15.0%法伤分兵（受谋略影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200282",
+      "seq": 3,
+      "op": "Split",
+      "trigger": "passive",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 5.0,
+        "spellSplitGrowth": true,
+        "calibrationNote": "splitRow=94；其徐如林：法伤分兵比例每回合末额外提升5.0%（受谋略影响），可叠加"
+      },
+      "origin_text": "其徐如林：法伤分兵比例每回合末额外提升5.0%（受谋略影响），可叠加",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200275",
+      "seq": 2,
+      "op": "Heal",
+      "trigger": "onEvent",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 0.5,
+        "onEvent": "dealAttackDamage",
+        "toSource": true,
+        "kinds": [
+          "攻击"
+        ],
+        "calibrationNote": "splitRow=96；心战为上：造成攻击伤害后恢复相当于伤害值50.0%的兵力（受谋略影响）"
+      },
+      "origin_text": "心战为上：造成攻击伤害后恢复相当于伤害值50.0%的兵力（受谋略影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200255",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {
+        "sources": [
+          "普通攻击"
+        ]
+      },
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 25.0,
+        "isRate": true,
+        "calibrationNote": "splitRow=98；伏波扬砂：我军全体普通攻击伤害提升25.0%（受攻击影响）"
+      },
+      "origin_text": "伏波扬砂：我军全体普通攻击伤害提升25.0%（受攻击影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200962",
+      "seq": 2,
+      "op": "SkillInstanceMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "friendlyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "repeatActiveProb": 0.4,
+        "repeatDamageRatio": 0.5,
+        "calibrationNote": "splitRow=99；赐剑长驱：友军每回合首次主动战法后40.0%几率（受谋略影响）再次发动，造成50%效果"
+      },
+      "origin_text": "赐剑长驱：友军每回合首次主动战法后40.0%几率（受谋略影响）再次发动，造成50%效果",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200246",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "onEnemyDamagedAfterAct",
+      "cond": {},
+      "target": "eventTarget",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "prob": 0.5,
+        "allAttrsDrop": 20.0,
+        "isRate": false,
+        "eventSide": "enemy",
+        "repeat": 2,
+        "oncePerRoundPerTarget": true,
+        "calibrationNote": "官网：战斗中每回合，已行动的敌军群体受到伤害后，沮授有50.0%几率（受谋略影响）令目标的攻击、防御、谋略、速度下降20点，重复两次，每次概率独立判定，可叠加至战斗结束"
+      },
+      "origin_text": "缓师徐持：已行动的敌军群体受到伤害后50.0%几率（受谋略影响）四维下降20点，重复两次",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200302",
+      "seq": 2,
+      "op": "SkillInstanceMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "afterHealInvokeProb": 0.3,
+        "invokePool": [
+          "落雷",
+          "落石",
+          "绝水遏敌"
+        ],
+        "calibrationNote": "splitRow=103；光武中兴：造成恢复效果时30.0%几率（受谋略影响）额外随机发动1个指定战法"
+      },
+      "origin_text": "光武中兴：造成恢复效果时30.0%几率（受谋略影响）额外随机发动1个指定战法",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200947",
+      "seq": 3,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {
+        "sources": [
+          "主动战法"
+        ]
+      },
+      "target": "allySingle",
+      "duration": 2,
+      "stack": "replace",
+      "params": {
+        "value": 20.0,
+        "isRate": true,
+        "calibrationNote": "splitRow=104；威震河朔：自身与友军单体主动战法伤害提升20.0%（受攻击影响），持续2回合"
+      },
+      "origin_text": "威震河朔：自身与友军单体主动战法伤害提升20.0%（受攻击影响），持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200300",
+      "seq": 3,
+      "op": "Damage",
+      "trigger": "onEvent",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 0.7,
+        "prob": 0.5,
+        "kind": "物理",
+        "toSource": true,
+        "countRange": [
+          1,
+          2
+        ],
+        "calibrationNote": "splitRow=106；裸衣鏖战：受到挑衅目标伤害时50.0%几率（受攻击影响）对其发动1~2次攻击"
+      },
+      "origin_text": "裸衣鏖战：受到挑衅目标伤害时50.0%几率（受攻击影响）对其发动1~2次攻击",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200283",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "friendlyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "kind": "物理",
+        "rate": 60.0,
+        "intScale": true,
+        "scaleStatus": "none",
+        "targetCount": 2,
+        "calibrationNote": "官网：对友军群体发动一次攻击（伤害率60%）"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200283",
+      "seq": 2,
+      "op": "Heal",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 120.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleStatus": "none",
+        "calibrationNote": "官网：并恢复自身一定兵力（恢复率120%，受谋略属性影响）"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200283",
+      "seq": 3,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "kind": "策略",
+        "rate": 160.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleStatus": "none",
+        "targetCount": 2,
+        "rampPerCast": 30.0,
+        "calibrationNote": "官网：随后对敌军群体发动一次猛烈策略攻击（160%，受谋略影响），每次发动后此策略攻击伤害率增加30%（受谋略影响），可叠加至战斗结束"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200269",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "onAttrDown",
+      "cond": {},
+      "target": "eventTarget",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "kind": "策略",
+        "rate": 100.0,
+        "prob": 0.4,
+        "eventSide": "enemy",
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleStatus": "none",
+        "calibrationNote": "官网：敌军全体被成功施加属性下降效果前，40%几率造成一次策略伤害（100%，受谋略影响），每种属性单独计算"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200269",
+      "seq": 2,
+      "op": "Heal",
+      "trigger": "onAttrUp",
+      "cond": {},
+      "target": "eventTarget",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 60.0,
+        "prob": 0.4,
+        "eventSide": "ally",
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.6,
+        "scaleInitialValue": 60.0,
+        "scaleKey": "200269:2",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleTarget": "rate",
+        "scaleThresholdRow": 78,
+        "scaleUnit": "percentPoint",
+        "calibrationNote": "官网：我军全体被成功施加属性提升效果前，40%几率恢复一定兵力（60%，受谋略影响），每种属性单独计算"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200242",
+      "seq": 1,
+      "op": "AttrMod",
+      "trigger": "onSelfAction",
+      "cond": {},
+      "target": "enemyLowestAttr",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "pickAttrFrom": [
+          "atk",
+          "def",
+          "int"
+        ],
+        "usePickedAttr": true,
+        "attrTargetId": "enemy",
+        "value": -20.0,
+        "isRate": false,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleStatus": "none",
+        "calibrationNote": "官网：每回合自身行动时随机选取攻击、防御、谋略三种属性之一，使该属性最低敌军单体对应属性降低20（受谋略影响）"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200242",
+      "seq": 2,
+      "op": "Control",
+      "trigger": "onSelfAction",
+      "cond": {},
+      "target": "enemyLowestAttr",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "randomOneOf": [
+          "犹豫",
+          "怯战",
+          "围困"
+        ],
+        "prob": 0.6,
+        "fromAttrTarget": "enemy",
+        "usePickedAttr": true,
+        "calibrationNote": "官网：该敌军单体有60%几率获得犹豫、怯战、围困中的1种效果，持续1回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200242",
+      "seq": 3,
+      "op": "AttrMod",
+      "trigger": "onSelfAction",
+      "cond": {},
+      "target": "friendlyHighestAttr",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "usePickedAttr": true,
+        "attrTargetId": "friend",
+        "value": 20.0,
+        "isRate": false,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleStatus": "none",
+        "calibrationNote": "官网：使该属性最高的友军单体对应属性提升20（受谋略影响）"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200242",
+      "seq": 4,
+      "op": "State",
+      "trigger": "onSelfAction",
+      "cond": {},
+      "target": "friendlyHighestAttr",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "randomOneOf": [
+          "先手",
+          "洞察",
+          "无视规避"
+        ],
+        "prob": 0.6,
+        "fromAttrTarget": "friend",
+        "usePickedAttr": true,
+        "calibrationNote": "官网：该友军单体有60%几率获得先手、洞察、无视规避中的1种效果，持续1回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200273",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "mixedGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "kind": "物理",
+        "rate": 10.0,
+        "intScale": true,
+        "scaleStatus": "none",
+        "targetCount": 3,
+        "calibrationNote": "官网：对自身以外的随机3名武将造成一次攻击伤害（伤害率10%）"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200273",
+      "seq": 2,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "mixedGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "kind": "物理",
+        "rate": 0.0,
+        "scaleStatus": "none",
+        "targetCount": 3,
+        "calibrationNote": "覆盖原 auto 180% mixedGroup 投影；官网该段由 seq3 由受增益友军对敌军群体发动"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200273",
+      "seq": 3,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "kind": "物理",
+        "rate": 180.0,
+        "targetCount": 2,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleStatus": "none",
+        "attackerFromMixedTarget": true,
+        "kindByHigherAttr": [
+          "物理",
+          "策略"
+        ],
+        "calibrationNote": "官网：使该友军立即对敌军群体发动一次攻击（180%）或策略攻击（180%，受谋略影响），伤害类型由该武将自身攻击和谋略较高值决定"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200273",
+      "seq": 4,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "friendlySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "calibrationNote": "splitRow=21；率尔方雅：若随机目标为友军，使其造成伤害提升22%，持续1回合",
+        "fromMixedTarget": true,
+        "isRate": true,
+        "roundDuration": 1,
+        "scaleAttr": "int",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.075,
+        "scaleInitialValue": 22.0,
+        "scaleKey": "200273:4",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleTarget": "value",
+        "scaleThresholdRow": 21,
+        "scaleUnit": "percentPoint",
+        "value": 22.0
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200273",
+      "seq": 5,
+      "op": "Control",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "randomOneOf": [
+          "犹豫",
+          "混乱",
+          "暴走",
+          "怯战"
+        ],
+        "fromMixedTarget": true,
+        "prob": 1.0,
+        "calibrationNote": "官网：若目标为敌军，则使其随机陷入犹豫、混乱、暴走、怯战状态中的一种，持续1回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200008",
+      "seq": 2,
+      "op": "Heal",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 60.0,
+        "intScale": true,
+        "calibrationNote": "官网：敌军受到妖术伤害时，张角恢复一定兵力（恢复率60%，受谋略属性影响）"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200257",
+      "seq": 1,
+      "op": "Heal",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 65.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "calibrationNote": "官网：敌军被施加负面效果前，恢复我军单体一定兵力（65%，受谋略影响）",
+        "scaleStatus": "calibrated",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.45,
+        "scaleInitialValue": 65.0,
+        "scaleTarget": "rate",
+        "scaleUnit": "percentPoint",
+        "scaleKey": "200257:1",
+        "scaleRoundTo": 1.0,
+        "scaleThresholdRow": 77
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200295",
+      "seq": 1,
+      "op": "Heal",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyLowestHp",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 150.0,
+        "intScale": true,
+        "calibrationNote": "官网：效果触发后，在回合结束时额外恢复我军兵力最低单体一定兵力（150%）"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200302",
+      "seq": 1,
+      "op": "Heal",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allyLowestHp",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 225.0,
+        "count": 2,
+        "intScale": true,
+        "scaleAttr": "int",
+        "calibrationNote": "官网：为我军兵力最低单体恢复2次兵力（225%，受谋略影响），每次目标独立判定",
+        "scaleStatus": "calibrated",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 1.0,
+        "scaleInitialValue": 225.0,
+        "scaleTarget": "rate",
+        "scaleUnit": "percentPoint",
+        "scaleKey": "200302:1",
+        "scaleRoundTo": 1.0,
+        "scaleThresholdRow": 80
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200762",
+      "seq": 2,
+      "op": "Heal",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 98.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "calibrationNote": "官网：使自身和友军单体恢复一定兵力（98%，受谋略影响）"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200801",
+      "seq": 2,
+      "op": "Heal",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 149.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "calibrationNote": "官网：使自身及友军单体回复一定兵力（149%，受谋略影响）",
+        "scaleStatus": "calibrated",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 1.175,
+        "scaleInitialValue": 149.0,
+        "scaleTarget": "rate",
+        "scaleUnit": "percentPoint",
+        "scaleKey": "200801:2",
+        "scaleRoundTo": 1.0,
+        "scaleThresholdRow": 83
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200884",
+      "seq": 3,
+      "op": "Heal",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "rate": 161.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "calibrationNote": "官网：同时使我军群体恢复一定兵力（161%，受谋略影响）",
+        "scaleStatus": "calibrated",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 1.325,
+        "scaleInitialValue": 161.0,
+        "scaleTarget": "rate",
+        "scaleUnit": "percentPoint",
+        "scaleKey": "200884:3",
+        "scaleRoundTo": 1.0,
+        "scaleThresholdRow": 79
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200692",
+      "seq": 1,
+      "op": "AttrMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "attr": "int",
+        "value": 22.0,
+        "isRate": true,
+        "intScale": true,
+        "calibrationNote": "官网：使自身和友军单体谋略属性提高22.0%"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200692",
+      "seq": 2,
+      "op": "Control",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": 2,
+      "stack": "replace",
+      "params": {
+        "randomOneOf": [
+          "混乱",
+          "暴走",
+          "怯战",
+          "犹豫"
+        ],
+        "prob": 1.0,
+        "calibrationNote": "官网：并使敌军群体随机陷入混乱、暴走、怯战、犹豫状态中的1种，持续2回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200913",
+      "seq": 1,
+      "op": "AttrMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": 2,
+      "stack": "replace",
+      "params": {
+        "attr": "def",
+        "value": 80.0,
+        "isRate": false,
+        "intScale": true,
+        "calibrationNote": "官网：自身防御属性提高80.0，持续2回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200913",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": 2,
+      "stack": "replace",
+      "params": {
+        "attr": "int",
+        "value": 40.0,
+        "isRate": false,
+        "intScale": true,
+        "calibrationNote": "官网：自身谋略属性提高40.0，持续2回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200680",
+      "seq": 3,
+      "op": "InDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -25.0,
+        "isRate": true,
+        "intScale": true,
+        "scaleAttr": "def",
+        "calibrationNote": "官网：同时使自身受到攻击的伤害降低25.0%（受防御属性影响）"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200298",
+      "seq": 1,
+      "op": "AttrMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "attr": "def",
+        "value": -0.1,
+        "isRate": true,
+        "intScale": true,
+        "calibrationNote": "官网【追加】：蜀阵营武将发动时，使造成累计伤害最高的敌军单体下1回合防御属性降低10.0%"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200961",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "attr": "spd",
+        "value": -20.0,
+        "isRate": false,
+        "intScale": true,
+        "calibrationNote": "官网：发动后使目标速度属性降低20.0，可叠加并持续至战斗结束"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200987",
+      "seq": 4,
+      "op": "AttrMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "attr": "int",
+        "value": -5.0,
+        "isRate": false,
+        "intScale": true,
+        "calibrationNote": "官网：对敌军群体2目标发动策略攻击并使目标谋略属性降低5.0"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200984",
+      "seq": 3,
+      "op": "Control",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "control": "混乱",
+        "prob": 1.0,
+        "calibrationNote": "官网：若2次目标均为同一武将，则使其陷入混乱状态，持续1回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200853",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -60.0,
+        "isRate": true,
+        "intScale": true,
+        "calibrationNote": "官网：中军每回合行动前随机使敌军单体男武将下一次攻击或策略攻击造成的伤害降低60.0%"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200950",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -6.0,
+        "isRate": true,
+        "intScale": true,
+        "scaleAttr": "int",
+        "calibrationNote": "官网：曹植使随机敌军单体下1次造成的伤害降低6.0%（受谋略属性影响），可叠加"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200902",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "allyHighestAttr",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": 30.0,
+        "isRate": true,
+        "maxTriggers": 2,
+        "attr": "atk",
+        "calibrationNote": "官网：使自身及友军攻击属性最高的单体下两次攻击造成的伤害提升30.0%"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200244",
+      "seq": 2,
+      "op": "Control",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "control": "犹豫",
+        "prob": 1.0,
+        "calibrationNote": "官网：下回合自身发动效果，令敌军群体陷入犹豫状态，持续1回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200264",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "kind": "物理",
+        "rate": 0.0,
+        "scaleStatus": "none",
+        "calibrationNote": "覆盖原 auto 150% 燃烧投影，官网该伤害由 seq2 燃烧持续伤害承担"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200264",
+      "seq": 2,
+      "op": "Dot",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "kind": "燃烧",
+        "dot": "燃烧",
+        "rate": 150.0,
+        "prob": 0.5,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleStatus": "none",
+        "calibrationNote": "官网：避锐效果生效后有50%几率令敌军单体陷入燃烧状态（伤害率150%，受谋略属性影响），持续1回合"
+      },
+      "origin_text": "",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200226",
+      "seq": 1,
+      "op": "Split",
+      "trigger": "roundStart",
+      "cond": {
+        "rounds": [
+          1,
+          3
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 1,
+      "stack": "max",
+      "params": {
+        "rate": 0.6,
+        "prob": 0.75,
+        "targetCount": 2,
+        "projectNearest": true,
+        "dist": 2,
+        "scaleStatus": "none",
+        "calibrationNote": "官网：战斗开始后前3回合，使我军群体每回合75%几率进入分兵状态（大营向前锋/中军投影），普通攻击后同时对附近敌军造成伤害（伤害率60%）"
+      },
+      "origin_text": "战斗开始后前3回合，使我军群体每回合都有75.0%的几率进入分兵状态，普通攻击后同时对附近的敌军造成伤害（伤害率60.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200228",
+      "seq": 1,
+      "op": "Control",
+      "trigger": "commandPhase",
+      "cond": {
+        "rounds": [
+          1,
+          3
+        ]
+      },
+      "target": "enemyGroup",
+      "duration": 3,
+      "stack": "max",
+      "params": {
+        "control": "怯战",
+        "prob": 0.9,
+        "targetCount": 2,
+        "scaleStatus": "none"
+      },
+      "origin_text": "战斗开始后前3回合，使敌军群体每回合都有90.0%的几率陷入怯战状态，无法进行普通攻击",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200027",
+      "seq": 1,
+      "op": "AttrMod",
+      "trigger": "commandPhase",
+      "cond": {
+        "rounds": [
+          1,
+          3
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 3,
+      "stack": "replace",
+      "params": {
+        "attr": "spd",
+        "value": 41.0,
+        "isRate": false,
+        "intScale": true,
+        "targetCount": 3,
+        "scaleAttr": "int",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.075,
+        "scaleInitialValue": 41.0,
+        "scaleTarget": "value",
+        "scaleUnit": "point",
+        "scaleRoundTo": 0.1,
+        "scaleKey": "200027:1",
+        "scaleStatus": "calibrated"
+      },
+      "origin_text": "战斗开始后前3回合，使我军全体速度属性提高41.0（受谋略属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200027",
+      "seq": 2,
+      "op": "ExtraAction",
+      "trigger": "commandPhase",
+      "cond": {
+        "rounds": [
+          1,
+          3
+        ]
+      },
+      "target": "allyGroup",
+      "duration": 3,
+      "stack": "max",
+      "params": {
+        "prob": 0.7,
+        "count": 2,
+        "targetCount": 3,
+        "intScale": true,
+        "scaleStatus": "none"
+      },
+      "origin_text": "并使其每回合有70.0%的几率可以进行两次普通攻击",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200643",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "value": 10.0,
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "perRoundStack": true,
+        "scaleStatus": "none",
+        "calibrationNote": "官网：使自身进行攻击的伤害提高10%，此效果每回合开始时额外叠加一次，持续直到战斗结束"
+      },
+      "origin_text": "使自身进行攻击的伤害提高10.0%，此效果每回合开始时额外叠加一次，持续直到战斗结束",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200863",
+      "seq": 1,
+      "op": "Ignore",
+      "trigger": "beforeAction",
+      "cond": {},
+      "target": "self",
+      "duration": 1,
+      "stack": "max",
+      "params": {
+        "ignoreDef": 0.6,
+        "prob": 0.65,
+        "roundDuration": 1,
+        "scaleStatus": "none",
+        "calibrationNote": "官网：每回合自身行动时65%几率获得无视敌方60%防御属性，持续1回合；与攻击伤害+50%独立判断"
+      },
+      "origin_text": "自身攻击时无视敌方60.0%防御属性，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200863",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "beforeAction",
+      "cond": {},
+      "target": "self",
+      "duration": 1,
+      "stack": "max",
+      "params": {
+        "value": 50.0,
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "prob": 0.65,
+        "roundDuration": 1,
+        "scaleStatus": "none",
+        "calibrationNote": "官网：每回合自身行动时65%几率获得自身攻击时的伤害提升50%，持续1回合；与无视防御独立判断"
+      },
+      "origin_text": "自身攻击时的伤害提升50.0%，持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200017",
+      "seq": 1,
+      "op": "Heal",
+      "trigger": "turnAction",
+      "cond": {
+        "target_state": "诸葛锦囊"
+      },
+      "target": "allySingle",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "rate": 150.0,
+        "calibrationNote": "官网校准：若发动时目标已有诸葛锦囊效果，则额外恢复目标一定兵力（恢复率150.0%）；不受谋略属性影响"
+      },
+      "origin_text": "若发动时目标已有诸葛锦囊效果，则额外恢复目标一定兵力（恢复率150.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200017",
+      "seq": 4,
+      "op": "State",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": 2,
+      "stack": "max",
+      "params": {
+        "state": "先手",
+        "calibrationNote": "官网校准：且自身获得先手，持续2回合"
+      },
+      "origin_text": "且自身获得先手，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200023",
+      "seq": 1,
+      "op": "CastMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "attackDistanceMod": 1,
+        "calibrationNote": "官网校准：在本场战斗中，使我军全体攻击距离+1"
+      },
+      "origin_text": "在本场战斗中，使我军全体攻击距离+1",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200029",
+      "seq": 1,
+      "op": "Control",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": 2,
+      "stack": "max",
+      "params": {
+        "control": "犹豫",
+        "prob": 1.0,
+        "calibrationNote": "官网校准：并使其陷入犹豫状态，无法发动主动战法，持续2回合"
+      },
+      "origin_text": "并使其陷入犹豫状态，无法发动主动战法，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200029",
+      "seq": 2,
+      "op": "NoActive",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": 2,
+      "stack": null,
+      "params": {
+        "calibrationNote": "官网校准：无法发动主动战法，持续2回合"
+      },
+      "origin_text": "无法发动主动战法，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200037",
+      "seq": 1,
+      "op": "Dodge",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "prob": 1.0,
+        "calibrationNote": "官网校准：战斗开始后，使我军全体在受到首次攻击时可进入规避状态免疫伤害（首次必规避，无前4回合限制、非50%概率）"
+      },
+      "origin_text": "战斗开始后，使我军全体在受到首次攻击时可进入规避状态免疫伤害",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200244",
+      "seq": 1,
+      "op": "Heal",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "rate": 300.0,
+        "heroLimit": [
+          "司马懿",
+          "司马师",
+          "司马昭"
+        ],
+        "afterState": "犹豫",
+        "calibrationNote": "官网【追加】校准：司马懿、司马师或司马昭发动此战法时，犹豫效果生效后自身恢复一定兵力（恢复率300.0%）"
+      },
+      "origin_text": "【追加】司马懿、司马师或司马昭发动此战法时，犹豫效果生效后自身恢复一定兵力（恢复率300.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200255",
+      "seq": 1,
+      "op": "ExtraAction",
+      "trigger": "afterNormalAttack",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "count": 1,
+        "prob": 1.0,
+        "stackName": "扬砂",
+        "stackCost": 4,
+        "stackMax": 20,
+        "repeatUntilBelow": 4,
+        "officialTrigger": "马腾发动普通攻击后",
+        "calibrationNote": "官网校准：马腾发动普通攻击后，将消耗4层【扬砂】效果进入连击状态，额外发动一次普通攻击，重复至不足4层；非我军全体连击"
+      },
+      "origin_text": "马腾发动普通攻击后，将消耗4层【扬砂】效果进入连击状态，额外发动一次普通攻击，此效果将重复触发直到【扬砂】效果不足4层",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200272",
+      "seq": 1,
+      "op": "InDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "value": -50.0,
+        "isRate": true,
+        "calibrationNote": "官网校准：战斗开始后，使自身受到的伤害降低50.0%"
+      },
+      "origin_text": "战斗开始后，使自身受到的伤害降低50.0%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200290",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "onSelfAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 90.0,
+        "officialTrigger": "自身发动主动战法后",
+        "officialMaxTriggers": 9,
+        "calibrationNote": "官网校准：自身发动主动战法后会对敌军群体发动一次攻击（伤害率90.0%），本场战斗共计可发动九次"
+      },
+      "origin_text": "自身发动主动战法后会对敌军群体发动一次攻击（伤害率90.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200290",
+      "seq": 2,
+      "op": "Damage",
+      "trigger": "onSelfAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "策略",
+        "rate": 90.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "伤害率90.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "officialTrigger": "自身发动主动战法后",
+        "officialMaxTriggers": 9,
+        "calibrationNote": "官网校准：和策略攻击（伤害率90.0%，受谋略属性影响），本场战斗共计可发动九次"
+      },
+      "origin_text": "和策略攻击（伤害率90.0%，受谋略属性影响），本场战斗共计可发动九次",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200294",
+      "seq": 2,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "randomEnemy",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "策略",
+        "rate": 120.0,
+        "altKind": "物理",
+        "altRate": 1.5,
+        "chooseByHigherAttr": [
+          "atk",
+          "int"
+        ],
+        "prob": 0.6,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "伤害率120.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "officialTrigger": "每回合行动时有60.0%几率",
+        "calibrationNote": "官网校准：对随机敌军单体造成1次攻击伤害（150.0%）或策略攻击伤害（120.0%，受谋略影响），由攻击或谋略较高属性决定；非友军全体"
+      },
+      "origin_text": "每回合行动时有60.0%的几率对随机敌军单体造成1次攻击伤害（伤害率150.0%）或策略攻击伤害（伤害率120.0%，受谋略属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200295",
+      "seq": 2,
+      "op": "Control",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": 1,
+      "stack": "max",
+      "params": {
+        "control": "暴走",
+        "prob": 0.5,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "50.0%几率（受谋略属性影响）",
+        "scaleStatus": "pending",
+        "altState": "造成所有伤害大幅降低",
+        "distMod": -2,
+        "spellDistMod": -2,
+        "officialTrigger": "每回合开始前有50.0%几率（受谋略属性影响）",
+        "calibrationNote": "官网校准：每回合开始前50.0%几率（受谋略属性影响）使敌军单体本回合内陷入两状态之一；暴走且攻击距离与主动战法距离-2"
+      },
+      "origin_text": "每回合开始前有50.0%几率（受谋略属性影响）使敌军单体本回合内陷入以下两种状态之一：造成所有伤害大幅降低；陷入暴走状态，且攻击距离与主动战法距离-2",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200297",
+      "seq": 2,
+      "op": "Guard",
+      "trigger": "passive",
+      "cond": {
+        "rounds": [
+          1,
+          2
+        ]
+      },
+      "target": "self",
+      "duration": 2,
+      "stack": null,
+      "params": {
+        "calibrationNote": "官网校准：前2回合援护友军全体"
+      },
+      "origin_text": "前2回合援护友军全体",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200300",
+      "seq": 2,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 70.0,
+        "minHits": 1,
+        "maxHits": 2,
+        "officialTrigger": "自身行动时",
+        "attrDebuff": {
+          "attr": "atk",
+          "value": -0.15,
+          "stack": "add"
+        },
+        "calibrationNote": "官网校准：自身行动时对该单体造成1~2次攻击伤害（伤害率70.0%）并使其攻击属性下降15.0%，可叠加，持续至战斗结束"
+      },
+      "origin_text": "自身行动时对该单体造成1~2次攻击伤害（伤害率70.0%）并使其攻击属性下降15.0%，可叠加，持续至战斗结束",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200677",
+      "seq": 2,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 160.0,
+        "calibrationNote": "官网校准：对敌军群体发动一次攻击（伤害率160.0%）"
+      },
+      "origin_text": "对敌军群体发动一次攻击（伤害率160.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200677",
+      "seq": 3,
+      "op": "Dot",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": 1,
+      "stack": "replace",
+      "params": {
+        "kind": "动摇",
+        "rate": 80.0,
+        "calibrationNote": "官网校准：并使其陷入动摇状态，每回合产生逃兵（伤害率80.0%），持续1回合"
+      },
+      "origin_text": "并使其陷入动摇状态，每回合产生逃兵（伤害率80.0%），持续1回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200680",
+      "seq": 2,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 120.0,
+        "taunt": 1,
+        "calibrationNote": "官网校准：对敌军群体发动一次攻击（伤害率120.0%）并进行挑衅"
+      },
+      "origin_text": "对敌军群体发动一次攻击（伤害率120.0%）并进行挑衅",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200683",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "策略",
+        "rate": 209.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "伤害率209.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "calibrationNote": "官网校准：对敌军单体发动一次猛烈的策略攻击（伤害率209.0%，受谋略属性影响）"
+      },
+      "origin_text": "对敌军单体发动一次猛烈的策略攻击（伤害率209.0%，受谋略属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200693",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "onEvent",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": 2,
+      "stack": null,
+      "params": {
+        "kind": "策略",
+        "rate": 133.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "伤害率133.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "officialTrigger": "每当其试图发动追击战法",
+        "calibrationNote": "官网校准：每当其试图发动追击战法将额外受到妖术诅咒（伤害率133.0%，受谋略属性影响），持续2回合"
+      },
+      "origin_text": "每当其试图发动追击战法将额外受到妖术诅咒（伤害率133.0%，受谋略属性影响），持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200707",
+      "seq": 2,
+      "op": "Guard",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": 2,
+      "stack": null,
+      "params": {
+        "calibrationNote": "官网校准：并援护友军全体为其抵挡攻击"
+      },
+      "origin_text": "并援护友军全体为其抵挡攻击",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200714",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 150.0,
+        "calibrationNote": "官网校准：对敌军群体发动一次攻击（伤害率150.0%）"
+      },
+      "origin_text": "对敌军群体发动一次攻击（伤害率150.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200731",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 145.0,
+        "cleanseAllyHarmful": true,
+        "calibrationNote": "官网校准：移除我军全体骑兵及步兵的有害效果，对敌军单体发动一次攻击（伤害率145.0%）；非我军群体伤害"
+      },
+      "origin_text": "移除我军全体骑兵及步兵的有害效果，对敌军单体发动一次攻击（伤害率145.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200773",
+      "seq": 1,
+      "op": "Heal",
+      "trigger": "onDamageTaken",
+      "cond": {
+        "rounds": [
+          1,
+          3
+        ]
+      },
+      "target": "allyAll",
+      "duration": 3,
+      "stack": null,
+      "params": {
+        "prob": 0.5,
+        "rate": 0.8,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "恢复率80.0%，受谋略属性影响",
+        "scaleStatus": "calibrated",
+        "scaleInitialValue": 80.0,
+        "scaleGrowth": 0.75,
+        "scaleKey": "200773:1",
+        "scaleBaseAttr": 80.0,
+        "scaleRoundTo": 1.0,
+        "scaleTarget": "rate",
+        "scaleThresholdRow": 71,
+        "scaleUnit": "percentPoint",
+        "calibrationNote": "官网校准：前3回合我军全体受到伤害时50.0%几率恢复一定兵力（恢复率80.0%，受谋略属性影响）；保留阈值公式锚点200773:1"
+      },
+      "origin_text": "同时使我军全体受到伤害时，有50.0%的几率能恢复一定兵力（恢复率80.0%，受谋略属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200801",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "策略",
+        "rate": 200.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "伤害率200.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "prep": 1,
+        "calibrationNote": "官网校准：1回合准备，对敌军群体发动强力策略攻击（伤害率200.0%，受谋略属性影响）"
+      },
+      "origin_text": "1回合准备，对敌军群体发动强力策略攻击（伤害率200.0%，受谋略属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200853",
+      "seq": 2,
+      "op": "Dodge",
+      "trigger": "beforeAction",
+      "cond": {
+        "rounds": [
+          1,
+          4
+        ],
+        "vs_pos": [
+          "前锋"
+        ]
+      },
+      "target": "allyAll",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "prob": 1.0,
+        "firstHitOnly": true,
+        "calibrationNote": "官网校准：前4回合前锋首次受到伤害时进入规避状态，免疫该次伤害；非全军60%概率规避"
+      },
+      "origin_text": "前4回合前锋首次受到伤害时进入规避状态，免疫该次伤害",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200862",
+      "seq": 1,
+      "op": "Dodge",
+      "trigger": "onDamageTaken",
+      "cond": {},
+      "target": "allySingle",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "prob": 1.0,
+        "maxTriggers": 7,
+        "dodgeCharges": 1,
+        "officialTrigger": "每次受到伤害后",
+        "calibrationNote": "官网校准：每次受到伤害后100%几率使我军单体进入规避状态，免疫接下来受到的1次伤害；该效果可触发7次"
+      },
+      "origin_text": "【常规】每次受到伤害后，有100.0%几率使我军单体进入规避状态，免疫接下来受到的1次伤害，该效果可触发7次",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200884",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "策略",
+        "rate": 176.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "伤害率176.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "burn": {
+          "rate": 86.0,
+          "hpAbove": 0.5,
+          "duration": 1
+        },
+        "calibrationNote": "官网校准：对敌军群体发动一次策略攻击（伤害率176.0%，受谋略属性影响）并使其陷入燃烧状态"
+      },
+      "origin_text": "对敌军群体发动一次策略攻击（伤害率176.0%，受谋略属性影响）并使其陷入燃烧状态",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200902",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 210.0,
+        "calibrationNote": "官网校准：对敌军群体发动一次攻击（伤害率210.0%），并使自身及友军攻击属性最高的单体下两次攻击造成的伤害提升30.0%；友军中吕布下一次造成的伤害无视规避"
+      },
+      "origin_text": "对敌军群体发动一次攻击（伤害率210.0%），并使自身及友军攻击属性最高的单体下两次攻击造成的伤害提升30.0%。同时使友军中吕布下一次造成的伤害无视规避",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200913",
+      "seq": 3,
+      "op": "Control",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "control": "挑衅",
+        "prob": 1.0,
+        "calibrationNote": "官网校准：挑衅敌军单体使其攻击自身（持续2回合修饰属性提升，挑衅本身无回合数）"
+      },
+      "origin_text": "挑衅敌军单体使其攻击自身",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200915",
+      "seq": 2,
+      "op": "Ignore",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "ignoreDef": 0.6,
+        "ignoreInt": 0.6,
+        "prob": 0.3,
+        "probStepPerRound": 0.1,
+        "byHigherAttr": true,
+        "officialTrigger": "造成伤害时",
+        "calibrationNote": "官网校准：每回合有30.0%几率造成伤害时无视敌方60.0%防御或谋略属性，此几率每回合提升10%"
+      },
+      "origin_text": "每回合有30.0%几率造成伤害时无视敌方60.0%防御或谋略属性，此几率每回合提升10%",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200926",
+      "seq": 2,
+      "op": "Dot",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": 2,
+      "stack": "replace",
+      "params": {
+        "kind": "动摇",
+        "rate": 125.0,
+        "maxTriggers": 2,
+        "unremovable": true,
+        "ignoreDodgeForZhangLiao": true,
+        "calibrationNote": "官网校准：使敌军群体陷入动摇状态，发动或受到普通攻击后产生一定逃兵（伤害率125.0%），该效果最多生效2次，持续2回合；无法被移除"
+      },
+      "origin_text": "【常规】使敌军群体陷入动摇状态，发动或受到普通攻击后产生一定逃兵（伤害率125.0%），该效果最多生效2次，持续2回合",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200947",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 200.0,
+        "rateDecayPerCast": 0.1,
+        "calibrationNote": "官网校准：对敌军群体发动一次攻击（伤害率200.0%）；每发动一次其发动率降低10.0%（官网desc第二段240%为拼接重复段，按语义总表去重）"
+      },
+      "origin_text": "对敌军群体发动一次攻击（伤害率200.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200950",
+      "seq": 1,
+      "op": "Heal",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "rate": 135.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "恢复率135.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "everyActions": 7,
+        "officialTrigger": "累计7次时",
+        "calibrationNote": "官网校准：我军全体发动普攻、试图发动主动或追击战法每累计7次时，对我军群体恢复兵力（恢复率135.0%，受谋略属性影响）"
+      },
+      "origin_text": "我军全体发动普通攻击、试图发动主动战法或试图发动追击战法每累计7次时，曹植对我军群体恢复一定兵力（恢复率135.0%，受谋略属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200961",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "roundStart",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 190.0,
+        "dist": 3,
+        "thresholdOutMod": 0.4,
+        "clearOutModAfter": true,
+        "officialTrigger": "当本战法造成的攻击伤害提升效果达到40%时",
+        "calibrationNote": "官网校准：当攻击伤害提升效果达到40%时，对距离3以内敌军群体发动一次攻击（伤害率190.0%），发动后提升效果消失；非自身伤害"
+      },
+      "origin_text": "当本战法造成的攻击伤害提升效果达到40%时，将对距离3以内的敌军群体发动一次攻击（伤害率190.0%），发动后攻击伤害提升效果消失",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200984",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "randomEnemy",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 160.0,
+        "castBy": "friendlyLowestInt",
+        "calibrationNote": "官网校准：令谋略最低的友军单体对敌军随机单体发动一次攻击（伤害率160.0%）；非友军自身受伤"
+      },
+      "origin_text": "令谋略最低的友军单体对敌军随机单体发动一次攻击（伤害率160.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200984",
+      "seq": 2,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "策略",
+        "rate": 160.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "伤害率160.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "targetCount": 2,
+        "calibrationNote": "官网校准：自身对敌军群体2目标发动一次策略攻击（伤害率160.0%，受谋略属性影响）"
+      },
+      "origin_text": "自身对敌军群体2目标发动一次策略攻击（伤害率160.0%，受谋略属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200986",
+      "seq": 2,
+      "op": "Damage",
+      "trigger": "afterNormalAttack",
+      "cond": {},
+      "target": "attackTarget",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 260.0,
+        "calibrationNote": "官网校准：普通攻击后，对攻击目标再次发动猛攻（伤害率260.0%）；原auto误取区间下限80%"
+      },
+      "origin_text": "普通攻击后，对攻击目标再次发动猛攻（伤害率260.0%）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200987",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "onSelfAction",
+      "cond": {},
+      "target": "enemySingle",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "物理",
+        "rate": 180.0,
+        "dist": 5,
+        "branch": "A",
+        "exclusiveWith": "200987:2",
+        "officialTrigger": "自身每成功发动普通攻击、主动及追击战法后",
+        "calibrationNote": "官网校准：互斥A组，自身对距离5以内敌军单体发动一次攻击（伤害率180.0%）"
+      },
+      "origin_text": "自身每成功发动普通攻击、主动及追击战法后，自身对距离5以内敌军单体发动一次攻击（伤害率180.0%）并使自身攻击属性提高10.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200987",
+      "seq": 2,
+      "op": "Damage",
+      "trigger": "onSelfAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "策略",
+        "rate": 100.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "伤害率100.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "targetCount": 2,
+        "branch": "B",
+        "exclusiveWith": "200987:1",
+        "officialTrigger": "自身每成功发动普通攻击、主动及追击战法后",
+        "calibrationNote": "官网校准：互斥B组，对敌军群体2目标发动一次策略攻击（伤害率100.0%，受谋略属性影响）"
+      },
+      "origin_text": "或对敌军群体2目标发动一次策略攻击（伤害率100.0%，受谋略属性影响）并使目标谋略属性降低5.0",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200987",
+      "seq": 3,
+      "op": "AttrMod",
+      "trigger": "onSelfAction",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "add",
+      "params": {
+        "attr": "atk",
+        "value": 10.0,
+        "isRate": false,
+        "branch": "A",
+        "exclusiveWith": "200987:4",
+        "officialTrigger": "自身每成功发动普通攻击、主动及追击战法后",
+        "calibrationNote": "官网校准：互斥A组，并使自身攻击属性提高10.0，属性变化可叠加，持续到战斗结束"
+      },
+      "origin_text": "并使自身攻击属性提高10.0，属性变化可叠加，持续到战斗结束",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200992",
+      "seq": 1,
+      "op": "Damage",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "kind": "策略",
+        "rate": 180.0,
+        "intScale": true,
+        "scaleAttr": "int",
+        "scaleClause": "伤害率180.0%，受谋略属性影响",
+        "scaleStatus": "pending",
+        "calibrationNote": "官网校准：对敌军群体发动一次策略攻击（伤害率180.0%，受谋略属性影响）"
+      },
+      "origin_text": "对敌军群体发动一次策略攻击（伤害率180.0%，受谋略属性影响）",
+      "provenance": "manual"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200009",
+      "seq": 1,
+      "op": "InDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "intScale": true,
+        "isRate": true,
+        "kinds": [
+          "策略攻击",
+          "攻击"
+        ],
+        "ruleId": "PHRASE_RULE",
+        "scaleAttr": "atk",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.125,
+        "scaleInitialValue": 30.0,
+        "scaleKey": "200009:1",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleTarget": "value",
+        "scaleThresholdRow": 59,
+        "scaleUnit": "percentPoint",
+        "value": -30.0
+      },
+      "origin_text": "使自身受到攻击与策略攻击的伤害降低30.0%（受攻击属性影响），在战斗中造成攻击伤害时，能够借此恢复相当于伤害值50.0%的兵力",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200009",
+      "seq": 2,
+      "op": "Heal",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": null,
+      "params": {
+        "onEvent": "dealAttackDamage",
+        "rate": 50.0,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none"
+      },
+      "origin_text": "使自身受到攻击与策略攻击的伤害降低30.0%（受攻击属性影响），在战斗中造成攻击伤害时，能够借此恢复相当于伤害值50.0%的兵力",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200184",
+      "seq": 1,
+      "op": "AttrMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "attr": "attack",
+        "isRate": false,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": 32.0
+      },
+      "origin_text": "使自身攻击属性、防御属性、谋略属性、速度属性全部提高32.0",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200184",
+      "seq": 2,
+      "op": "AttrMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "attr": "defense",
+        "isRate": false,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": 32.0
+      },
+      "origin_text": "使自身攻击属性、防御属性、谋略属性、速度属性全部提高32.0",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200184",
+      "seq": 3,
+      "op": "AttrMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "attr": "ruse",
+        "isRate": false,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": 32.0
+      },
+      "origin_text": "使自身攻击属性、防御属性、谋略属性、速度属性全部提高32.0",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200184",
+      "seq": 4,
+      "op": "AttrMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "max",
+      "params": {
+        "attr": "speed",
+        "isRate": false,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": 32.0
+      },
+      "origin_text": "使自身攻击属性、防御属性、谋略属性、速度属性全部提高32.0",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200249",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "allyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "isRate": true,
+        "kinds": [
+          "策略攻击",
+          "攻击"
+        ],
+        "maxStack": 5,
+        "prob": 0.6,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": 8.0
+      },
+      "origin_text": "战斗中，我军群体每造成一次攻击或策略伤害后，有60.0%几率使其造成的该类型伤害提升8.0%，此效果最多叠加5次；敌军群体每受到一次攻击或策略伤害后，有60.0%几率使其受到该类型伤害提升8.0%，此效果最多叠加5次，两种效果独立判断。",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200249",
+      "seq": 2,
+      "op": "InDmgMod",
+      "trigger": "onDamageTaken",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "isRate": true,
+        "kinds": [
+          "策略攻击",
+          "攻击"
+        ],
+        "maxStack": 5,
+        "prob": 0.6,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": 8.0
+      },
+      "origin_text": "战斗中，我军群体每造成一次攻击或策略伤害后，有60.0%几率使其造成的该类型伤害提升8.0%，此效果最多叠加5次；敌军群体每受到一次攻击或策略伤害后，有60.0%几率使其受到该类型伤害提升8.0%，此效果最多叠加5次，两种效果独立判断。",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200299",
+      "seq": 1,
+      "op": "InDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "intScale": true,
+        "isRate": true,
+        "kinds": [
+          "策略攻击"
+        ],
+        "ruleId": "PHRASE_RULE",
+        "scaleAttr": "atk",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.1,
+        "scaleInitialValue": 30.0,
+        "scaleKey": "200299:1",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleTarget": "value",
+        "scaleThresholdRow": 62,
+        "scaleUnit": "percentPoint",
+        "value": -30.0
+      },
+      "origin_text": "令自身受到策略伤害降低30.0%（受攻击属性影响），每次受到策略伤害时，降低1/5；每回合开始时或每次造成攻击伤害时，使自身造成的攻击伤害提高3.4%（受攻击属性影响），此效果最多叠加12次，持续到战斗结束",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200299",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "intScale": true,
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "maxStack": 12,
+        "ruleId": "PHRASE_RULE",
+        "scaleAttr": "atk",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.005,
+        "scaleInitialValue": 3.4,
+        "scaleKey": "200299:2",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleTarget": "value",
+        "scaleThresholdRow": 28,
+        "scaleUnit": "percentPoint",
+        "value": 3.4
+      },
+      "origin_text": "令自身受到策略伤害降低30.0%（受攻击属性影响），每次受到策略伤害时，降低1/5；每回合开始时或每次造成攻击伤害时，使自身造成的攻击伤害提高3.4%（受攻击属性影响），此效果最多叠加12次，持续到战斗结束",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200644",
+      "seq": 1,
+      "op": "InDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "allKinds": true,
+        "isRate": true,
+        "perRoundStack": true,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": -11.0
+      },
+      "origin_text": "使自身受到的所有伤害降低11.0%，此效果每回合开始时额外叠加一次，持续直到战斗结束",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200645",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "isRate": true,
+        "kinds": [
+          "策略攻击"
+        ],
+        "perRoundStack": true,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": 11.0
+      },
+      "origin_text": "使自身进行策略攻击的伤害提高11.0%，此效果每回合开始时额外叠加一次，持续直到战斗结束",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200655",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "firstHitOnly": true,
+        "intScale": true,
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "maxStack": 2,
+        "ruleId": "PHRASE_RULE",
+        "scaleAttr": "spd",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.1,
+        "scaleInitialValue": 70.0,
+        "scaleKey": "200655:1",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleTarget": "value",
+        "scaleThresholdRow": 24,
+        "scaleUnit": "percentPoint",
+        "value": 70.0
+      },
+      "origin_text": "使自身首次造成的攻击伤害提高70.0%（受速度属性影响）使自身首次造成的主动战法伤害提高70.0%（受速度属性影响），此效果最多叠加2次",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200655",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "turnAction",
+      "cond": {},
+      "target": "self",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "firstHitOnly": true,
+        "intScale": true,
+        "isRate": true,
+        "maxStack": 2,
+        "ruleId": "PHRASE_RULE",
+        "scaleAttr": "spd",
+        "scaleClause": "受速度属性影响",
+        "scaleStatus": "pending",
+        "sources": [
+          "主动战法"
+        ],
+        "value": 70.0
+      },
+      "origin_text": "使自身首次造成的攻击伤害提高70.0%（受速度属性影响）使自身首次造成的主动战法伤害提高70.0%（受速度属性影响），此效果最多叠加2次",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200716",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "sources": [
+          "普通攻击"
+        ],
+        "value": -20.0,
+        "vs_branch": "步"
+      },
+      "origin_text": "战斗中，使我军全体步兵进行普通攻击的伤害降低20.0%，主动、追击战法的伤害提高16.8%（受防御属性影响）",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200716",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "intScale": true,
+        "isRate": true,
+        "ruleId": "PHRASE_RULE",
+        "scaleAttr": "def",
+        "scaleBaseAttr": 95.0,
+        "scaleGrowth": 0.090909,
+        "scaleKey": "200716:2",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleUnit": "percentPoint",
+        "sources": [
+          "追击战法",
+          "主动战法"
+        ],
+        "value": 16.8,
+        "vs_branch": "步"
+      },
+      "origin_text": "战斗中，使我军全体步兵进行普通攻击的伤害降低20.0%，主动、追击战法的伤害提高16.8%（受防御属性影响）",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200718",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "sources": [
+          "普通攻击"
+        ],
+        "value": -25.0,
+        "vs_branch": "骑"
+      },
+      "origin_text": "战斗中，使我军全体骑兵进行普通攻击的伤害降低25.0%，发动主动战法的伤害提高18.0%（受速度属性影响）",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200718",
+      "seq": 2,
+      "op": "OutDmgMod",
+      "trigger": "commandPhase",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "intScale": true,
+        "isRate": true,
+        "ruleId": "PHRASE_RULE",
+        "scaleAttr": "spd",
+        "scaleBaseAttr": 100.0,
+        "scaleGrowth": 0.1,
+        "scaleKey": "200718:2",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleUnit": "percentPoint",
+        "sources": [
+          "主动战法"
+        ],
+        "value": 18.0,
+        "vs_branch": "骑"
+      },
+      "origin_text": "战斗中，使我军全体骑兵进行普通攻击的伤害降低25.0%，发动主动战法的伤害提高18.0%（受速度属性影响）",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200738",
+      "seq": 1,
+      "op": "InDmgMod",
+      "trigger": "battleStart",
+      "cond": {},
+      "target": "allyAll",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "allKinds": true,
+        "decayPerHit": 0.2,
+        "isRate": true,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": -60.0
+      },
+      "origin_text": "战斗开始后，使我军全体受到的所有伤害降低60.0%，每当受到攻击或策略攻击的伤害后，其对此类型伤害的减伤效果将降低1/5",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200739",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "battleStart",
+      "cond": {},
+      "target": "allyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "decayPerRound": 0.125,
+        "intScale": true,
+        "isRate": true,
+        "kinds": [
+          "攻击"
+        ],
+        "ruleId": "PHRASE_RULE",
+        "scaleAttr": "atk",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.25,
+        "scaleInitialValue": 50.0,
+        "scaleKey": "200739:1",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleTarget": "value",
+        "scaleThresholdRow": 9,
+        "scaleUnit": "percentPoint",
+        "value": 50.0
+      },
+      "origin_text": "战斗开始后首回合，使我军群体进行攻击的伤害提高50.0%（受攻击属性影响），此效果每回合降低1/8",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200755",
+      "seq": 1,
+      "op": "InDmgMod",
+      "trigger": "onDamageTaken",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "allKinds": true,
+        "intScale": true,
+        "isRate": true,
+        "maxStack": 5,
+        "ruleId": "PHRASE_RULE",
+        "scaleAttr": "spd",
+        "scaleBaseAttr": 80.0,
+        "scaleGrowth": 0.02,
+        "scaleKey": "200755:1",
+        "scaleRoundTo": 1.0,
+        "scaleStatus": "calibrated",
+        "scaleUnit": "percentPoint",
+        "value": 11.6
+      },
+      "origin_text": "战斗中，使敌军群体在每受到一次攻击的伤害后，其所受到的所有伤害就提高11.6%（受速度属性影响），此效果最多叠加5次",
+      "provenance": "rule"
+    },
+    {
+      "source_type": "SkillDef",
+      "source_id": "200818",
+      "seq": 1,
+      "op": "OutDmgMod",
+      "trigger": "passive",
+      "cond": {},
+      "target": "enemyGroup",
+      "duration": null,
+      "stack": "replace",
+      "params": {
+        "isRate": true,
+        "kinds": [
+          "策略攻击",
+          "攻击"
+        ],
+        "maxStack": 5,
+        "prob": 0.7,
+        "ruleId": "PHRASE_RULE",
+        "scaleStatus": "none",
+        "value": -8.0
+      },
+      "origin_text": "本场战斗中，敌军群体进行攻击或策略攻击造成伤害时，有70.0%的几率使其自身造成的该类型伤害下降8.0%，此效果最多叠加5次",
+      "provenance": "rule"
+    }
+  ]
+}
