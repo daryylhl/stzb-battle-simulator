@@ -451,6 +451,31 @@
   }
 
   /* 阵容库 */
+  /* 游戏阵容 ID 导入 */
+  .imp-panel{background:var(--card);border:1px solid var(--line2);border-radius:12px;margin-bottom:14px;overflow:hidden}
+  .imp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;cursor:pointer;user-select:none}
+  .imp-head b{font-size:14px;color:var(--gold2)}
+  .imp-head .muted{font-size:11.5px}
+  .imp-body{border-top:1px solid var(--line);padding:13px 14px}
+  .imp-steps{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .imp-step{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--sub)}
+  .imp-step .no{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;
+    border-radius:50%;background:#1b3027;color:var(--gold2);font-size:11px;font-weight:700;flex:0 0 20px}
+  .imp-step code{background:#0c1511;border:1px solid var(--line);border-radius:5px;padding:3px 7px;
+    font-size:11.5px;color:var(--gold2);user-select:all}
+  .imp-step .bm{color:var(--blue);border-bottom:1px dashed currentColor;cursor:pointer}
+  .imp-token{width:min(520px,100%);flex:1 1 260px}
+  .imp-ids{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .imp-ids input[type=text]{flex:1 1 280px;min-width:180px}
+  .imp-result{margin-top:12px;border-top:1px dashed var(--line2);padding-top:11px}
+  .imp-note{font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:9px}
+  .imp-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0;
+    max-width:calc(50% - 7px)}
+  @media(max-width:1000px){.imp-preview{max-width:none}}
+  .imp-err{color:var(--red);font-size:12px;line-height:1.6;white-space:pre-wrap}
+  .imp-raw{max-height:220px;overflow:auto;background:#0b1310;border:1px solid var(--line);border-radius:8px;
+    padding:9px;font-size:11px;color:var(--sub);white-space:pre-wrap;word-break:break-all;margin-top:8px}
+  @media(max-width:700px){.imp-preview{gap:5px}}
   .teamlib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   @media(max-width:1000px){.teamlib{grid-template-columns:1fr}}
   .tlib{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
@@ -771,7 +796,7 @@
   .fb-lightbox img{max-width:96vw;max-height:92vh;border-radius:6px}
   @media(max-width:860px){.fb-wrap{grid-template-columns:1fr}}
 </style>
-  <script src="pyodide-boot.js?v=20261227j"></script>
+  <script src="pyodide-boot.js?v=20261227v"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -861,6 +886,20 @@
       <div class="row" style="justify-content:space-between;margin-bottom:6px">
         <h2 class="pagetitle" style="margin:0">阵容库</h2>
         <button class="btn primary" id="btnNewTeam">+ 新增阵容</button>
+      </div>
+      <div class="imp-panel" id="impPanel">
+        <div class="imp-head" id="impToggle">
+          <b>从游戏阵容 ID 导入</b>
+          <span class="muted">粘贴游戏里的【阵容 ID】→ 一键解析武将/兵种/战法/宝物 → 预览并装载</span>
+        </div>
+        <div class="imp-body" id="impBody">
+          <div class="imp-ids">
+            <input type="text" id="impId" placeholder="粘贴阵容 ID，多个用逗号分隔，如 ubwzrt1vrmtff0l9c1Qb"/>
+            <button class="btn primary sm" id="btnParseId">解析并预览</button>
+          </div>
+          <div id="impResult" class="imp-result hidden"></div>
+          <div class="imp-note">阵容解析后会清零红度、等级、属性点与宝物锻造数值，装载后可按需手动调整。</div>
+        </div>
       </div>
       <div class="teamlib" id="teamList"></div>
     </section>
@@ -2571,6 +2610,208 @@ async function saveEditingTeam(){
   toast("已保存阵容" + ((r.warnings||[]).length ? "（提示："+r.warnings.join("；")+"）" : ""));
   return t.id;
 }
+/* ---------- 阵容库 · 游戏阵容 ID 导入（浏览器直连官方只读接口） ---------- */
+const IMP = {base:"https://sm-g10-15fzm7ns-prod-ws.nie.netease.com:12104", token:"", maps:null};
+async function impMaps(){
+  if(!IMP.maps) IMP.maps = await (await fetch("tools/lineup_maps.json")).json();
+  return IMP.maps;
+}
+async function impToken(force){
+  if(!force){
+    if(IMP.token) return IMP.token;
+    try{ IMP.token = sessionStorage.getItem("impToken")||""; }catch(_){}
+    if(IMP.token) return IMP.token;
+  }
+  const r = await fetch(IMP.base+"/plugin/guest/login?gameid=g10&channel=&weixin_code=");
+  const d = await r.json();
+  if(d.error_code!==0 || !(d.data&&d.data.token)) throw new Error("获取游客态失败");
+  IMP.token = d.data.token;
+  try{ sessionStorage.setItem("impToken", IMP.token); }catch(_){}
+  return IMP.token;
+}
+function impDecodeHero(e, maps){
+  if(!Array.isArray(e)) return null;
+  const ti = v => { const n = Number(v||0); return Number.isFinite(n)?n:0; };
+  const hid = ti(e[0]);
+  if(!hid) return null;
+  const gf = ti(e[25]);
+  const traits = [maps.heroFeatures[String(ti(e[14]))], maps.heroFeatures[String(ti(e[15]))]].filter(Boolean);
+  return {heroId:hid, level:ti(e[1]), troop:maps.heroTypes[String(ti(e[2]))]||"",
+    redRank:ti(e[3]), mainSkillId:ti(e[5])||null, skills:[ti(e[7])||null, ti(e[9])||null],
+    troopTraits:traits, treasureId:ti(e[23])||null, treasureFeature:maps.gearFeatures[String(gf)]||"",
+    treasureFeatureTier: gf>=100 ? Number(String(gf).slice(-2)) : null};
+}
+function impDecodeEntry(info, maps){
+  let cfg = info.battle_config;
+  if(typeof cfg==="string"){ try{ cfg = JSON.parse(cfg); }catch(_){ cfg = null; } }
+  const heroes = (Array.isArray(cfg) && Array.isArray(cfg[0])) ? cfg[0] : [];
+  return {id:info.battle_info_id||"", name:info.name||"", userName:info.user_name||"",
+    slots:POS.map((pos,i)=>({position:pos, ...(impDecodeHero(heroes[i],maps)||{heroId:null})}))};
+}
+function impShowResult(html){
+  const box = document.getElementById("impResult");
+  box.innerHTML = html;
+  box.classList.remove("hidden");
+}
+const IMP_ATTR_KEYS = ["atk","def","int","spd"];
+const IMP_ATTR_NAME = {atk:"攻击", def:"防御", int:"谋略", spd:"速度"};
+function impBestGrowth(h){
+  let best = "atk";
+  for(const k of IMP_ATTR_KEYS){
+    if((Number(h[k+"Grow"])||0) > (Number(h[best+"Grow"])||0)) best = k;
+  }
+  return best;
+}
+function impFindTreasureInst(tid, forgeName){
+  // 未配置的目录占位项 uid 为空，不能当作已装载实例
+  const same = S.treasures.filter(x=>Number(x.id)===Number(tid) && x.uid && x.configured);
+  return (forgeName && same.find(x=>x.forge && x.forge.name===forgeName)) || same[0] || null;
+}
+async function impEnsureTreasure(s){
+  const tid = Number(s.treasureId || s.id || 0);
+  const cat = S.catalogMap[tid];
+  if(!tid || !cat || cat.quality!=="稀世") return null;
+  const forgeName = s.forge || s.treasureFeature || "";
+  const inst = impFindTreasureInst(tid, forgeName);
+  if(inst && (!forgeName || (inst.forge && inst.forge.name===forgeName))) return inst.uid;
+  const opt = (cat.forgeOptions||[]).find(o=>o.name===forgeName);
+  try{
+    const r = await api("/api/treasure-config", {method:"PUT", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({id:tid, uid:null, forge:opt?opt.name:"",
+        forgeValue:opt?Number(opt.high):null, enhance:[10,0]})});
+    S.treasures = await api("/api/treasures");
+    S.treasureMap = Object.fromEntries(S.treasures.map(x=>[String(x.uid),x]));
+    const made = impFindTreasureInst(tid, forgeName);
+    return made && (!forgeName || (made.forge && made.forge.name===forgeName))
+      ? made.uid : (r && r.uid) || null;
+  }catch(e){ console.warn("宝物自动装载失败", tid, forgeName, e); return null; }
+}
+async function impEnsureTreasures(items){
+  const todo = new Map();
+  for(const it of items) for(const s of it.slots) if(s._needTreasure) todo.set(s._needTreasure.id+"|"+s._needTreasure.forge, s._needTreasure);
+  let created = false;
+  for(const req of todo.values()){
+    if(await impEnsureTreasure(req)) created = true;
+  }
+  for(const it of items) for(const s of it.slots){
+    if(!s._needTreasure) continue;
+    const inst = impFindTreasureInst(s._needTreasure.id, s._needTreasure.forge);
+    if(inst){
+      s.treasureId = inst.uid;
+      const cat = S.catalogMap[s._needTreasure.id];
+      const forged = s._needTreasure.forge ? `·${s._needTreasure.forge}` : "";
+      const tier = s._needTreasure.tier ? `（档${s._needTreasure.tier}）` : "";
+      s._hint = `宝物：${cat?cat.name:"#"+s._needTreasure.id}${forged}${tier}（已新增至宝物库并装载；强化与锻造数值为默认，可手动调整）`;
+    }else{
+      s._hint = `宝物：${S.catalogMap[s._needTreasure.id]?.name||"#"+s._needTreasure.id}（自动装载失败，请手动补配）`;
+    }
+    delete s._needTreasure;
+  }
+  if(created && typeof renderTreasures==="function") renderTreasures();
+}
+function impEntryToSlots(entry){
+  const traitPool = Object.values(S.troopLib && S.troopLib.commonTraits || {}).flat()
+    .map(x=>typeof x==="string"?x:x.name).filter(Boolean);
+  const troopNames = [...(S.troopLib && S.troopLib.allTroops || []),
+    ...(S.troopLib && S.troopLib.troops || [])].map(t=>t.name);
+  return (entry.slots||[]).slice(0,3).map((s,i)=>{
+    const slot = {...emptySlot(), position:POS[i]};
+    const h = S.heroMap[s.heroId];
+    if(!h) return slot;
+    slot.heroId = h.id;
+    slot.level = 40;
+    slot.advance = Math.max(0, Math.min(5, Number(s.redRank||0)));
+    const best = impBestGrowth(h);
+    slot.alloc = {atk:0,def:0,int:0,spd:0};
+    slot.alloc[best] = attrPointLimit(slot, h);
+    const tname = s.troop || h.troop || "";
+    slot.troop = troopNames.includes(tname) ? tname : (h.troop || "");
+    slot.troopTraits = (s.troopTraits||[]).filter(t=>traitPool.includes(t));
+    const sk = (s.skills||[]).filter(id=>id && S.skillMap[id] && S.skillMap[id].equippable!==false);
+    slot.skills = [sk[0]||null, sk[1]||null];
+    const hints = [];
+    const cat = s.treasureId ? S.catalogMap[s.treasureId] : null;
+    if(s.treasureId){
+      const inst = impFindTreasureInst(s.treasureId, s.treasureFeature);
+      if(inst && (!s.treasureFeature || (inst.forge && inst.forge.name===s.treasureFeature))){
+        slot.treasureId = inst.uid;
+        hints.push(`宝物：${cat?cat.name:"#"+s.treasureId}${s.treasureFeature?"·"+s.treasureFeature:""}${s.treasureFeatureTier?"（档"+s.treasureFeatureTier+"）":""}${inst.forge&&inst.forge.name===s.treasureFeature?"":"（锻造数值默认，可调）"}`);
+      }else if(cat && cat.quality==="稀世"){
+        slot._needTreasure = {id:s.treasureId, forge:s.treasureFeature||"", tier:s.treasureFeatureTier||null};
+        hints.push(`宝物：${cat.name}${s.treasureFeature?"·"+s.treasureFeature:""}（正在新增至宝物库并装载）`);
+      }else{
+        hints.push(`宝物：本地未收录 #${s.treasureId}${s.treasureFeature?"·"+s.treasureFeature:""}（需手动补配）`);
+      }
+    }
+    if(s.mainSkillId && S.skillMap[s.mainSkillId]) hints.push(`主战法：${S.skillMap[s.mainSkillId].name}`);
+    if(s.redRank) hints.push(`红度：${s.redRank}`);
+    if(hints.length) slot._hint = hints.join("；");
+    return slot;
+  });
+}
+async function impParseId(){
+  const id = document.getElementById("impId").value.trim();
+  if(!id){ toast("请先粘贴游戏阵容 ID"); return; }
+  impShowResult(`<div class="muted" style="font-size:12px">正在解析「${esc(id)}」…</div>`);
+  try{
+    const maps = await impMaps();
+    const ids = id.split(/[,，\s]+/).filter(Boolean).slice(0,10);
+    const call = async token => fetch(IMP.base+"/ngsocial/Reader/GetBattleInfos", {method:"POST",
+      headers:{"Authorization":token, "Content-Type":"application/json"},
+      body:JSON.stringify({battle_info_ids:ids})});
+    let token = await impToken(false);
+    let r = await call(token);
+    if(r.status===403){ token = await impToken(true); r = await call(token); }
+    const data = await r.json();
+    if(data.error_code) throw new Error(data.error_message || "阵容接口返回错误");
+    const infos = (data.data && data.data.battle_user_infos) || [];
+    const entries = infos.map(x=>impDecodeEntry(x, maps));
+    if(entries.length){
+      const items = entries.map(e=>({entry:e, slots:impEntryToSlots(e)}));
+      await impEnsureTreasures(items);
+      const html = items.map(({entry,slots},idx)=>{
+        const title = entry.name || `游戏阵容 · ${entry.id}`;
+        const nTr = slots.filter(x=>x.treasureId).length;
+        const note = `阵容 ID：${entry.id}${entry.userName?" · 分享者："+entry.userName:""}；共识别 ${slots.filter(x=>x.heroId).length} 名武将（星级按武将目录），默认 40 级、待加属性点全部加至成长最高的属性，兵种/特性/战法已映射${nTr?`，稀世宝物 ${nTr} 件已新增至宝物库并装载`:""}；红度、等级、属性点与宝物锻造数值为默认，装载后可按需手动调整。`;
+        const hints = slots.map(s=> s._hint ? `<div style="font-size:11px;color:var(--gold2);margin-top:2px">${esc(s._hint)}</div>` : "");
+        return `<div class="imp-entry">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <b style="color:var(--gold2)">${esc(title)}</b>
+            <button class="btn primary sm" data-imp-commit="${idx}">确认装载到阵容库</button>
+          </div>
+          <div class="imp-note" style="margin-top:4px">${esc(note)}</div>
+          <div class="imp-preview">${slots.map((s,i)=> S.heroMap[s.heroId]
+            ? `<div>${renderCard(S.heroMap[s.heroId], s)}${hints[i]}</div>`
+            : `<div class="gcard emptyh"><div>${POS[i]}<br/>未识别</div>${hints[i]}</div>`).join("")}</div>
+        </div>`;
+      }).join("<hr style='border:0;border-top:1px solid #33433e;margin:14px 0'/>");
+      impShowResult(html);
+      document.getElementById("impResult").addEventListener("click", async ev=>{
+        const btn = ev.target.closest("[data-imp-commit]");
+        if(!btn) return;
+        const it = items[Number(btn.dataset.impCommit)];
+        if(!it) return;
+        const title = it.entry.name || `游戏阵容 · ${it.entry.id}`;
+        const clean = it.slots.map(({_hint, ...rest})=>rest);
+        try{
+          await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({name:title, note:"", commandLevel:10, slots:clean})});
+          await loadTeams(); toast(`已装载「${title}」到阵容库`);
+        }catch(err){ toast("装载失败："+err.message); }
+      });
+      return;
+    }
+    impShowResult(`<div class="imp-err">${esc(r.error || "未能解析该 ID（可能已失效或不是阵容 ID）")}</div>
+      <pre class="imp-raw">${esc((r.tried||[]).join("\n"))}</pre>`);
+  }catch(e){ impShowResult(`<div class="imp-err">解析请求失败：${esc(e.message)}</div>`); }
+}
+function impInit(){
+  document.getElementById("impToggle").addEventListener("click", ()=>{
+    document.getElementById("impBody").classList.toggle("hidden");
+  });
+  document.getElementById("btnParseId").addEventListener("click", impParseId);
+}
+impInit();
 document.getElementById("btnNewTeam").addEventListener("click",()=>openTeamEditor(null));
 document.getElementById("btnSaveTeam").addEventListener("click", async ()=>{
   if(!S.editingTeam) return;
