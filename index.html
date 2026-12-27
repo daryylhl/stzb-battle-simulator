@@ -798,7 +798,7 @@
   .fb-lightbox img{max-width:96vw;max-height:92vh;border-radius:6px}
   @media(max-width:860px){.fb-wrap{grid-template-columns:1fr}}
 </style>
-  <script src="pyodide-boot.js?v=20261227z2"></script>
+  <script src="pyodide-boot.js?v=20261227z3"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -2606,13 +2606,19 @@ async function impMaps(){
   if(!IMP.maps) IMP.maps = await (await fetch("tools/lineup_maps.json")).json();
   return IMP.maps;
 }
+async function impFetch(url, opt, ms){
+  const ctl = new AbortController();
+  const timer = setTimeout(()=>ctl.abort(), ms||8000);
+  try{ return await fetch(url, Object.assign({}, opt||{}, {signal: ctl.signal})); }
+  finally{ clearTimeout(timer); }
+}
 async function impToken(force){
   if(!force){
     if(IMP.token) return IMP.token;
     try{ IMP.token = sessionStorage.getItem("impToken")||""; }catch(_){}
     if(IMP.token) return IMP.token;
   }
-  const r = await fetch(IMP.base+"/plugin/guest/login?gameid=g10&channel=&weixin_code=");
+  const r = await impFetch(IMP.base+"/plugin/guest/login?gameid=g10&channel=&weixin_code=", {}, 5000);
   const d = await r.json();
   if(d.error_code!==0 || !(d.data&&d.data.token)) throw new Error("获取游客态失败");
   IMP.token = d.data.token;
@@ -2739,6 +2745,34 @@ function impEntryToSlots(entry){
     return slot;
   });
 }
+async function impLoadInfos(ids){
+  const fromDirect = async ()=>{
+    const call = async token => impFetch(IMP.base+"/ngsocial/Reader/GetBattleInfos", {method:"POST",
+      headers:{"Authorization":token, "Content-Type":"application/json"},
+      body:JSON.stringify({battle_info_ids:ids})}, 6000);
+    let token = await impToken(false);
+    let r = await call(token);
+    if(r.status===401 || r.status===403){ token = await impToken(true); r = await call(token); }
+    return await r.json();
+  };
+  const fromServer = async ()=>{
+    // 同源「/local-api」由本地预览代理转发到 server.py，避开 Pyodide 对 /api/* 的接管
+    const r = await impFetch("/local-api/lineup/import", {method:"POST",
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify({ids})}, 18000);
+    let d = null;
+    try{ d = await r.json(); }catch(_){}
+    if(!r.ok || !d) throw new Error("HTTP " + r.status);
+    if(typeof d.error_code!=="undefined") return d;
+    throw new Error(d.error || "服务端返回异常");
+  };
+  let directErr = null, serverErr = null;
+  try{ return await fromDirect(); }catch(e){ directErr = e; }
+  try{ return await fromServer(); }catch(e){ serverErr = e; }
+  const sMsg = serverErr && serverErr.message || "";
+  const useServer = sMsg && !/^HTTP 404/.test(sMsg) && sMsg !== "unknown api";
+  const msg = (useServer && sMsg) || (directErr && directErr.message) || sMsg || "网络异常";
+  throw new Error("无法连接游戏阵容接口：" + msg);
+}
 async function impParseId(){
   const id = document.getElementById("impId").value.trim();
   if(!id){ toast("请先粘贴游戏阵容 ID"); return; }
@@ -2746,13 +2780,7 @@ async function impParseId(){
   try{
     const maps = await impMaps();
     const ids = id.split(/[,，\s]+/).filter(Boolean).slice(0,10);
-    const call = async token => fetch(IMP.base+"/ngsocial/Reader/GetBattleInfos", {method:"POST",
-      headers:{"Authorization":token, "Content-Type":"application/json"},
-      body:JSON.stringify({battle_info_ids:ids})});
-    let token = await impToken(false);
-    let r = await call(token);
-    if(r.status===403){ token = await impToken(true); r = await call(token); }
-    const data = await r.json();
+    const data = await impLoadInfos(ids);
     if(data.error_code) throw new Error(data.error_message || "阵容接口返回错误");
     const infos = (data.data && data.data.battle_user_infos) || [];
     const entries = infos.map(x=>impDecodeEntry(x, maps));
@@ -2791,8 +2819,7 @@ async function impParseId(){
       });
       return;
     }
-    impShowResult(`<div class="imp-err">${esc(r.error || "未能解析该 ID（可能已失效或不是阵容 ID）")}</div>
-      <pre class="imp-raw">${esc((r.tried||[]).join("\n"))}</pre>`);
+    impShowResult(`<div class="imp-err">未能解析该 ID（可能已失效或不是阵容 ID）</div>`);
   }catch(e){ impShowResult(`<div class="imp-err">解析请求失败：${esc(e.message)}</div>`); }
 }
 function impInit(){

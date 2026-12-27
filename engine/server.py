@@ -38,6 +38,26 @@ MIME = {
     ".ico": "image/x-icon",
 }
 POSITIONS = ["前锋", "中军", "大营"]
+OFFICIAL_LINEUP_BASE = "https://sm-g10-15fzm7ns-prod-ws.nie.netease.com:12104"
+
+
+def fetch_official_lineup(ids, timeout=12):
+    """服务端直连官方只读阵容接口（绕过本机浏览器/系统代理），供导入回退使用。"""
+    from urllib.request import ProxyHandler, Request as UrlRequest, build_opener
+    opener = build_opener(ProxyHandler({}))
+    login_url = OFFICIAL_LINEUP_BASE + "/plugin/guest/login?gameid=g10&channel=&weixin_code="
+    with opener.open(login_url, timeout=timeout) as resp:
+        login = json.loads(resp.read().decode("utf-8"))
+    if login.get("error_code") != 0 or not (login.get("data") or {}).get("token"):
+        raise RuntimeError("获取游客态失败")
+    token = login["data"]["token"]
+    req = UrlRequest(
+        OFFICIAL_LINEUP_BASE + "/ngsocial/Reader/GetBattleInfos",
+        data=json.dumps({"battle_info_ids": ids}, ensure_ascii=False).encode("utf-8"),
+        headers={"Authorization": token, "Content-Type": "application/json"},
+        method="POST")
+    with opener.open(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
 
 def lan_ip():
@@ -400,6 +420,18 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(result)
             except Exception as e:
                 return self._json({"error": str(e)}, 500)
+
+        if path == "/api/lineup/import":
+            raw_ids = body.get("ids")
+            if not isinstance(raw_ids, list):
+                raw_ids = [body.get("id")] if body.get("id") else []
+            ids = [str(x).strip() for x in raw_ids if str(x or "").strip()][:10]
+            if not ids:
+                return self._json({"error": "缺少阵容 ID"}, 400)
+            try:
+                return self._json(fetch_official_lineup(ids))
+            except Exception as e:
+                return self._json({"error": "服务端获取游戏阵容失败：" + str(e)}, 502)
 
         if path == "/api/teams":
             items = load_teams()

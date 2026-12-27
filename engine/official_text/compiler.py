@@ -579,7 +579,7 @@ class OfficialTextRenderer:
         return None
 
     def _facility(self, t, ctx, slot_self):
-        if re.search(r"(攻方|守方)设施加成$", t):
+        if re.search(r"设施加成$", t):
             return self._hidden()
         m = re.match(r"^军机营：[『【]?([^』】]+?)[』】]?进入洞察状态", t)
         if m:
