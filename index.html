@@ -474,6 +474,10 @@
   .imp-token{width:min(520px,100%);flex:1 1 260px}
   .imp-ids{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .imp-ids input[type=text]{flex:1 1 280px;min-width:180px}
+  .imp-cfg{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--sub)}
+  .imp-cfg label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--gold2)}
+  .imp-cfg select{padding:4px 7px;font-size:12px;min-width:74px}
+  .imp-cfg .muted{font-size:11.5px;color:var(--dim)}
   .imp-result{margin-top:12px;border-top:1px dashed var(--line2);padding-top:11px}
   .imp-note{font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:9px}
   .imp-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0;
@@ -788,10 +792,31 @@
     color:var(--sub);font-size:12px;cursor:pointer}
   .fb-upload:hover{border-color:var(--gold);color:var(--gold2)}
   .fb-list{display:flex;flex-direction:column;gap:10px}
-  .fb-item{padding:12px 14px}
+  .fb-item{padding:12px 14px;position:relative}
+  .fb-item.done .fb-head{padding-right:78px}
+  .fb-done{position:absolute;top:0;right:0;display:inline-flex;align-items:center;gap:3px;
+    font-size:11px;font-weight:800;letter-spacing:.5px;color:#0d1a13;
+    background:linear-gradient(180deg,#a8ecc2,#5cbb85);border-radius:0 12px 0 10px;
+    padding:3px 10px;box-shadow:0 3px 10px rgba(0,0,0,.28);white-space:nowrap}
+  .fb-done::before{content:"✓";font-weight:900}
+  .fb-pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:14px;font-size:12px;color:var(--sub)}
+  .fb-pager .btn.sm{min-height:30px;padding:4px 10px}
+  .fb-pager .btn.fb-pg-num{min-width:32px;padding:4px 8px}
+  .fb-pager .btn.fb-pg-num.on{border-color:var(--gold);color:var(--gold2);background:rgba(185,146,66,.16)}
+  .fb-pager .btn[disabled]{opacity:.5;cursor:default}
+  .fb-pg-gap{opacity:.6;padding:0 2px}
+  .fb-pg-info{margin-left:6px;opacity:.85}
+  .fb-item.admin{border-color:#8a6a2b;background:linear-gradient(180deg,rgba(122,92,32,.22),rgba(20,34,28,.94));
+    box-shadow:inset 0 0 0 1px rgba(233,197,113,.1),0 4px 18px rgba(0,0,0,.25)}
   .fb-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
   .fb-head b{color:var(--gold2);font-size:13px}
   .fb-cat{font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line2);color:var(--gold2)}
+  .fb-cat.admin{color:#f3d98f;border-color:#8a6a2b;background:rgba(122,92,32,.25)}
+  .fb-head .fb-admin{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;letter-spacing:.5px;
+    color:#1b1407;background:linear-gradient(180deg,#f6dc9a,#d5a94e);border:1px solid #f2dfa6;border-radius:9px;
+    padding:1px 7px;white-space:nowrap;box-shadow:0 0 10px rgba(213,169,78,.35)}
+  .fb-head .fb-admin::before{content:"★"}
+  .fb-item.admin .fb-head b{color:#f6dc9a}
   .fb-time{margin-left:auto;font-size:11px;opacity:.75}
   .fb-text{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.65;margin:8px 0 0;color:var(--txt)}
   .fb-imgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -802,8 +827,39 @@
     align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
   .fb-lightbox img{max-width:96vw;max-height:92vh;border-radius:6px}
   @media(max-width:860px){.fb-wrap{grid-template-columns:1fr}}
+  /* ---------- 推荐阵容 ---------- */
+  .rec-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  @media(max-width:1000px){.rec-list{grid-template-columns:1fr}}
+  .rec-card{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:14px}
+  .rec-card.top1{border-color:#8a6a2b;box-shadow:inset 0 0 0 1px rgba(233,197,113,.12)}
+  .rec-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rec-head b{color:var(--gold2);font-size:15px}
+  .rec-rank{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 6px;
+    border-radius:6px;font-size:12px;font-weight:800;color:#1b1407;background:linear-gradient(180deg,#f6dc9a,#d5a94e)}
+  .rec-note{font-size:12.5px;color:var(--sub);margin:7px 0 0;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .rec-heroes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:11px 0}
+  .rec-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    border-top:1px solid var(--line);padding-top:10px}
+  .rec-foot .rec-stats{font-size:12px;color:var(--sub)}
+  .rec-foot .rec-stats b{color:var(--gold2)}
+  .rec-acts{display:flex;gap:7px;flex-wrap:wrap}
+  .rec-acts .btn.fav-on{border-color:var(--gold);color:var(--gold2);background:rgba(185,146,66,.14)}
+  .rec-acts .btn:disabled{opacity:.55;cursor:not-allowed}
+  .rec-msg{font-size:12px;min-height:18px;color:var(--sub);margin-top:4px}
+  .rec-msg.err{color:var(--red)}
+  .rec-pub-preview{font-size:12px;color:var(--sub);margin:-2px 0 8px;line-height:1.6}
+  #recPubModal .field{margin-bottom:10px}
+  #recPubModal input[type=text],#recPubModal select,#recPubModal textarea{width:100%}
+  #recPubModal textarea{min-height:76px;resize:vertical}
+  .mobilebar .rec-quick{}
+  @media(max-width:760px){
+    .rec-card{padding:10px}
+    .rec-heroes{gap:5px}
+    .rec-foot{align-items:flex-start}
+    .rec-acts .btn{flex:1 1 auto;text-align:center}
+  }
 </style>
-  <script src="pyodide-boot.js?v=20261227z4"></script>
+  <script src="pyodide-boot.js?v=20261228d"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -828,6 +884,7 @@
       <button data-page="skills" title="战法库"><span class="ico">法</span><span class="lbl">战法库</span></button>
       <button data-page="treasures" title="宝物库"><span class="ico">宝</span><span class="lbl">宝物库</span></button>
       <button data-page="troops" title="兵种库"><span class="ico">兵</span><span class="lbl">兵种库</span></button>
+      <button data-page="recommend" title="推荐阵容"><span class="ico">荐</span><span class="lbl">推荐阵容</span></button>
       <button data-page="feedback" title="留言建议"><span class="ico">言</span><span class="lbl">留言建议</span></button>
     </nav>
     <div class="meta" id="metaBox">载入中…</div>
@@ -904,11 +961,51 @@
             <input type="text" id="impId" placeholder="粘贴阵容 ID，多个用逗号分隔，如 ubwzrt1vrmtff0l9c1Qb"/>
             <button class="btn primary sm" id="btnParseId">解析并预览</button>
           </div>
+          <div class="imp-cfg" id="impCfg">
+            <label>导入默认等级
+              <select id="impLevel">
+                <option value="40">40 级</option>
+                <option value="45">45 级</option>
+                <option value="50">50 级</option>
+              </select>
+            </label>
+            <label>导入默认红度
+              <select id="impAdvance">
+                <option value="0">0 星</option>
+                <option value="1">1 星</option>
+                <option value="2">2 星</option>
+                <option value="3">3 星</option>
+                <option value="4">4 星</option>
+                <option value="5">5 星</option>
+              </select>
+            </label>
+            <span class="muted">导入时统一按此等级与红度装载（忽略游戏阵容里的原始等级/红度），设置会自动保存</span>
+          </div>
           <div id="impResult" class="imp-result hidden"></div>
-          <div class="imp-note">阵容解析后会清零红度、等级、属性点与宝物锻造数值，装载后可按需手动调整。</div>
+          <div class="imp-note">阵容解析后按上方默认等级/红度装载，属性点全部加至成长最高的属性，宝物锻造数值为默认；装载后可按需手动调整。</div>
         </div>
       </div>
       <div class="teamlib" id="teamList"></div>
+    </section>
+
+    <!-- ============ 推荐阵容 ============ -->
+    <section id="page-recommend" class="hidden">
+      <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+        <h2 class="pagetitle" style="margin:0">推荐阵容</h2>
+        <div class="row" style="gap:8px">
+          <button class="btn sm" id="recRefresh">刷新</button>
+          <button class="btn primary sm" id="recOpenPub">+ 推荐我的阵容</button>
+        </div>
+      </div>
+      <div class="rule">公共推荐榜：所有人都可把阵容库的阵容推荐到这里，也可以把推荐阵容引用回自己的阵容库并收藏。收藏 + 引用人数越多排名越靠前，【对战】阵容选择下拉框自动加载排名最前 5 个。推荐阵容若收藏 + 引用合计少于 10 次，且该数量少于发布以来经过的天数（每满 24 小时计 1 天），则会在次日自动清理。</div>
+      <div id="recOffline" class="rule hidden">当前未连接推荐服务：推荐阵容为公共共享模块，请在在线共享版中查看、推荐、收藏与引用。</div>
+      <div id="recWrap">
+        <div class="row muted" style="font-size:12px;margin-bottom:10px">
+          <span>共 <b id="recCount" style="color:var(--gold2)">0</b> 个推荐阵容</span>
+          <span style="margin-left:auto">按收藏 + 引用热度排序 · 同热度按最新发布</span>
+        </div>
+        <div class="rec-list" id="recList"></div>
+      </div>
     </section>
 
     <!-- ============ 武将库 ============ -->
@@ -991,9 +1088,10 @@
         <div>
           <div class="row muted" style="font-size:12px;margin-bottom:8px">
             <span>共 <b id="fbCount" style="color:var(--gold2)">0</b> 条留言</span>
-            <span style="margin-left:auto">按最新排序</span>
+            <span style="margin-left:auto">按时间倒序</span>
           </div>
           <div class="fb-list" id="fbList"></div>
+          <div class="fb-pager" id="fbPager"></div>
         </div>
       </div>
     </section>
@@ -1006,6 +1104,27 @@
     <div class="ph"><b id="treasureCfgTitle">配置宝物属性</b>
       <button class="btn sm" data-close="treasureCfgModal">关闭</button></div>
     <div class="pb" id="treasureCfgBody"></div>
+  </div>
+</div>
+
+<!-- 推荐阵容 · 发布弹层 -->
+<div class="modal sub hidden" id="recPubModal">
+  <div class="panel" style="width:min(560px,96vw)">
+    <div class="ph"><b>推荐阵容到公共推荐榜</b>
+      <button class="btn sm" data-close="recPubModal">关闭</button></div>
+    <div class="pb">
+      <div class="field"><label for="recPubTeam">选择阵容库中的阵容</label>
+        <select id="recPubTeam"></select></div>
+      <div class="rec-pub-preview" id="recPubPreview"></div>
+      <div class="field"><label for="recPubAuthor">推荐人昵称（可选）</label>
+        <input type="text" id="recPubAuthor" maxlength="24" placeholder="匿名玩家"/></div>
+      <div class="field"><label for="recPubNote">推荐说明（可选，最多 200 字）</label>
+        <textarea id="recPubNote" maxlength="200" placeholder="例如：战法搭配思路、克制关系、适用场景…"></textarea></div>
+      <div class="rec-msg" id="recPubMsg"></div>
+    </div>
+    <div class="pf">
+      <button class="btn primary" id="recPubSubmit">发布推荐</button>
+    </div>
   </div>
 </div>
 
@@ -1098,7 +1217,7 @@ const S = {
   brFieldCollapsed:localStorage.getItem("stzb_br_field_collapsed")==="1"
 };
 
-function emptySlot(){ return {position:"", heroId:null, level:50, advance:0,
+function emptySlot(){ return {position:"", heroId:null, level:40, advance:0,
   troop:"", skills:[null,null], treasureId:null, troops:10000,
   alloc:{atk:0,def:0,int:0,spd:0}}; }
 function emptyTeam(){ return POS.map(p=>({...emptySlot(), position:p})); }
@@ -1414,7 +1533,7 @@ function closeFilterSheet(){
 }
 function switchPage(p){
   document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on", x.dataset.page===p));
-  ["battle","teams","heroes","skills","treasures","troops","feedback"].forEach(k=>{
+  ["battle","teams","heroes","skills","treasures","troops","recommend","feedback"].forEach(k=>{
     document.getElementById("page-"+k).classList.toggle("hidden", k!==p);
   });
   closeFilterSheet();
@@ -1425,6 +1544,7 @@ function switchPage(p){
   if(p==="skills") renderSkills();
   if(p==="treasures") renderTreasures();
   if(p==="troops") renderTroops();
+  if(p==="recommend"){ recRender(); recLoad(); }
   if(p==="feedback") renderFeedback();
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));
@@ -1444,6 +1564,18 @@ document.addEventListener("click", e=>{
 document.querySelectorAll("[data-close]").forEach(b=>{
   b.addEventListener("click", ()=>document.getElementById(b.dataset.close).classList.add("hidden"));
 });
+
+/* ---------- 进入应用确认：引擎启动完成并渲染主界面后才上报访问统计 ---------- */
+let __enteredSent = false;
+function markEntered(){
+  if(__enteredSent) return;
+  __enteredSent = true;
+  try{
+    const body = JSON.stringify({engage:true});
+    if(navigator.sendBeacon) navigator.sendBeacon("/__visit", body);
+    else fetch("/__visit", {method:"POST", keepalive:true, body}).catch(()=>{});
+  }catch(_){}
+}
 
 /* ---------- 初始化 ---------- */
 async function boot(){
@@ -1468,10 +1600,12 @@ async function boot(){
     refreshTroopNameOptions("");
     S.templates = tpl || [];
     S.teams = teams || [];
+    await recLoad();
     renderTeamLoaders();
     renderBattle();
     const initPage = (location.hash||"").replace("#","") || location.pathname.replace(/^\//,"");
-    if(["battle","teams","heroes","skills","treasures","troops"].includes(initPage)) switchPage(initPage);
+    if(["battle","teams","heroes","skills","treasures","troops","recommend"].includes(initPage)) switchPage(initPage);
+    markEntered();
   }catch(e){
     document.getElementById("metaBox").textContent = "载入失败：" + e.message;
   }
@@ -1487,7 +1621,7 @@ function applyTeam(side, slots){
       const each = h ? attrPointLimit(s, h)/4 : 0;
       alloc = {atk:each, def:each, int:each, spd:each};
     }
-    fresh[i] = {position:POS[i], heroId:s.heroId||null, level:s.level||50,
+    fresh[i] = {position:POS[i], heroId:s.heroId||null, level:s.level||40,
       advance:s.advance||0, troop:s.troop||"", treasureId:s.treasureId||null,
       skills:[s.skills?.[0]||null, s.skills?.[1]||null], troops:s.troops||10000,
       alloc, troopTraits:Array.isArray(s.troopTraits)?[...s.troopTraits]:undefined};
@@ -1496,11 +1630,13 @@ function applyTeam(side, slots){
 }
 function renderTeamLoaders(){
   const saved = S.teams.filter(t=>(t.slots||[]).some(s=>s.heroId));
+  const recTop = (REC.online ? (REC.items||[]) : []).slice()
+    .sort((a,b)=> (b.score-a.score) || (b.createdAt-a.createdAt) || (b.id-a.id)).slice(0,5);
   ["A","B"].forEach(side=>{
     const sel = document.getElementById("loadTeam"+side);
     const opts = `<option value="">请选择阵容</option>` +
       (saved.length ? `<optgroup label="阵容库">${saved.map(t=>`<option value="t${t.id}">${esc(t.name)}</option>`).join("")}</optgroup>` : "") +
-      (S.templates.length ? `<optgroup label="示例模板">${S.templates.map((t,i)=>`<option value="p${i}">${esc(t.name)}</option>`).join("")}</optgroup>` : "");
+      (recTop.length ? `<optgroup label="推荐阵容 · 前5名">${recTop.map(r=>`<option value="r${r.id}">${esc(r.name)}（热度 ${r.score}）</option>`).join("")}</optgroup>` : "");
     if(sel.innerHTML !== opts) sel.innerHTML = opts;
     const cur = side==="A" ? S.selTeamA : S.selTeamB;
     if(cur && [...sel.options].some(o=>o.value===cur)) sel.value = cur;
@@ -1511,6 +1647,7 @@ function selectTeam(side, v, silent){
   const sel = document.getElementById("loadTeam"+side);
   let t = null;
   if(v && v.startsWith("t")) t = S.teams.find(x=>x.id===Number(v.slice(1)));
+  else if(v && v.startsWith("r")) t = (REC.items||[]).find(x=>x.id===Number(v.slice(1)));
   else if(v && v.startsWith("p")) t = S.templates[Number(v.slice(1))];
   if(!t) return;
   if(side==="A") S.selTeamA = v; else S.selTeamB = v;
@@ -1627,6 +1764,7 @@ function renderPicker(){
       if(block){ toast(block); return; }
       if(pickCtx.mode==="team"){
         const s = S.editingTeam.slots[pickCtx.i];
+        if(!s.heroId) s.level = 40; // 新增武将默认 40 级
         s.heroId = id; s.troop = ""; s.skills = [null,null]; s.treasureId = null;
         s.advance = Math.min(Number(s.advance||0), heroStar(S.heroMap[id]));
         renderTeamEditor();
@@ -2130,6 +2268,11 @@ function showProbDetail(pi){
 }
 function showCalcDetail(ci){
   if(!ci || !ci.detail) return;
+  if(ci.detail.formula === "three-part-v2") return showCalcDetailV2(ci);
+  return showCalcDetailLegacy(ci);
+}
+function showCalcDetailLegacy(ci){
+  if(!ci || !ci.detail) return;
   const d = ci.detail;
   const mods = Array.isArray(d.mods) ? d.mods : [];
   const isStrat = d.dmgType === "strat";
@@ -2184,6 +2327,86 @@ function showCalcDetail(ci){
     `<div class="modgh"><span>${esc(d.sourceName||"")}${d.tacticName?" · 【"+esc(d.tacticName)+"】":""}${d.targetName?" → "+esc(d.targetName):""}${`<span class="calcpill">${esc(kindName)}</span>`}</span><b class="up">${evaded?"被规避 · 0 兵力":`损失 ${loss} 兵力`}</b></div>` +
     `<div class="calcsub">结算公式</div>` +
     `<div class="calcformula">伤害 = ⌊${attrName} × 伤害率 × 兵力系数 × 增减伤倍率 × (1 − 抗性) × 随机浮动 × 暴击倍率⌋<br/>实际损失 = max(0, 伤害 − 护盾吸收)${evaded?"；被规避时伤害 = 0":""}</div>` +
+    `<div class="calcsub">逐步计算</div>` + rows.join("") +
+    `<div class="calcsub">增减伤来源</div>` +
+    penGrp("伤害提升合计", up, penSum(up), "up", "▲", "伤害提升") +
+    penGrp("伤害降低合计", down, penSum(down), "down", "▼", "伤害降低") +
+    `<div class="calcnote">${notes.map(esc).join(" ")}</div>`);
+}
+function showCalcDetailV2(ci){
+  const d = ci.detail;
+  const mods = Array.isArray(d.mods) ? d.mods : [];
+  const isStrat = d.dmgType === "strat";
+  const attrName = isStrat ? "谋略" : "攻击";
+  const TYPE_CN = {normal:"普通攻击", active:"主动战法", chase:"追击战法", command:"指挥战法",
+    passive:"被动战法", dot:"持续伤害", counter:"反击", split:"分兵", shared:"分摊伤害"};
+  const kindName = TYPE_CN[d.type] || "伤害";
+  const SUB_CN = {shake:"动摇", burn:"燃烧", panic:"恐慌", poison:"妖术", extra:"策略反噬"};
+  const subLabel = d.subKind === "shake" ? "动摇" : d.subKind === "stratDotLight" ? (SUB_CN[d.dotType] || "持续伤害") : (d.isDot && SUB_CN[d.dotType] ? SUB_CN[d.dotType] : "");
+  const toRow = m=>({owner:m.owner||"", name:m.source||"", pct:Math.round(Math.abs(Number(m.value||0))*1000)/10});
+  const up = mods.filter(m=>Number(m.value)>0).map(toRow);
+  const down = mods.filter(m=>Number(m.value)<0).map(toRow);
+  const loss = Math.round(ci.amount != null ? ci.amount : (d.amount != null ? d.amount : (d.final||0)));
+  const num = v => Number.isFinite(Number(v)) ? Number(v) : 0;
+  const F = (v,n)=>num(v).toFixed(n);
+  const baseAttr = num(d.baseAttr), rate = num(d.rate), rateBase = num(d.rateBase), rateGrowth = num(d.rateGrowth);
+  const troopBase = num(d.troopBase), attrBase = num(d.attrBase), mainBase = num(d.mainBase), mainValue = num(d.mainValue);
+  const modSum = num(d.modSum), modMult = num(d.modMult), critMult = num(d.critMult||1), critRate = num(d.critRate);
+  const raw = num(d.raw), absorbed = num(d.absorbed), srcTroops = num(d.srcTroops);
+  const isLight = d.subKind === "stratDotLight", isShake = d.subKind === "shake";
+  const crit = !!d.crit, evaded = !!d.evaded;
+  const restraintPenalty = num(d.restraintPenalty);
+  const rows = [
+    row("伤害类型", `${isStrat?"策略":"物理"} · ${esc(kindName)}${subLabel?` · ${esc(subLabel)}`:""}`),
+    row(`属性基数（${attrName}）`, `${numFmt(baseAttr,0)} <small>来源 Lv.${num(d.sourceLevel)}，当前兵力 ${srcTroops.toLocaleString()}</small>`)
+  ];
+  let rateHtml = esc(pctTrim(rate));
+  if(rateGrowth){
+    rateHtml += ` <small>基础 ${esc(pctTrim(rateBase))} + 增长率 ${esc(pctTrim(rateGrowth,2))} ×（${attrName} ${numFmt(d.rateAttr,0)} − 80）→ 按 1% 八舍九入取整</small>`;
+  } else {
+    rateHtml += ` <small>按 1% 八舍九入取整</small>`;
+  }
+  rows.push(row("伤害率", rateHtml));
+  rows.push(row("增减伤倍率", `${F(modMult,2)} <small>1 ${modSum>=0?"+":"-"} ${Math.abs(modSum*100).toFixed(1)}%${d.modFloor?" · 已触及最低 10%":""}</small>`));
+  if(isStrat){
+    rows.push(row("兵力基础伤害", `${F(troopBase,1)} <small>178 × 兵力 ${srcTroops.toLocaleString()} ÷ (6459 + 兵力)${isLight?"，燃烧/恐慌/妖术 ×1/3":""}</small>`));
+    rows.push(row("目标谋略影响", `×${F(d.intelFactor,3)} <small>目标谋略' ${F(d.ruseEff,1)}${num(d.resPct)>0?`（无视谋略 ${esc(pctTrim(d.resPct))}）`:""}；${num(d.ruseEff)>=50?`1 − [75 − 9375 ÷ (75 + ${F(d.ruseEff,1)})] ÷ 100`:"低于 50，按 1 计"}</small>`));
+    rows.push(row("谋略基础伤害", `${F(attrBase,1)} <small>谋略 ${numFmt(baseAttr,0)} × ${isLight?"0.25":"0.5"} × 增减伤 ${F(modMult,2)} × 目标谋略影响 ${F(d.intelFactor,3)}</small>`));
+    rows.push(row("主要伤害", `${F(mainBase,1)} <small>兵力值 ${F(mainValue,1)} × 伤害率 ${esc(pctTrim(rate))} × 增减伤 ${F(modMult,2)} × 目标谋略影响 ${F(d.intelFactor,3)}</small>`));
+  } else {
+    rows.push(row("兵力基础伤害", `${F(troopBase,1)} <small>373 × 兵力 ${srcTroops.toLocaleString()} ÷ (7700 + 兵力)${isShake?"，动摇 ×1/3":""}</small>`));
+    const diff = num(d.diff);
+    rows.push(row("攻防差影响", `×${F(d.diffFactor,3)} <small>攻防差 ${diff.toFixed(1)} = 攻击 ${numFmt(baseAttr,0)} − 防御 ${F(d.defEff,1)}${num(d.defPct)>0?`（无视防御 ${esc(pctTrim(d.defPct))}）`:""}；${diff>=0?`3 − 500 ÷ (250 + ${diff.toFixed(1)})`:`100 ÷ (100 + ${Math.abs(diff).toFixed(1)})`}</small>`));
+    rows.push(row("攻击基础伤害", `${F(attrBase,1)} <small>攻击 ${numFmt(baseAttr,0)} × ${isShake?"0.4（动摇固定）":`随机 ${F(d.attrCoef,2)}`} × 伤害率 ${esc(pctTrim(rate))} × 增减伤 ${F(modMult,2)}</small>`));
+    rows.push(row("主要伤害", `${F(mainBase,1)} <small>兵力值 ${F(mainValue,1)} × 伤害率 ${esc(pctTrim(rate))} × 增减伤 ${F(modMult,2)} × 攻防差影响 ${F(d.diffFactor,3)}</small>`));
+  }
+  rows.push(row("暴击", crit
+    ? `×${F(critMult,2)} <small>触发暴击（暴击率 ${esc(pctTrim(critRate))}）</small>`
+    : `×1.00 <small>未触发（暴击率 ${esc(pctTrim(critRate))}）</small>`));
+  rows.push(row("伤害值", `⌊ (${F(troopBase,1)} + ${F(attrBase,1)} + ${F(mainBase,1)}) × ${F(critMult,2)} ⌋ = ${raw} <small>向下取整</small>`));
+  if(absorbed > 0) rows.push(row("护盾吸收", `-${absorbed} <small>由目标护盾抵扣</small>`));
+  rows.push(row("最终损失",
+    evaded ? `0 兵力 <small>目标处于规避状态，伤害无效</small>`
+      : `${loss} 兵力${ci.remaining != null ? ` <small>目标剩余 ${Number(ci.remaining).toLocaleString()}</small>` : ""}`, "final"));
+  const atkPart = isStrat ? "谋略基础" : "攻击基础";
+  const formulaTxt = `伤害 = ⌊ (兵力基础伤害 + ${atkPart}伤害 + 主要伤害) × 暴击倍率 ⌋`;
+  const notes = [
+    `${formulaTxt}；最终伤害不超过目标剩余兵力，并先由护盾吸收。`,
+    isStrat
+      ? "策略伤害率 = 基础伤害率 + 伤害率增长率 ×（谋略 − 80），按 1% 取整（八舍九入）；目标谋略影响仅作用于谋略基础伤害与主要伤害。"
+      : (isShake
+        ? "动摇伤害：兵力基础与攻击基础分别按普通物理的 1/3 与 0.4 系数结算，主要伤害不变。"
+        : "物理攻击基础伤害的随机数取 0.30、0.31 … 0.39 十档等概率；兵力基础伤害不受增减伤影响。")
+  ];
+  if(evaded) notes.push("目标处于规避状态：本次伤害按 0 计，不触发损失。");
+  if(restraintPenalty) notes.push(`兵种克制：额外降低 ${Math.abs(restraintPenalty*100).toFixed(1)}%，已计入增减伤合计。`);
+  if(d.modFloor) notes.push("增减伤合计过低，倍率按下限 0.10 结算。");
+  if(!evaded && loss !== Math.max(0, raw - absorbed)) notes.push("最终损失为事件实际扣兵，可能受目标剩余兵力上限或同心分摊影响。");
+  notes.push("增减伤来源包含攻击方造成伤害提升、目标受到伤害提升/降低等；带生效次数或持续回合的效果按引擎规则在结算前后扣减。");
+  openCalcModal("伤害计算明细",
+    `<div class="modgh"><span>${esc(d.sourceName||"")}${d.tacticName?" · 【"+esc(d.tacticName)+"】":""}${d.targetName?" → "+esc(d.targetName):""}${`<span class="calcpill">${esc(kindName)}</span>`}</span><b class="up">${evaded?"被规避 · 0 兵力":`损失 ${loss} 兵力`}</b></div>` +
+    `<div class="calcsub">结算公式</div>` +
+    `<div class="calcformula">${formulaTxt}<br/>实际损失 = min(目标剩余兵力, max(0, 伤害 − 护盾吸收))${evaded?"；被规避时伤害 = 0":""}</div>` +
     `<div class="calcsub">逐步计算</div>` + rows.join("") +
     `<div class="calcsub">增减伤来源</div>` +
     penGrp("伤害提升合计", up, penSum(up), "up", "▲", "伤害提升") +
@@ -2293,6 +2516,7 @@ function renderTeams(){
         <button class="btn sm" data-act="A" data-id="${t.id}">载入我方</button>
         <button class="btn sm" data-act="B" data-id="${t.id}">载入敌方</button>
         <button class="btn sm" data-act="copy" data-id="${t.id}">复制</button>
+        <button class="btn sm" data-act="rec" data-id="${t.id}" title="推荐到公共推荐阵容">推荐</button>
         <button class="btn danger sm" data-act="del" data-id="${t.id}">删除</button>
       </div>
     </div>`;
@@ -2348,6 +2572,8 @@ function renderTeams(){
             body: JSON.stringify({name:t.name+"（副本）", note:"", commandLevel:t.commandLevel||10, slots:t.slots})});
           await loadTeams(); toast("已复制阵容");
         }catch(e){ toast("复制失败："+e.message); }
+      }else if(act==="rec"){
+        recOpenPublish(t.id);
       }else if(act==="del"){
         if(!confirm(`确定删除阵容「${t.name}」？`)) return;
         try{
@@ -2475,12 +2701,19 @@ function renderTraitMulti(s, i, h){
   const nm = info.branchName || "对应兵系";
   const disabled = info.adv && info.options.length ? "" : "disabled";
   const label = !info.adv ? "请先选择高级兵种" : "该兵种无可选搭配";
-  return `<div class="field"><label>${nm}基础属性搭配（兵种库穷举 10 选 1）</label>
+  return `<div class="field"><label>${nm}基础属性搭配</label>
     <select data-ef="troopCombo" data-i="${i}" style="width:100%" ${disabled} title="悬停查看 2 项属性详情">
       ${info.options.length
         ? info.options.map(o=>`<option value="${esc(o.key)}" ${o.key===info.pickedKey?"selected":""} title="${esc(o.desc)}">${esc(o.key)}</option>`).join("")
         : `<option value="">${esc(label)}</option>`}
     </select></div>`;
+}
+function editorLevelOptions(cur){
+  const v = Number(cur) || 40;
+  const list = [];
+  for(let n=40;n<=50;n++) list.push(n);
+  if(!list.includes(v)) list.unshift(v);
+  return list.map(n=>`<option value="${n}" ${n===v?"selected":""}>${n} 级</option>`).join("");
 }
 function renderEditorSlot(s, i){
   const h = s.heroId ? S.heroMap[s.heroId] : null;
@@ -2503,7 +2736,7 @@ function renderEditorSlot(s, i){
         <div class="hmeta">${slotMetaText(h, s)}</div></div>
     </div>
     <div class="grid2">
-      <div class="field"><label>等级（1~50）</label><input type="number" min="1" max="50" value="${s.level}" data-ef="level" data-i="${i}"/></div>
+      <div class="field"><label>等级（40~50）</label><select data-ef="level" data-i="${i}">${editorLevelOptions(s.level)}</select></div>
       <div class="field"><label>进阶星级（0~${heroStar(h)}★）</label><select data-ef="advance" data-i="${i}">
         ${[0,1,2,3,4,5].filter(a=>a<=heroStar(h)).map(a=>`<option value="${a}" ${Number(s.advance||0)===a?"selected":""}>${starLabel(a)}</option>`).join("")}
       </select></div>
@@ -2617,7 +2850,7 @@ function bindOneSlot(el){
     const ev = inp.tagName==="SELECT" ? "change" : "input";
     inp.addEventListener(ev, ()=>{
       if(f==="level" || f==="advance"){
-        if(f==="level") s.level = Math.max(1,Math.min(50,Number(inp.value)||50));
+        if(f==="level") s.level = Math.max(1,Math.min(50,Number(inp.value)||40));
         else s.advance = Math.max(0,Math.min(heroStar(h0),Number(inp.value)||0));
         const h0 = S.heroMap[s.heroId], lim = h0 ? attrPointLimit(s,h0) : 0;
         if(attrUsed(s) > lim){
@@ -2702,7 +2935,34 @@ async function saveEditingTeam(){
   return t.id;
 }
 /* ---------- 阵容库 · 游戏阵容 ID 导入（浏览器直连官方只读接口） ---------- */
-const IMP = {base:"https://sm-g10-15fzm7ns-prod-ws.nie.netease.com:12104", token:"", maps:null, items:[]};
+const IMP = {base:"https://sm-g10-15fzm7ns-prod-ws.nie.netease.com:12104", token:"", maps:null, items:[], level:40, advance:0};
+const IMP_LEVELS = [40, 45, 50];
+function impClampAdvance(v){
+  const n = Math.round(Number(v));
+  return Number.isInteger(n) ? Math.max(0, Math.min(5, n)) : 0;
+}
+function impLoadDefaults(){
+  let lv = 40, adv = 0;
+  try{
+    const l = Number(localStorage.getItem("stzb_imp_level"));
+    if(IMP_LEVELS.includes(l)) lv = l;
+    const a = Number(localStorage.getItem("stzb_imp_advance"));
+    if(Number.isInteger(a) && a>=0 && a<=5) adv = a;
+  }catch(_){}
+  IMP.level = lv; IMP.advance = adv;
+}
+function impSaveDefaults(){
+  try{
+    localStorage.setItem("stzb_imp_level", String(IMP.level));
+    localStorage.setItem("stzb_imp_advance", String(IMP.advance));
+  }catch(_){}
+}
+function impSyncControls(){
+  const lvSel = document.getElementById("impLevel");
+  const advSel = document.getElementById("impAdvance");
+  if(lvSel){ const lv = Number(lvSel.value); IMP.level = IMP_LEVELS.includes(lv) ? lv : 40; }
+  if(advSel){ IMP.advance = impClampAdvance(advSel.value); }
+}
 async function impMaps(){
   if(!IMP.maps) IMP.maps = await (await fetch("tools/lineup_maps.json")).json();
   return IMP.maps;
@@ -2813,12 +3073,10 @@ function impEntryToSlots(entry){
   const troopNames = [...(S.troopLib && S.troopLib.allTroops || []),
     ...(S.troopLib && S.troopLib.troops || [])].map(t=>t.name);
   return (entry.slots||[]).slice(0,3).map((s,i)=>{
-    const slot = {...emptySlot(), position:POS[i]};
+    const slot = {...emptySlot(), position:POS[i], level:IMP.level, advance:IMP.advance};
     const h = S.heroMap[s.heroId];
     if(!h) return slot;
     slot.heroId = h.id;
-    slot.level = 40;
-    slot.advance = Math.max(0, Math.min(5, Number(s.redRank||0)));
     const best = impBestGrowth(h);
     slot.alloc = {atk:0,def:0,int:0,spd:0};
     slot.alloc[best] = attrPointLimit(slot, h);
@@ -2842,10 +3100,57 @@ function impEntryToSlots(entry){
       }
     }
     if(s.mainSkillId && S.skillMap[s.mainSkillId]) hints.push(`主战法：${S.skillMap[s.mainSkillId].name}`);
-    if(s.redRank) hints.push(`红度：${s.redRank}`);
     if(hints.length) slot._hint = hints.join("；");
     return slot;
   });
+}
+function impNoteText(entry, slots){
+  const nTr = slots.filter(x=>x.treasureId).length;
+  return `阵容 ID：${entry.id}${entry.userName?" · 分享者："+entry.userName:""}；共识别 ${slots.filter(x=>x.heroId).length} 名武将（星级按武将目录），按导入设置 ${IMP.level} 级、${IMP.advance} 星红度装载，待加属性点全部加至成长最高的属性，兵种/特性/战法已映射${nTr?`，稀世宝物 ${nTr} 件已新增至宝物库并装载`:""}；属性点与宝物锻造数值为默认，装载后可按需手动调整。`;
+}
+function impRenderItems(){
+  if(!IMP.items.length) return;
+  const html = IMP.items.map(({entry,slots},idx)=>{
+    const title = entry.name || `游戏阵容 · ${entry.id}`;
+    const note = impNoteText(entry, slots);
+    const hints = slots.map((s,i)=>{
+      const o = (entry.slots||[])[i] || {};
+      const diff = [];
+      if(s.heroId){
+        if(o.level && Number(o.level)!==IMP.level) diff.push(`原 Lv.${o.level}`);
+        if(o.redRank!=null && Number(o.redRank)!==IMP.advance) diff.push(`原 ${Number(o.redRank)||0}★`);
+      }
+      const parts = [];
+      if(s._hint) parts.push(`<div style="font-size:11px;color:var(--gold2);margin-top:2px">${esc(s._hint)}</div>`);
+      if(diff.length) parts.push(`<div style="font-size:11px;color:var(--dim);margin-top:2px">${esc(diff.join(" · ") + "，已按导入设置覆盖")}</div>`);
+      return parts.join("");
+    });
+    return `<div class="imp-entry">
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b style="color:var(--gold2)">${esc(title)}</b>
+        <button class="btn primary sm" data-imp-commit="${idx}"${entry._committed?" disabled":""}>${entry._committed?"已装载":"确认装载到阵容库"}</button>
+      </div>
+      <div class="imp-note" style="margin-top:4px">${esc(note)}</div>
+      <div class="imp-preview">${slots.map((s,i)=> S.heroMap[s.heroId]
+        ? `<div>${renderCard(S.heroMap[s.heroId], s)}${hints[i]}</div>`
+        : `<div class="gcard emptyh"><div>${POS[i]}<br/>未识别</div>${hints[i]}</div>`).join("")}</div>
+    </div>`;
+  }).join("<hr style='border:0;border-top:1px solid #33433e;margin:14px 0'/>");
+  impShowResult(html);
+}
+function impApplyDefaults(){
+  for(const it of IMP.items){
+    for(const s of it.slots){
+      const h = s.heroId ? S.heroMap[s.heroId] : null;
+      if(!h) continue;
+      s.level = IMP.level;
+      s.advance = IMP.advance;
+      const best = impBestGrowth(h);
+      s.alloc = {atk:0,def:0,int:0,spd:0};
+      s.alloc[best] = attrPointLimit(s, h);
+    }
+  }
+  impRenderItems();
 }
 async function impLoadInfos(ids){
   const fromDirect = async ()=>{
@@ -2878,6 +3183,9 @@ async function impLoadInfos(ids){
 async function impParseId(){
   const id = document.getElementById("impId").value.trim();
   if(!id){ toast("请先粘贴游戏阵容 ID"); return; }
+  impSyncControls();
+  impSaveDefaults();
+  IMP.items = [];
   impShowResult(`<div class="muted" style="font-size:12px">正在解析「${esc(id)}」…</div>`);
   try{
     const maps = await impMaps();
@@ -2889,30 +3197,27 @@ async function impParseId(){
     if(entries.length){
       const items = entries.map(e=>({entry:e, slots:impEntryToSlots(e)}));
       await impEnsureTreasures(items);
-      const html = items.map(({entry,slots},idx)=>{
-        const title = entry.name || `游戏阵容 · ${entry.id}`;
-        const nTr = slots.filter(x=>x.treasureId).length;
-        const note = `阵容 ID：${entry.id}${entry.userName?" · 分享者："+entry.userName:""}；共识别 ${slots.filter(x=>x.heroId).length} 名武将（星级按武将目录），默认 40 级、待加属性点全部加至成长最高的属性，兵种/特性/战法已映射${nTr?`，稀世宝物 ${nTr} 件已新增至宝物库并装载`:""}；红度、等级、属性点与宝物锻造数值为默认，装载后可按需手动调整。`;
-        const hints = slots.map(s=> s._hint ? `<div style="font-size:11px;color:var(--gold2);margin-top:2px">${esc(s._hint)}</div>` : "");
-        return `<div class="imp-entry">
-          <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <b style="color:var(--gold2)">${esc(title)}</b>
-            <button class="btn primary sm" data-imp-commit="${idx}">确认装载到阵容库</button>
-          </div>
-          <div class="imp-note" style="margin-top:4px">${esc(note)}</div>
-          <div class="imp-preview">${slots.map((s,i)=> S.heroMap[s.heroId]
-            ? `<div>${renderCard(S.heroMap[s.heroId], s)}${hints[i]}</div>`
-            : `<div class="gcard emptyh"><div>${POS[i]}<br/>未识别</div>${hints[i]}</div>`).join("")}</div>
-        </div>`;
-      }).join("<hr style='border:0;border-top:1px solid #33433e;margin:14px 0'/>");
-      impShowResult(html);
       IMP.items = items;
+      impRenderItems();
       return;
     }
     impShowResult(`<div class="imp-err">未能解析该 ID（可能已失效或不是阵容 ID）</div>`);
   }catch(e){ impShowResult(`<div class="imp-err">解析请求失败：${esc(e.message)}</div>`); }
 }
 function impInit(){
+  impLoadDefaults();
+  const lvSel = document.getElementById("impLevel");
+  const advSel = document.getElementById("impAdvance");
+  if(lvSel) lvSel.value = String(IMP.level);
+  if(advSel) advSel.value = String(IMP.advance);
+  const onCfg = ()=>{
+    impSyncControls();
+    impSaveDefaults();
+    impApplyDefaults();
+    toast(`导入默认已设为 ${IMP.level} 级 / ${IMP.advance} 星红度`);
+  };
+  if(lvSel) lvSel.addEventListener("change", onCfg);
+  if(advSel) advSel.addEventListener("change", onCfg);
   document.getElementById("impToggle").addEventListener("click", ()=>{
     document.getElementById("impBody").classList.toggle("hidden");
   });
@@ -2922,7 +3227,7 @@ function impInit(){
     const btn = ev.target.closest("[data-imp-commit]");
     if(!btn || btn.disabled) return;
     const it = IMP.items[Number(btn.dataset.impCommit)];
-    if(!it) return;
+    if(!it || it.entry._committed) return;
     const title = it.entry.name || `游戏阵容 · ${it.entry.id}`;
     const clean = it.slots.map(({_hint, ...rest})=>rest);
     btn.disabled = true;
@@ -2932,6 +3237,7 @@ function impInit(){
       await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
         body:JSON.stringify({name:title, note:"", commandLevel:10, slots:clean})});
       await loadTeams();
+      it.entry._committed = true;
       btn.textContent = "已装载";
       toast(`已装载「${title}」到阵容库`);
     }catch(err){
@@ -3560,10 +3866,218 @@ function renderTroops(){
   });
 });
 
+/* ---------- 推荐阵容（公共共享模块） ---------- */
+function recClientId(){
+  let id = "";
+  try{ id = localStorage.getItem("stzb_client_id") || ""; }catch(_){}
+  if(!id){
+    id = "c_" + Date.now().toString(36) + "_";
+    try{
+      const buf = new Uint8Array(8);
+      (window.crypto || window.msCrypto).getRandomValues(buf);
+      id += Array.from(buf).map(b=>b.toString(16).padStart(2,"0")).join("");
+    }catch(_){ id += Math.random().toString(36).slice(2,12); }
+    try{ localStorage.setItem("stzb_client_id", id); }catch(_){}
+  }
+  return id;
+}
+const REC = {client:recClientId(), online:false, loading:false, items:[], error:""};
+function recSort(){
+  REC.items.sort((a,b)=> (Number(b.score||0)-Number(a.score||0))
+    || (Number(b.createdAt||0)-Number(a.createdAt||0))
+    || (Number(b.id||0)-Number(a.id||0)));
+  REC.items.forEach((it,i)=>{ it.rank = i + 1; });
+}
+async function recRequest(ep, body, ms){
+  const ctl = new AbortController();
+  const timer = setTimeout(()=>ctl.abort(), ms||8000);
+  try{
+    let url = "/local-api/rec/" + ep + "?client=" + encodeURIComponent(REC.client);
+    const opt = {cache:"no-store", signal:ctl.signal};
+    if(body){
+      opt.method = "POST";
+      opt.headers = {"Content-Type":"application/json"};
+      opt.body = JSON.stringify(Object.assign({client:REC.client}, body));
+    }
+    const r = await fetch(url, opt);
+    let d = null;
+    try{ d = await r.json(); }catch(_){}
+    if(!r.ok || !d || d.ok === false) throw new Error((d && d.error) || ("HTTP " + r.status));
+    return d;
+  }finally{ clearTimeout(timer); }
+}
+async function recLoad(){
+  if(REC.loading) return;
+  REC.loading = true;
+  try{
+    const d = await recRequest("list", null, 7000);
+    if(!d || !Array.isArray(d.items)) throw new Error("返回格式异常");
+    REC.items = d.items; REC.online = true; REC.error = "";
+    recSort();
+  }catch(e){
+    REC.online = false; REC.error = (e && e.message) || "连接失败";
+  }finally{
+    REC.loading = false;
+    recRender();
+    renderTeamLoaders();
+  }
+}
+function recSlotCards(r){
+  const slots = Array.isArray(r.slots) ? r.slots : [];
+  return POS.map((pos,i)=>{
+    const s = Object.assign({level:40, advance:0}, slots[i]||{}, {position:pos});
+    const h = s.heroId ? S.heroMap[s.heroId] : null;
+    if(!h) return `<div class="gcard emptyh"><div>${pos}<br/>未配置</div></div>`;
+    return renderCard(h, s);
+  }).join("");
+}
+function recRender(){
+  const offline = document.getElementById("recOffline");
+  const wrap = document.getElementById("recWrap");
+  if(!offline || !wrap) return;
+  if(!REC.online){
+    offline.classList.remove("hidden");
+    wrap.classList.add("hidden");
+    offline.textContent = "当前未连接推荐服务" + (REC.error ? "（" + REC.error + "）" : "") +
+      "：推荐阵容为公共共享模块，请在在线共享版中查看、推荐、收藏与引用。";
+    return;
+  }
+  offline.classList.add("hidden");
+  wrap.classList.remove("hidden");
+  document.getElementById("recCount").textContent = String(REC.items.length);
+  const box = document.getElementById("recList");
+  if(!REC.items.length){
+    box.innerHTML = `<div class="empty" style="grid-column:1/-1">暂无推荐阵容，点击右上角「+ 推荐我的阵容」把阵容库里的阵容分享给大家</div>`;
+    return;
+  }
+  box.innerHTML = REC.items.map(r=>{
+    const t = r.createdAt ? new Date(r.createdAt*1000).toLocaleString("zh-CN",{hour12:false}) : (r.createdText||"");
+    return `<div class="rec-card${r.rank===1?" top1":""}" data-rec-id="${r.id}">
+      <div class="rec-head"><span class="rec-rank">#${r.rank||"-"}</span>
+        <b>${esc(r.name)}</b>
+        <span class="tag gold">热度 ${Number(r.score||0)}</span>
+        <span class="muted" style="font-size:11px;margin-left:auto">${esc(r.author||"匿名玩家")} · ${esc(t)}</span></div>
+      ${r.note ? `<div class="rec-note">${esc(r.note)}</div>` : ""}
+      <div class="rec-heroes">${recSlotCards(r)}</div>
+      <div class="rec-foot">
+        <span class="rec-stats">★ 收藏 <b>${Number(r.favCount||0)}</b> 人 · 引用 <b>${Number(r.refCount||0)}</b> 人</span>
+        <span class="rec-acts">
+          <button class="btn sm${r.faved?" fav-on":""}" data-rec-fav="${r.id}">${r.faved?"★ 已收藏":"☆ 收藏"}</button>
+          <button class="btn sm" data-rec-ref="${r.id}" ${r.refed?"disabled":""}>${r.refed?"已引用到阵容库":"引用到阵容库"}</button>
+        </span>
+      </div>
+    </div>`;
+  }).join("");
+}
+function recApplyCounts(id, d){
+  const it = REC.items.find(x=>x.id===Number(id));
+  if(!it || !d) return;
+  if(typeof d.favCount === "number") it.favCount = d.favCount;
+  if(typeof d.refCount === "number") it.refCount = d.refCount;
+  if(typeof d.faved === "boolean") it.faved = d.faved;
+  if(typeof d.refed === "boolean") it.refed = d.refed;
+  it.score = Number(it.favCount||0) + Number(it.refCount||0);
+  recSort();
+}
+async function recToggleFav(id, btn){
+  if(btn) btn.disabled = true;
+  try{
+    const d = await recRequest("fav", {id:Number(id)}, 8000);
+    recApplyCounts(id, d);
+    recRender(); renderTeamLoaders();
+    toast(d.faved ? "已收藏该推荐阵容" : "已取消收藏");
+  }catch(e){
+    toast("收藏失败：" + ((e && e.message) || "请稍后重试"));
+    if(btn) btn.disabled = false;
+  }
+}
+async function recCite(id, btn){
+  const it = REC.items.find(x=>x.id===Number(id));
+  if(!it) return;
+  if(!confirm(`确定把「${it.name}」引用到你的阵容库？`)) return;
+  const old = btn ? btn.textContent : "";
+  if(btn){ btn.disabled = true; btn.textContent = "引用中…"; }
+  try{
+    const clean = (it.slots||[]).map(s=>{ const c = JSON.parse(JSON.stringify(s)); delete c._hint; return c; });
+    let nm = it.name || "推荐阵容";
+    if((S.teams||[]).some(t=>t.name===nm)) nm += "（推荐）";
+    await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({name:nm, note:`引用自推荐阵容 · ${it.author||"匿名玩家"}`, commandLevel:it.commandLevel||10, slots:clean})});
+    await loadTeams();
+    try{
+      const d = await recRequest("ref", {id:Number(id)}, 8000);
+      recApplyCounts(id, d);
+    }catch(e){
+      toast("已加入阵容库，但引用计数更新失败：" + ((e && e.message) || ""));
+    }
+    recRender(); renderTeamLoaders();
+    toast(`已引用「${it.name}」到阵容库`);
+  }catch(e){
+    toast("引用失败：" + ((e && e.message) || "请稍后重试"));
+    if(btn){ btn.disabled = false; btn.textContent = old; }
+  }
+}
+function recPubPreview(){
+  const sel = document.getElementById("recPubTeam");
+  const box = document.getElementById("recPubPreview");
+  if(!sel || !box) return;
+  const t = (S.teams||[]).find(x=>x.id===Number(sel.value));
+  if(!t){ box.textContent = ""; return; }
+  const names = (t.slots||[]).map((s,i)=> s.heroId && S.heroMap[s.heroId] ? `${POS[i]}·${S.heroMap[s.heroId].name} Lv.${s.level||40} ${Number(s.advance||0)}★` : null).filter(Boolean);
+  box.textContent = names.length ? "将发布：" + names.join(" / ") : "该阵容尚未配置武将";
+}
+function recOpenPublish(teamId){
+  const teams = (S.teams||[]).filter(t=>(t.slots||[]).some(s=>s.heroId));
+  if(!teams.length){ toast("阵容库还没有已配置武将的阵容，请先新增阵容"); return; }
+  const sel = document.getElementById("recPubTeam");
+  sel.innerHTML = teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
+  if(teamId && teams.some(t=>t.id===Number(teamId))) sel.value = String(teamId);
+  let author = "";
+  try{ author = localStorage.getItem("stzb_rec_author") || ""; }catch(_){}
+  document.getElementById("recPubAuthor").value = author;
+  document.getElementById("recPubNote").value = "";
+  const msg = document.getElementById("recPubMsg");
+  msg.className = "rec-msg"; msg.textContent = "";
+  recPubPreview();
+  document.getElementById("recPubModal").classList.remove("hidden");
+}
+document.getElementById("recPubTeam").addEventListener("change", recPubPreview);
+document.getElementById("recOpenPub").addEventListener("click", ()=>recOpenPublish(null));
+document.getElementById("recRefresh").addEventListener("click", ()=>{ REC.error = ""; recLoad(); });
+document.getElementById("recPubSubmit").addEventListener("click", async ()=>{
+  const sel = document.getElementById("recPubTeam");
+  const t = (S.teams||[]).find(x=>x.id===Number(sel.value));
+  const msg = document.getElementById("recPubMsg");
+  if(!t){ msg.className = "rec-msg err"; msg.textContent = "请选择阵容"; return; }
+  const clean = (t.slots||[]).map(s=>{ const c = JSON.parse(JSON.stringify(s)); delete c._hint; return c; });
+  if(!clean.some(s=>s.heroId)){ msg.className = "rec-msg err"; msg.textContent = "该阵容尚未配置武将"; return; }
+  const author = document.getElementById("recPubAuthor").value.trim() || "匿名玩家";
+  const note = document.getElementById("recPubNote").value.trim();
+  const btn = document.getElementById("recPubSubmit");
+  btn.disabled = true; msg.className = "rec-msg"; msg.textContent = "正在发布…";
+  try{
+    await recRequest("publish", {name:t.name, note, author, commandLevel:t.commandLevel||10, slots:clean}, 10000);
+    try{ localStorage.setItem("stzb_rec_author", author); }catch(_){}
+    document.getElementById("recPubModal").classList.add("hidden");
+    toast("已推荐到推荐阵容");
+    await recLoad();
+    switchPage("recommend");
+  }catch(e){
+    msg.className = "rec-msg err";
+    msg.textContent = "发布失败：" + ((e && e.message) || "请稍后重试");
+  }finally{ btn.disabled = false; }
+});
+document.getElementById("recList").addEventListener("click", ev=>{
+  const favBtn = ev.target.closest("[data-rec-fav]");
+  if(favBtn){ recToggleFav(favBtn.dataset.recFav, favBtn); return; }
+  const refBtn = ev.target.closest("[data-rec-ref]");
+  if(refBtn && !refBtn.disabled){ recCite(refBtn.dataset.recRef, refBtn); }
+});
+
 /* ---------- 共享留言建议（WorkBuddy 云服务，匿名可读可写） ---------- */
 const FB = {
   inited:false, cloud:null, offline:false, loading:false,
-  items:[], pics:[], configRev:"20261226b"
+  items:[], visible:[], marks:{}, page:1, pageSize:6, pics:[], configRev:"20261226b"
 };
 function fbStatus(text, cls){
   const el = document.getElementById("fbStatus");
@@ -3622,8 +4136,27 @@ async function fbLoad(){
     .limit(100);
   if(error){ fbStatus("加载失败：" + (error.message || "请稍后重试"), "err"); return; }
   FB.items = Array.isArray(data) ? data : [];
+  // 留言按时间倒序（管理员公告保留高亮标注，但不再置顶）
+  FB.items.sort((a,b)=> ((new Date(b.created_at||0)) - (new Date(a.created_at||0))));
+  // 合并管理员「已实现」标记（服务端存储，按留言 id 关联）
+  let marks = {};
+  try{
+    const r = await fetch("/local-api/notes/marks", {cache:"no-store"});
+    const d = await r.json();
+    if(d && d.ok && d.marks) marks = d.marks;
+  }catch(_){}
+  FB.marks = marks;
+  // 管理员更新公告仅展示最新 5 条
+  let annSeen = 0;
+  FB.visible = [];
+  for(const n of FB.items){
+    const isAnn = n.category === "更新公告" || n.author === "管理员";
+    if(isAnn){ if(annSeen >= 5) continue; annSeen++; }
+    FB.visible.push(n);
+  }
+  FB.page = 1;
   const cnt = document.getElementById("fbCount");
-  if(cnt) cnt.textContent = String(FB.items.length);
+  if(cnt) cnt.textContent = String(FB.visible.length);
   renderFeedback();
   fbStatus("");
 }
@@ -3632,17 +4165,45 @@ function renderFeedback(){
   if(!FB.inited){ initFeedback(); return; }
   const box = document.getElementById("fbList");
   if(!box) return;
-  box.innerHTML = FB.items.map(n=>{
+  const all = Array.isArray(FB.visible) ? FB.visible : FB.items;
+  const total = all.length;
+  const pages = Math.max(1, Math.ceil(total / FB.pageSize));
+  FB.page = Math.min(Math.max(1, FB.page || 1), pages);
+  const start = (FB.page - 1) * FB.pageSize;
+  const rows = all.slice(start, start + FB.pageSize);
+  box.innerHTML = rows.map(n=>{
     const imgs = Array.isArray(n.images) ? n.images : [];
     const t = n.created_at ? new Date(n.created_at).toLocaleString("zh-CN", {hour12:false}) : "";
-    return `<div class="card fb-item">
-      <div class="fb-head"><b>${esc(n.author || "匿名玩家")}</b>
-        <span class="fb-cat">${esc(n.category || "优化建议")}</span>
+    const isAdmin = n.category === "更新公告" || n.author === "管理员";
+    const mk = FB.marks[String(n.id)];
+    const done = !!(mk && mk.done);
+    return `<div class="card fb-item${isAdmin ? " admin" : ""}${done ? " done" : ""}">
+      ${done ? `<span class="fb-done" title="管理员已标记为已实现">已实现</span>` : ""}
+      <div class="fb-head"><b>${esc(n.author || (isAdmin ? "管理员" : "匿名玩家"))}</b>
+        ${isAdmin ? `<span class="fb-admin" title="管理员发布">官方公告</span>` : ""}
+        <span class="fb-cat${isAdmin ? " admin" : ""}">${esc(n.category || "优化建议")}</span>
         <span class="fb-time">${esc(t)}</span></div>
       <div class="fb-text">${esc(n.content || "")}</div>
       ${imgs.length ? `<div class="fb-imgs">${imgs.map(src=>`<img src="${esc(src)}" data-fbzoom="1" alt="留言图片"/>`).join("")}</div>` : ""}
     </div>`;
   }).join("") || `<div class="empty">暂无留言，欢迎第一条建议</div>`;
+  const pg = document.getElementById("fbPager");
+  if(pg){
+    if(!total){ pg.innerHTML = ""; return; }
+    if(pages <= 1){ pg.innerHTML = `<span class="fb-pg-info">共 ${total} 条 · 第 1 / 1 页</span>`; return; }
+    const range = [];
+    for(let i=1;i<=pages;i++){ if(i===1 || i===pages || Math.abs(i-FB.page)<=2) range.push(i); }
+    let nums = "", last = 0;
+    range.forEach(i=>{
+      if(last && i - last > 1) nums += `<span class="fb-pg-gap">…</span>`;
+      nums += `<button class="btn sm fb-pg-num${i===FB.page?" on":""}" data-fbpage="${i}"${i===FB.page?" disabled":""}>${i}</button>`;
+      last = i;
+    });
+    pg.innerHTML = `<button class="btn sm" data-fbpage="${FB.page-1}" ${FB.page<=1?"disabled":""}>上一页</button>
+      ${nums}
+      <button class="btn sm" data-fbpage="${FB.page+1}" ${FB.page>=pages?"disabled":""}>下一页</button>
+      <span class="fb-pg-info">共 ${total} 条 · 第 ${FB.page} / ${pages} 页</span>`;
+  }
 }
 async function fbCompress(file){
   const url = URL.createObjectURL(file);
@@ -3710,6 +4271,16 @@ document.getElementById("fbSubmit").addEventListener("click", async ()=>{
   }finally{ btn.disabled = false; }
 });
 document.getElementById("fbRefresh").addEventListener("click", ()=>{ if(FB.inited) fbLoad(); else initFeedback(); });
+document.getElementById("fbPager").addEventListener("click", e=>{
+  const b = e.target.closest("[data-fbpage]");
+  if(!b || b.disabled) return;
+  const p = Number(b.dataset.fbpage);
+  if(!Number.isFinite(p)) return;
+  FB.page = p;
+  renderFeedback();
+  const box = document.getElementById("fbList");
+  if(box && box.scrollIntoView) box.scrollIntoView({behavior:"smooth", block:"start"});
+});
 document.addEventListener("click", e=>{
   const img = e.target.closest("img[data-fbzoom]");
   if(!img) return;

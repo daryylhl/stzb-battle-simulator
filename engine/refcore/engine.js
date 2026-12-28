@@ -98,6 +98,34 @@
     }
     return Math.min(2.5, 2.25 + (t - 11000) / 10000 * 0.2);
   }
+  /* ---------------- 伤害公式口径（2026-12-28） ----------------
+     物理伤害 = 兵力基础伤害 + 攻击基础伤害 + 主要伤害
+       兵力基础 = 373×兵力/(7700+兵力)（动摇 ×1/3）
+       攻击基础 = 攻击属性 × 随机数(0.30~0.39) × 伤害率 × 最大(10%, 1+Σ增减伤)（动摇用 0.4）
+       主要伤害 = 300×兵力/(3500+兵力) × 伤害率 × 最大(10%, 1+Σ增减伤) × 攻防差影响
+       攻防差 = 攻击属性 − 目标防御×(1−Σ无视防御)；影响 = 差≥0 ? 3−500/(250+差) : 100/(100−差)
+     策略伤害 = 兵力基础伤害 + 谋略基础伤害 + 主要伤害
+       兵力基础 = 178×兵力/(6459+兵力)（燃烧/恐慌/妖术 ×1/3）
+       谋略基础 = 谋略属性 × 0.5 × 最大(10%, 1+Σ增减伤) × 目标谋略影响（燃烧/恐慌/妖术用 0.25）
+       主要伤害 = 300×兵力/(3500+兵力) × 伤害率 × 最大(10%, 1+Σ增减伤) × 目标谋略影响
+       目标谋略' = 目标谋略×(1−Σ无视谋略)；影响 = 谋略'≥50 ? 1−[75−9375/(75+谋略')]/100 : 1
+     伤害率 = 基础伤害率 + 伤害率增长率×(对应属性−80)，最终按 1% 取整（八舍九入） */
+  const DMG_FORMULA = {
+    physTroopK: 373, physTroopBase: 7700,
+    stratTroopK: 178, stratTroopBase: 6459,
+    mainK: 300, mainBase: 3500,
+    physRandomMin: 0.30, physRandomSteps: 10, physRandomStep: 0.01,
+    shakeAttrCoef: 0.4,
+    stratAttrCoef: 0.5, stratDotAttrCoef: 0.25,
+    dotTroopDiv: 3,
+    intelThreshold: 50
+  };
+  /* 伤害率按 1% 取整，规则「八舍九入」：小数部分不足 0.9% 舍去，达到 0.9% 进 1% */
+  function roundRate1(rate) {
+    const r = Number(rate);
+    if (!Number.isFinite(r) || r <= 0) return 0;
+    return Math.floor(r * 100 + 0.1 + 1e-9) / 100;
+  }
   function findHero(key) {
     if (key === undefined || key === null) return null;
     return DATA.heroes.find(h => h.id === key) ||
@@ -942,7 +970,7 @@
       const srcStat = source.stats[eff.scale || (eff.dmg === 'phys' ? 'attack' : 'ruse')] || 0;
       let rate = toNum(eff.rate, 0);
       if (eff.growth) rate += eff.growth * (srcStat - 80);
-      rate = Math.max(0, rate);
+      rate = roundRate1(Math.max(0, rate));
       const dot = {
         type: eff.dot, dmg: eff.dmg || 'strat', rate,
         // 持续 N 回合 = 结算 N 次；写明「可生效M次」的按 M 补足跳数预算
@@ -1996,52 +2024,95 @@
       return countered ? -0.3 : 0;
     }
     calcDamage(source, target, opts) {
+      const F = DMG_FORMULA;
       const dmgType = opts.dmgType === 'strat' ? 'strat' : 'phys';
       const isDot = opts.kind === 'dot';
-      const baseAttr = dmgType === 'phys' ? source.stats.attack : source.stats.ruse;
+      const dotType = isDot ? (opts.dotType || null) : null;
+      // 物理：普通物理 / 动摇（持续伤害）；策略：普通策略(含火攻、策略反噬) / 燃烧·恐慌·妖术（系数减半）
+      const isShake = isDot && dmgType === 'phys' && dotType === 'shake';
+      const isLightDot = isDot && dmgType === 'strat' && (dotType === 'burn' || dotType === 'panic' || dotType === 'poison');
+      const baseAttr = dmgType === 'phys' ? toNum(source.stats.attack, 0) : toNum(source.stats.ruse, 0);
       const level = source.level;
-      const srcTroops = source.troops;
-      let rate = toNum(opts.rate, 1);
-      if (opts.growth) rate += opts.growth * (baseAttr - 80);
-      rate = Math.max(0, rate);
-      let defPct = opts.ignoreDefPct || 0, resPct = opts.ignoreResPct || 0;
-      for (const p of source.pierces) {
+      const srcTroops = Math.max(0, toNum(source.troops, 0));
+      // 伤害率 = 基础伤害率 + 伤害率增长率 ×（对应属性 − 80），最终按 1% 取整（八舍九入）
+      const rateBase = Math.max(0, toNum(opts.rate, 1));
+      let rate = rateBase;
+      let rateGrowth = 0, rateAttr = null, rateAttrName = null;
+      if (opts.growth) {
+        const scale = opts.scale || (dmgType === 'phys' ? 'attack' : 'ruse');
+        rateAttrName = scale;
+        rateAttr = toNum(source.stats[scale], baseAttr);
+        rateGrowth = toNum(opts.growth, 0);
+        rate += rateGrowth * (rateAttr - 80);
+      }
+      rate = roundRate1(Math.max(0, rate));
+      // 无视防御 / 无视谋略：相加后按比例扣减目标对应属性
+      let defPct = toNum(opts.ignoreDefPct, 0), resPct = toNum(opts.ignoreResPct, 0);
+      for (const p of source.pierces || []) {
         if (p.duration === 0) continue;
-        if (p.defPct) defPct = Math.min(1, defPct + p.defPct);
-        if (p.resPct) resPct = Math.min(1, resPct + p.resPct);
+        if (p.defPct) defPct += toNum(p.defPct, 0);
+        if (p.resPct) resPct += toNum(p.resPct, 0);
       }
-      let resistance, resistAttr, resistDef, resistDenom;
-      if (dmgType === 'phys') {
-        resistAttr = '防御';
-        resistDef = Math.max(0, target.stats.def * (1 - defPct));
-        resistDenom = 200 + level * 4;
-        resistance = resistDef / (resistDef + resistDenom);
-      } else {
-        resistAttr = '谋略';
-        resistDef = Math.max(0, target.stats.ruse * (1 - resPct));
-        resistDenom = 200 + level * 4;
-        resistance = resistDef / (resistDef + resistDenom);
-      }
+      defPct = clamp(defPct, 0, 1);
+      resPct = clamp(resPct, 0, 1);
       let ignoreRestraint = !!opts.ignoreRestraint;
       if (!isDot && source.ignoreRestraintOnce) { ignoreRestraint = true; source.ignoreRestraintOnce = false; this.entry('buff', `${this.unitName(source)}的首次伤害无视兵种相克`, { side: source.side, uid: source.uid }); }
       const mod = this.collectMods(source, target, Object.assign({}, opts, { dmgType, dotType: opts.dotType, ignoreRestraint }));
       this.consumeMods(mod.consume);
       const modMult = Math.max(0.1, 1 + mod.sum);
-      const troopMult = troopMultiplier(srcTroops);
-      const random = (opts.kind === 'normal' || opts.kind === 'counter' || opts.kind === 'split') ? 0.95 + this.rng() * 0.10 : 1;
+
+      // ---- 三部分伤害 ----
+      let troopBase, attrBase, mainBase, mainValue;
+      let attrCoef = 0, diff = null, defEff = null, diffFactor = 1, ruseEff = null, intelFactor = 1;
+      if (dmgType === 'phys') {
+        const rawTroop = F.physTroopK * srcTroops / (F.physTroopBase + srcTroops);
+        troopBase = isShake ? rawTroop / F.dotTroopDiv : rawTroop;
+        // 攻击基础伤害：随机数 0.30, 0.31, ..., 0.39 十档等概率；动摇固定 0.4
+        attrCoef = isShake ? F.shakeAttrCoef : (30 + Math.floor(this.rng() * F.physRandomSteps)) / 100;
+        attrBase = baseAttr * attrCoef * rate * modMult;
+        defEff = Math.max(0, toNum(target.stats.def, 0) * (1 - defPct));
+        diff = baseAttr - defEff;
+        diffFactor = diff >= 0 ? 3 - 500 / (250 + diff) : 100 / (100 - diff);
+        mainValue = F.mainK * srcTroops / (F.mainBase + srcTroops);
+        mainBase = mainValue * rate * modMult * diffFactor;
+      } else {
+        const rawTroop = F.stratTroopK * srcTroops / (F.stratTroopBase + srcTroops);
+        troopBase = isLightDot ? rawTroop / F.dotTroopDiv : rawTroop;
+        attrCoef = isLightDot ? F.stratDotAttrCoef : F.stratAttrCoef;
+        // 目标谋略' = 目标谋略 × (1 − Σ无视谋略)；≥50 时按曲线降低策略伤害，<50 记 1
+        ruseEff = Math.max(0, toNum(target.stats.ruse, 0) * (1 - resPct));
+        intelFactor = ruseEff >= F.intelThreshold ? 1 - (75 - 9375 / (75 + ruseEff)) / 100 : 1;
+        attrBase = baseAttr * attrCoef * modMult * intelFactor;
+        mainValue = F.mainK * srcTroops / (F.mainBase + srcTroops);
+        mainBase = mainValue * rate * modMult * intelFactor;
+      }
+      const beforeCrit = Math.max(0, troopBase + attrBase + mainBase);
+
+      // 暴击：保留原有机制，作为最终总伤害的乘区
       let crit = false;
-      const critRate = opts.critRate != null ? Math.max(source.critRate, toNum(opts.critRate, 0)) : source.critRate;
+      const critRate = opts.critRate != null
+        ? Math.max(toNum(source.critRate, 0), toNum(opts.critRate, 0))
+        : toNum(source.critRate, 0);
       if (!isDot && critRate > 0) {
         crit = this.rng() < Math.min(0.5, critRate);
         if (crit) source.statsCount.crits++;
       }
-      const critMult = crit ? (1.5 + source.critDamageBonus) : 1;
-      const raw = baseAttr * rate * troopMult * modMult * (1 - resistance) * random * critMult;
+      const critMult = crit ? (1.5 + toNum(source.critDamageBonus, 0)) : 1;
+      const total = beforeCrit * critMult;
+      const raw = Math.max(0, Math.floor(total));
+      const subKind = dmgType === 'phys' ? (isShake ? 'shake' : 'normal') : (isLightDot ? 'stratDotLight' : 'stratNormal');
       return {
-        raw: Math.floor(raw), baseAttr, rate, troopMult, modMult, modSum: mod.sum, modItems: mod.items,
-        resistance, restraint: 1 + (mod.restraintPenalty || 0), restraintPenalty: mod.restraintPenalty || 0,
-        random, crit, critMult, defPct, resPct, dmgType, sourceLevel: level,
-        srcTroops, critRate, resistAttr, resistDef, resistDenom, modFloor: 1 + mod.sum < 0.1
+        formula: 'three-part-v2',
+        raw, total, beforeCrit,
+        dmgType, subKind, isDot, dotType,
+        baseAttr, rate, rateBase, rateGrowth, rateAttr, rateAttrName,
+        troopBase, attrBase, mainBase, mainValue,
+        attrCoef, diff, defEff, diffFactor, ruseEff, intelFactor,
+        defPct, resPct,
+        modMult, modSum: mod.sum, mods: mod.items, modItems: mod.items,
+        restraintPenalty: mod.restraintPenalty || 0,
+        crit, critMult, critRate,
+        sourceLevel: level, srcTroops, targetTroops: target.troops, modFloor: 1 + mod.sum < 0.1
       };
     }
     consumeMods(list) {
@@ -2082,19 +2153,11 @@
         if (absorbed > 0) this.entry('shield', `${this.unitName(target)}的护盾吸收${absorbed}兵力伤害`, { side: target.side, uid: target.uid });
       }
       const amount = evaded ? 0 : Math.floor(damage);
-      const detail = {
-        type: opts.kind || 'active', dmgType: calc.dmgType, rate: calc.rate,
-        baseAttr: calc.baseAttr, troopMult: calc.troopMult, modMult: calc.modMult,
-        modSum: calc.modSum, mods: calc.modItems, resistance: calc.resistance,
-        restraint: calc.restraint, restraintPenalty: calc.restraintPenalty,
-        random: calc.random, crit: calc.crit, critMult: calc.critMult,
+      const detail = Object.assign({}, calc, {
+        type: opts.kind || 'active',
         raw: calc.raw, absorbed, final: amount, evaded,
-        sourceName: source.hero.name, targetName: target.hero.name, tacticName: opts.tacticName || '',
-        defPct: calc.defPct, resPct: calc.resPct, sourceLevel: calc.sourceLevel,
-        srcTroops: calc.srcTroops, critRate: calc.critRate,
-        resistAttr: calc.resistAttr, resistDef: calc.resistDef, resistDenom: calc.resistDenom,
-        modFloor: calc.modFloor
-      };
+        sourceName: source.hero.name, targetName: target.hero.name, tacticName: opts.tacticName || ''
+      });
       if (!evaded) this.applyLoss(source, target, amount, opts, detail);
       else {
         this.entry('damage', `${this.unitName(target)}规避了${this.unitName(source)}的${opts.tacticName || KIND_NAMES[opts.kind] || '伤害'}（0）`, {
@@ -2136,9 +2199,20 @@
         if (opts.kind === 'dot') source.statsCount.dotDamage += loss;
         this.creditDamageAttribution(source, opts, detail, loss);
         const critTxt = detail.crit ? '（暴击）' : '';
-        const attrName = detail.dmgType === 'strat' ? '谋略' : '攻击';
         const restraintTxt = detail.restraintPenalty ? `，其中兵种克制${pct(detail.restraintPenalty)}` : '';
-        const detailTxt = `${attrName}${Math.round(detail.baseAttr)}×伤害率${pct(detail.rate)}×兵力${detail.troopMult.toFixed(2)}×增减伤${detail.modMult.toFixed(2)}（Σ${signPct(detail.modSum)}${restraintTxt}）×抗性${pct(1 - detail.resistance)}×浮动${detail.random.toFixed(2)}${detail.crit ? '×暴击' + detail.critMult.toFixed(2) : ''}`;
+        const sumTxt = `（Σ${signPct(detail.modSum)}${restraintTxt}）`;
+        const critTxt2 = detail.crit ? '×暴击' + detail.critMult.toFixed(2) : '';
+        let detailTxt;
+        if (detail.dmgType === 'strat') {
+          const light = detail.subKind === 'stratDotLight';
+          const subTxt = light ? '，燃烧/恐慌/妖术×1/3' : '';
+          detailTxt = `兵力基础${detail.troopBase.toFixed(1)}（178×兵力${detail.srcTroops}÷(6459+兵力)${subTxt}）+谋略基础${detail.attrBase.toFixed(1)}（谋略${Math.round(detail.baseAttr)}×${light ? '0.25' : '0.5'}×增减伤${detail.modMult.toFixed(2)}${sumTxt}×目标谋略影响${detail.intelFactor.toFixed(3)}）+主要伤害${detail.mainBase.toFixed(1)}（兵力值${detail.mainValue.toFixed(1)}×伤害率${pct(detail.rate)}×增减伤${detail.modMult.toFixed(2)}×目标谋略影响${detail.intelFactor.toFixed(3)}）${critTxt2}`;
+        } else {
+          const shake = detail.subKind === 'shake';
+          const coefTxt = shake ? '0.4（动摇）' : `随机${detail.attrCoef.toFixed(2)}`;
+          const subTxt = shake ? '，动摇×1/3' : '';
+          detailTxt = `兵力基础${detail.troopBase.toFixed(1)}（373×兵力${detail.srcTroops}÷(7700+兵力)${subTxt}）+攻击基础${detail.attrBase.toFixed(1)}（攻击${Math.round(detail.baseAttr)}×${coefTxt}×伤害率${pct(detail.rate)}×增减伤${detail.modMult.toFixed(2)}${sumTxt}）+主要伤害${detail.mainBase.toFixed(1)}（兵力值${detail.mainValue.toFixed(1)}×伤害率${pct(detail.rate)}×增减伤${detail.modMult.toFixed(2)}×攻防差影响${detail.diffFactor.toFixed(3)}）${critTxt2}`;
+        }
         const tacticOwner = opts.tacticName && opts.tacticOwnerUid && opts.tacticOwnerUid !== source.uid
           ? this.byUid[opts.tacticOwnerUid] : null;
         const actor = tacticOwner || source;
@@ -2404,5 +2478,5 @@
 
   STZB.Battle = Battle;
   STZB.invalidateTacticLevels = invalidateTacticLevels;
-  STZB.engine = { troopMultiplier, roundHalf, mulberry32, findHero, findTactic, findTreasure, findTroop, findTrait, systemName, POS_NAMES, POS_KEYS, STAT_NAMES, tacticAtLevel, TACTIC_LV_MAX, fourthAppliedAffixes: Object.keys(FOURTH_APPLIED) };
+  STZB.engine = { troopMultiplier, roundHalf, roundRate1, DMG_FORMULA, mulberry32, findHero, findTactic, findTreasure, findTroop, findTrait, systemName, POS_NAMES, POS_KEYS, STAT_NAMES, tacticAtLevel, TACTIC_LV_MAX, fourthAppliedAffixes: Object.keys(FOURTH_APPLIED) };
 })(typeof window !== 'undefined' ? window : globalThis);

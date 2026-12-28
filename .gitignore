@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
 *.pyo
+_admin_data/
 engine/data/*.sqlite3-wal
 engine/data/*.sqlite3-shm
