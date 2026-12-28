@@ -869,7 +869,7 @@
     .rec-acts .btn{flex:1 1 auto;text-align:center}
   }
 </style>
-  <script src="pyodide-boot.js?v=20261228g"></script>
+  <script src="pyodide-boot.js?v=20261228h"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -1046,7 +1046,13 @@
       <h2 class="pagetitle">战法库</h2>
       <div class="lib">
         <aside class="filters" id="skillFilters"></aside>
-        <div><div class="list" id="skillList"></div></div>
+        <div>
+          <div class="row" style="margin-bottom:10px;align-items:center;gap:8px">
+            <input type="text" id="skillSearch" placeholder="搜索战法名称，支持模糊（如「桃问」→ 桃源问津）…" style="width:320px"/>
+            <button type="button" class="btn sm" id="skillSearchClear">清空</button>
+          </div>
+          <div class="list" id="skillList"></div>
+        </div>
       </div>
     </section>
 
@@ -1235,7 +1241,7 @@ const S = {
   teamA:emptyTeam(), teamB:emptyTeam(), teamCommandLevel:{A:10,B:10}, selTeamA:"", selTeamB:"",
   finalAttrOn:{0:true,1:true,2:true},
   heroFilter:{camp:"全部", star:"全部", sex:"全部", troops:[], adv:""},
-  skillFilter:{kind:"dismantle", types:[], quals:[]},
+  skillFilter:{kind:"dismantle", types:[], quals:[], kw:""},
   treasureFilter:{types:[]},
   simRunning:false,
   brFieldCollapsed:localStorage.getItem("stzb_br_field_collapsed")==="1"
@@ -1274,10 +1280,20 @@ function presetSchema(sid){
 function presetDefaults(sid){
   const o = {}; presetSchema(sid).forEach(p=>{ o[p.key] = p.def; }); return o;
 }
+function clampPresetValue(p, v){
+  let n = Number(v);
+  if(!Number.isFinite(n)) n = Number(p.def);
+  if(p.min != null) n = Math.max(Number(p.min), n);
+  if(p.max != null) n = Math.min(Number(p.max), n);
+  return Math.round(n * 1e6) / 1e6;
+}
 function presetLibValues(sid){
   const base = presetDefaults(sid), lib = loadPresetLib()[String(sid)] || {};
   let used = false;
-  Object.keys(base).forEach(k=>{ if(k in lib && Number.isFinite(Number(lib[k]))){ base[k] = Number(lib[k]); used = true; } });
+  presetSchema(sid).forEach(p=>{
+    if(p.key in lib && Number.isFinite(Number(lib[p.key]))) base[p.key] = clampPresetValue(p, lib[p.key]);
+    if(Math.abs(Number(base[p.key]) - Number(p.def)) > 1e-9) used = true;
+  });
   return {values: base, custom: used};
 }
 function presetEffective(slot, sid){
@@ -1285,7 +1301,7 @@ function presetEffective(slot, sid){
   const own = slot && slot.tacticPresets && slot.tacticPresets[String(sid)];
   if(own && typeof own === "object"){
     const v = {...base};
-    schema.forEach(p=>{ if(p.key in own && Number.isFinite(Number(own[p.key]))) v[p.key] = Number(own[p.key]); });
+    schema.forEach(p=>{ if(p.key in own && Number.isFinite(Number(own[p.key]))) v[p.key] = clampPresetValue(p, own[p.key]); });
     return {values: v, source: "own"};
   }
   const lib = presetLibValues(sid);
@@ -1489,6 +1505,7 @@ function renderSkillPop(box, kw){
     if(s.equippable===false || s.category==="HERO_METHOD") return false;
     return true;
   }).sort((a,b)=>
+    ((b.isBaijia?1:0)-(a.isBaijia?1:0)) ||
     ((SKILL_TYPE_ORDER[a.type]??9)-(SKILL_TYPE_ORDER[b.type]??9)) ||
     ((SKILL_QUALITY_ORDER[a.quality]??9)-(SKILL_QUALITY_ORDER[b.quality]??9)) ||
     a.name.localeCompare(b.name,"zh"));
@@ -2932,7 +2949,7 @@ function renderBaijiaBox(s, h, i){
     <label>副将 · ${esc(dep ? dep.name : ("#" + sk.ownerHeroId))}（${esc(sk.name)}）</label>
     <div class="muted" style="font-size:11px;line-height:1.7;margin-bottom:6px">
       战法二装备百家战法即视为副将：主将全属性 = 80% 主将 + 30% ${esc(dep ? dep.name : "副将")}（等级同步，不占 COST/阵营，副将不进阶）。<br/>
-      预设效果：<b style="color:var(--gold2)">${esc(srcTxt)}</b>${sk.dataQuality==="preset"?" · 数值为模拟预设，非官方数据":""}（本阵容修改只影响当前阵容，战法库可改默认）
+      预设效果：<b style="color:var(--gold2)">${esc(srcTxt)}</b> · 上限为默认满配值、仅可下调（非官方数据；本阵容修改只影响当前阵容，战法库可改默认）
     </div>
     <div class="bj-params">${rows}</div>
     <div style="display:flex;justify-content:flex-end;margin-top:6px">
@@ -3698,6 +3715,22 @@ function showHero(id){
 }
 
 /* ---------- 战法库 ---------- */
+/* 名称模糊搜索：子串命中，或按字符顺序依次命中（如「桃问」→「桃源问津」）；空格分隔多关键词需全部命中 */
+function fuzzyNameMatch(name, kw){
+  const n = String(name||"").toLowerCase().replace(/\s+/g, "");
+  const tokens = String(kw||"").toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if(!tokens.length) return true;
+  return tokens.every(t=>{
+    if(n.includes(t)) return true;
+    let i = 0;
+    for(const ch of t){
+      const j = n.indexOf(ch, i);
+      if(j < 0) return false;
+      i = j + 1;
+    }
+    return true;
+  });
+}
 function renderSkills(){
   const types = ["主动","被动","指挥","追击"], quals = ["S","A","B"];
   const f = document.getElementById("skillFilters");
@@ -3726,12 +3759,14 @@ function renderSkills(){
   }));
 
   const pool = S.skillFilter.kind==="hero" ? S.heroSkills : S.skills.filter(s=>s.equippable!==false);
+  const kw = (S.skillFilter.kw || "").trim();
   const list = pool.filter(s=>{
     if(S.skillFilter.types.length && !S.skillFilter.types.includes(s.type)) return false;
     if(S.skillFilter.quals.length && !S.skillFilter.quals.includes(s.quality)) return false;
+    if(kw && !fuzzyNameMatch(s.name, kw)) return false;
     return true;
-  });
-  document.getElementById("skillCount").textContent = `共 ${list.length} 个（${S.skillFilter.kind==="hero"?"武将自带主战法，不可配置到阵容":"拆解 / 可装配战法"}）`;
+  }).sort((a,b)=>((b.isBaijia?1:0)-(a.isBaijia?1:0)) || 0);
+  document.getElementById("skillCount").textContent = `共 ${list.length} 个（${S.skillFilter.kind==="hero"?"武将自带主战法，不可配置到阵容":"拆解 / 可装配战法"}${kw?` · 搜索「${esc(kw)}」`:""}）`;
   const box = document.getElementById("skillList");
   box.innerHTML = list.map(s=>{
     const range = s.hasDamage
@@ -3754,6 +3789,13 @@ function renderSkills(){
     showSkill(Number(x.dataset.sid), S.skillFilter.kind==="hero");
   }));
 }
+(function bindSkillSearch(){
+  const inp = document.getElementById("skillSearch");
+  if(!inp) return;
+  inp.addEventListener("input", ()=>{ S.skillFilter.kw = inp.value; renderSkills(); });
+  const clr = document.getElementById("skillSearchClear");
+  if(clr) clr.addEventListener("click", ()=>{ inp.value = ""; S.skillFilter.kw = ""; renderSkills(); inp.focus(); });
+})();
 function showSkill(id, isHero){
   const s = (isHero ? S.heroSkillMap[id] : S.skillMap[id]) || S.heroSkillMap[id] || S.skillMap[id];
   if(!s) return;
@@ -3796,9 +3838,9 @@ function showSkill(id, isHero){
 }
 function renderSkillPresetEditor(s){
   const schema = (s.preset && s.preset.params) || [];
-  const lib = loadPresetLib()[String(s.id)];
+  const lib = presetLibValues(s.id);
   const vals = {};
-  schema.forEach(p=>{ vals[p.key] = (lib && p.key in lib) ? Number(lib[p.key]) : p.def; });
+  schema.forEach(p=>{ vals[p.key] = lib.values[p.key]; });
   const rows = schema.map(p=>{
     const step = p.pct ? (p.step || 0.05) : (p.step || 1);
     return `<label class="bj-param"><span>${esc(p.label)}</span>
@@ -3807,9 +3849,9 @@ function renderSkillPresetEditor(s){
       <em>${esc(fmtPresetVal(p, vals[p.key]))}</em></label>`;
   }).join("");
   return `<div class="card" style="padding:10px 12px;margin-top:10px" id="libPresetBox">
-    <div class="muted" style="font-size:11px;margin-bottom:6px">预设效果（默认满配预设，非官方数值）· 当前：<b style="color:var(--gold2)" id="libPresetStatus">${lib?"已自定义（本机）":"基础默认"}</b></div>
+    <div class="muted" style="font-size:11px;margin-bottom:6px">预设效果（默认满配为上限，仅可下调，非官方数值）· 当前：<b style="color:var(--gold2)" id="libPresetStatus">${lib.custom?"已自定义（本机）":"基础默认"}</b></div>
     <div class="bj-params">${rows}</div>
-    <div class="muted" style="font-size:11px;margin-top:7px;line-height:1.6">修改后保存为「战法库默认」，配置阵容时自动带入（仅保存在本机浏览器）；单个阵容内仍可再单独覆盖。</div>
+    <div class="muted" style="font-size:11px;margin-top:7px;line-height:1.6">修改后保存为「战法库默认」，配置阵容时自动带入（仅保存在本机浏览器）；单个阵容内仍可再单独覆盖。数值上限为默认满配值，不可调高。</div>
     <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:7px;flex-wrap:wrap">
       <button type="button" class="btn sm" data-libreset="${s.id}">恢复基础默认</button>
       <button type="button" class="btn sm primary" data-libsave="${s.id}">保存为战法库默认</button>
