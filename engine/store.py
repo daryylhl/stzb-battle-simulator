@@ -1071,7 +1071,7 @@ class Store(object):
             "tags": [x for x in (s.get("effect") or "").split(";") if x],
             "isBaijia": is_baijia,
             "ownerHeroId": s.get("ownerHeroId"),
-            "allowedSlots": ([2] if is_baijia else None),
+            "allowedSlots": ([1, 2] if is_baijia else None),
             "dataQuality": s.get("dataQuality") or ("preset" if is_baijia else None),
             "preset": (s.get("preset") if is_baijia else None),
             **skill_battle_note(s),

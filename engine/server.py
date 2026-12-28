@@ -122,24 +122,26 @@ def normalize_slots(slots):
         sk = [int(x) if x else None for x in (list(sk) + [None, None])[:2]]
         if sk[0] and sk[0] == sk[1]:
             warnings.append("同一武将战法格重复")
-        # 百家战法（副将）：仅可装配在第二战法槽；同队同名仅 1 个；本人不可装自己的主战法
-        if _is_baijia_skill(sk[0]):
-            if not sk[1]:
-                sk = [None, sk[0]]
-                warnings.append("百家战法只能装配在第二战法槽，已自动移至战法二")
-            else:
-                sk[0] = None
-                warnings.append("百家战法只能装配在第二战法槽，已忽略战法一中的百家战法")
-        if _is_baijia_skill(sk[1]):
-            bj_owner = int(preset_info[str(sk[1])].get("ownerHeroId") or 0)
-            if hid and bj_owner == int(hid):
+        # 百家战法（副将）：任一备战法槽均可装配；同一武将最多 1 条；同队同名仅 1 个；
+        # 本人不可装自己的主战法（副将不能是自己）
+        kept_bj = False
+        for j in (0, 1):
+            bj_id = sk[j]
+            if not _is_baijia_skill(bj_id):
+                continue
+            bj_owner = int(preset_info[str(bj_id)].get("ownerHeroId") or 0)
+            if kept_bj:
+                warnings.append("同一武将只能配置 1 条百家战法（副将），已移除多余项")
+                sk[j] = None
+            elif hid and bj_owner == int(hid):
                 warnings.append("百家将不能装配自己的主战法（副将），已移除")
-                sk[1] = None
-            elif sk[1] in seen_baijia:
+                sk[j] = None
+            elif bj_id in seen_baijia:
                 warnings.append("同一阵容不能重复装配同一条百家战法（副将），已移除")
-                sk[1] = None
+                sk[j] = None
             else:
-                seen_baijia.add(sk[1])
+                seen_baijia.add(bj_id)
+                kept_bj = True
         presets = refcore_bridge.sanitize_tactic_presets(sk, s.get("tacticPresets"))
         troop = str(s.get("troop") or "").strip()
         if troop and h:

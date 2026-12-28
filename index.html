@@ -869,7 +869,7 @@
     .rec-acts .btn{flex:1 1 auto;text-align:center}
   }
 </style>
-  <script src="pyodide-boot.js?v=20261228h"></script>
+  <script src="pyodide-boot.js?v=20261228i"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -1258,8 +1258,17 @@ const PRESET_LS_KEY = "stzb_baijia_presets_v1";
 function isBaijiaSkill(id){ const s = id ? S.skillMap[Number(id)] : null; return !!(s && s.isBaijia); }
 function isBaijiaHero(h){ return !!(h && h.isBaijia); }
 function baijiaSkillOf(slot){
-  const id = slot && slot.skills && slot.skills[1];
-  return isBaijiaSkill(id) ? S.skillMap[Number(id)] : null;
+  const ids = (slot && slot.skills) || [];
+  for(const id of ids){ if(isBaijiaSkill(id)) return S.skillMap[Number(id)]; }
+  return null;
+}
+function pruneSlotPresets(slot){
+  if(!slot || !slot.tacticPresets) return;
+  const keep = new Set(((slot.skills||[]).filter(isBaijiaSkill)).map(x=>String(Number(x))));
+  const next = {};
+  Object.keys(slot.tacticPresets).forEach(k=>{ if(keep.has(String(Number(k)))) next[k] = slot.tacticPresets[k]; });
+  if(Object.keys(next).length) slot.tacticPresets = next;
+  else delete slot.tacticPresets;
 }
 function deputyFor(slot, h){
   const sk = baijiaSkillOf(slot);
@@ -1439,7 +1448,7 @@ function calcDetail(h, slot, key, slots, level){
   const init=h[key]||0, grow=h[key+"Grow"]||0;
   // 基础面板 = 等级成长 + 自由属性点，阵营/兵种/宝物百分比均以此为基数，不含宝物固定值
   let panel = init + grow*((slot.level||50)-1) + (Number(attrAlloc(slot)[key])||0);
-  // 副将（第二战法槽为百家战法）：主将核心属性 = 80% 主将（含加点） + 30% 副将（等级同步、不计加点/进阶）
+  // 副将（任一备战法槽装备百家战法）：主将核心属性 = 80% 主将（含加点） + 30% 副将（等级同步、不计加点/进阶）
   const dep = deputyFor(slot, h);
   if(dep){
     const lv = Number(slot.level) || 50;
@@ -1499,9 +1508,26 @@ function renderSkillPop(box, kw){
   let ctx = {};
   try{ ctx = JSON.parse(box.dataset.ss || "{}"); }catch(_){}
   const slotIdx = Number(ctx.idx);
-  // 阵容战法槽只允许配置拆解/事件/典藏战法；百家战法（副将）仅可在第二战法槽装配
+  // 阵容战法槽只允许配置拆解/事件/典藏战法；百家战法（副将）可装在任一备战法槽，
+  // 但同一武将最多 1 条、同一队伍同名仅 1 条、百家将不能装自己的主战法
+  let teamSlots = null;
+  if(ctx.scope==="editor" && S.editingTeam) teamSlots = S.editingTeam.slots;
+  else if(ctx.scope==="battle") teamSlots = (ctx.side==="A" ? S.teamA : S.teamB);
+  const mySlot = teamSlots ? teamSlots[ctx.i] : null;
+  const myHeroId = mySlot ? Number(mySlot.heroId||0) : 0;
+  const otherHasBj = !!(mySlot && (mySlot.skills||[]).some((x,k)=>k!==slotIdx && isBaijiaSkill(x)));
+  const teamBjIds = new Set();
+  (teamSlots||[]).forEach((sl,k)=>{
+    if(k===ctx.i || !sl) return;
+    (sl.skills||[]).forEach(x=>{ if(isBaijiaSkill(x)) teamBjIds.add(Number(x)); });
+  });
   const sorted = S.skills.filter(s=>{
-    if(s.isBaijia) return slotIdx===1;
+    if(s.isBaijia){
+      if(otherHasBj) return false;
+      if(teamBjIds.has(Number(s.id))) return false;
+      if(myHeroId && Number(s.ownerHeroId)===myHeroId) return false;
+      return true;
+    }
     if(s.equippable===false || s.category==="HERO_METHOD") return false;
     return true;
   }).sort((a,b)=>
@@ -1565,18 +1591,12 @@ document.addEventListener("click", e=>{
     if(ctx.scope==="battle"){
       const arr = ctx.side==="A" ? S.teamA : S.teamB;
       arr[ctx.i].skills[ctx.idx] = val;
-      if(ctx.idx===1){
-        const keep = isBaijiaSkill(val) && arr[ctx.i].tacticPresets && arr[ctx.i].tacticPresets[String(val)];
-        if(!keep) delete arr[ctx.i].tacticPresets;
-      }
+      pruneSlotPresets(arr[ctx.i]);
       renderTeam(ctx.side);
     }else{
       const slot0 = S.editingTeam.slots[ctx.i];
       slot0.skills[ctx.idx] = val;
-      if(ctx.idx===1){
-        const keep = isBaijiaSkill(val) && slot0.tacticPresets && slot0.tacticPresets[String(val)];
-        if(!keep) delete slot0.tacticPresets;
-      }
+      pruneSlotPresets(slot0);
       const wrap = document.getElementById("edSlots");
       const old = wrap.querySelector(`[data-eslot="${ctx.i}"]`);
       if(old){
@@ -2948,7 +2968,7 @@ function renderBaijiaBox(s, h, i){
   return `<div class="field bj-box" style="grid-column:1/-1" data-bjbox="${i}">
     <label>副将 · ${esc(dep ? dep.name : ("#" + sk.ownerHeroId))}（${esc(sk.name)}）</label>
     <div class="muted" style="font-size:11px;line-height:1.7;margin-bottom:6px">
-      战法二装备百家战法即视为副将：主将全属性 = 80% 主将 + 30% ${esc(dep ? dep.name : "副将")}（等级同步，不占 COST/阵营，副将不进阶）。<br/>
+      装备百家战法（战法一或战法二均可）即视为副将：主将全属性 = 80% 主将 + 30% ${esc(dep ? dep.name : "副将")}（等级同步，不占 COST/阵营，副将不进阶）。<br/>
       预设效果：<b style="color:var(--gold2)">${esc(srcTxt)}</b> · 上限为默认满配值、仅可下调（非官方数据；本阵容修改只影响当前阵容，战法库可改默认）
     </div>
     <div class="bj-params">${rows}</div>
@@ -2965,7 +2985,7 @@ function renderEditorSlot(s, i){
   }
   if(h && bjHero) s.advance = 0;
   else if(h && Number(s.advance||0) > heroStar(h)) s.advance = heroStar(h);
-  if(!isBaijiaSkill(s.skills && s.skills[1])) delete s.tacticPresets;
+  if(!baijiaSkillOf(s)) delete s.tacticPresets;
   const adv = h ? (h.troopAvailableList||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join(" ") : "";
   const tinfo = h ? slotTraitInfo(h, s) : {adv:false, picked:[], options:[], exclusive:[]};
   s.troopTraits = tinfo.picked;
@@ -2998,7 +3018,7 @@ function renderEditorSlot(s, i){
         ${treasureOptions(s.treasureId, true, s.level)}
       </select></div>
       <div class="muted" data-thint="${i}" style="grid-column:1/-1;font-size:11px">${tr&&tr.configured?`已配置宝物属性：${esc(tr.label||tr.name)}（${esc(treasureAttrText(tr))}）`:""}</div>
-      <div class="field"><label>战法一</label>
+      <div class="field"><label>战法一（可装备百家战法·副将）</label>
         ${skillPickerHtml(s.skills[0], {scope:"editor", i, idx:0})}</div>
       <div class="field"><label>战法二（可装备百家战法·副将）</label>
         ${skillPickerHtml(s.skills[1], {scope:"editor", i, idx:1})}</div>
@@ -3360,10 +3380,20 @@ function impEntryToSlots(entry){
     const tname = s.troop || h.troop || "";
     slot.troop = troopNames.includes(tname) ? tname : (h.troop || "");
     slot.troopTraits = (s.troopTraits||[]).filter(t=>traitPool.includes(t));
-    const skAll = (s.skills||[]).filter(id=>id && S.skillMap[id] && S.skillMap[id].equippable!==false);
-    const bjSk = skAll.find(id=>isBaijiaSkill(id)) || null;
-    const skNormal = skAll.filter(id=>!isBaijiaSkill(id));
-    slot.skills = [skNormal[0]||null, bjSk || skNormal[1] || null];
+    const skAll = (s.skills||[]).filter(id=>id && S.skillMap[id] && (S.skillMap[id].equippable!==false || isBaijiaSkill(id)));
+    // 保持导入时的战法槽位置；同一武将最多 1 条百家战法，多余项跳过
+    slot.skills = [null, null];
+    let k = 0, bjTaken = false;
+    for(const id of skAll){
+      if(k >= 2) break;
+      if(isBaijiaSkill(id)){
+        if(bjTaken) continue;
+        bjTaken = true;
+        if(S.skillMap[id].equippable===false) continue;
+      }
+      slot.skills[k++] = id;
+    }
+    const bjSk = slot.skills.find(id=>isBaijiaSkill(id)) || null;
     const hints = [];
     if(isBaijiaHero(h)) hints.push("百家将：固定 0 进阶");
     if(bjSk){
@@ -3806,7 +3836,7 @@ function showSkill(id, isHero){
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
       <img class="sk-detail-ico" src="${s.icon||"images/skill_icon_active.png"}" onerror="this.style.opacity=.2"/>
       <div><b style="font-size:15px">${esc(s.name)}</b>
-        <div class="muted" style="font-size:11.5px;margin-top:3px">${s.isBaijia?"百家战法 · 仅可装配于第二战法槽（视为副将）":(heroMethod?"武将自带主战法（不可配置到阵容战法槽）":"拆解 / 可装配战法")}</div></div>
+        <div class="muted" style="font-size:11.5px;margin-top:3px">${s.isBaijia?"百家战法 · 可装配于任意战法槽（视为副将；同一队伍同名仅 1 条、同一武将最多 1 条）":(heroMethod?"武将自带主战法（不可配置到阵容战法槽）":"拆解 / 可装配战法")}</div></div>
     </div>
     <div class="kv" style="margin-bottom:14px">
       <div><span class="k">类型</span> <span class="v">${s.type||"-"}</span></div>

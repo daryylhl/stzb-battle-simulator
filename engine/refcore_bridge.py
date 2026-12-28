@@ -253,20 +253,18 @@ def slot_to_hero(slot, skill_level=10):
         hero["traits"] = traits[:2]
     raw_skills = [int(x) if x else None for x in (list(slot.get("skills") or []) + [None, None])[:2]]
     bj = baijia_info()
-    # 百家战法只能装在第二战法槽（作为副将）；若调用方把战法列表压缩后传入（如仅 [550031]），
-    # 自动落位到第二槽；其余放错槽位的情况直接忽略
-    for i, sk in enumerate(raw_skills):
-        if sk is not None and str(sk) in bj and i != 1:
-            if raw_skills[1] is None:
-                raw_skills[0], raw_skills[1] = None, sk
-                break
-            raw_skills[i] = None
+    # 百家战法（副将）可装在任一备战法槽；同一武将最多 1 条百家战法，多余项忽略
+    bj_pos = [i for i, sk in enumerate(raw_skills) if sk is not None and str(sk) in bj]
+    for i in bj_pos[1:]:
+        raw_skills[i] = None
+    bj_pos = bj_pos[:1]
     skills = [sk for sk in raw_skills if sk is not None]
     if skills:
         hero["tacticIds"] = skills[:2]
         hero["tacticLevels"] = {str(s): int(skill_level or 10) for s in skills[:2]}
-    if raw_skills[1] is not None and str(raw_skills[1]) in bj:
-        owner = int(bj[str(raw_skills[1])].get("ownerHeroId") or 0)
+    if bj_pos:
+        bj_skill = raw_skills[bj_pos[0]]
+        owner = int(bj[str(bj_skill)].get("ownerHeroId") or 0)
         if owner and owner != hid:
             hero["deputyHeroId"] = owner
     presets = sanitize_tactic_presets(skills, slot.get("tacticPresets"))

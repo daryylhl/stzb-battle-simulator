@@ -448,7 +448,7 @@ def skill_library(raw_skills, heroes):
                     if meta.get("isBaijia") or meta.get("ownerHeroId"):
                         stub["isBaijia"] = 1
                         stub["ownerHeroId"] = meta.get("ownerHeroId")
-                        stub["allowedSlots"] = [2]
+                        stub["allowedSlots"] = [1, 2]
                         stub["dataQuality"] = (meta.get("preset") or {}).get("dataQuality") or "preset"
                         stub["preset"] = meta.get("preset")
                     stubs.append(stub)
