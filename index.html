@@ -169,6 +169,7 @@
   .tb-tag{font-size:10.5px;padding:3px 8px;border-radius:5px;background:#0d1a15;border:1px solid var(--line);color:var(--dim)}
   .tb-tag.on{color:#b7ecd0;border-color:#2d6b4d;background:#173327}
   .simbar{margin-top:16px;padding:14px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+  .sim-status{min-height:18px;margin-top:6px;font-size:12px;line-height:1.5;color:var(--sub)}
   .result{margin-top:16px;padding:16px}
   .winbar{height:26px;border-radius:8px;overflow:hidden;display:flex;border:1px solid var(--line2);background:#0c1512}
   .winbar i{display:block;height:100%}
@@ -544,6 +545,8 @@
   .tslot{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
   .tslot .th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
   .tslot .th b{color:var(--gold2);font-size:13px}
+  .tslot .th .muted{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .attr-bar>span:first-child{flex:1 1 220px;min-width:0}
   .tswarn{font-size:11.5px;color:#e5b06b;margin-top:8px}
 
   /* 库页：侧边栏 + 网格 */
@@ -859,7 +862,7 @@
     .rec-acts .btn{flex:1 1 auto;text-align:center}
   }
 </style>
-  <script src="pyodide-boot.js?v=20261228e"></script>
+  <script src="pyodide-boot.js?v=20261228f"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -928,7 +931,6 @@
           </select>
         </div>
         <button class="btn primary" id="btLineupGo">获取并上阵</button>
-        <span class="muted" id="btLineupMsg" style="font-size:12px"></span>
       </div>
 
       <div class="card simbar">
@@ -954,8 +956,8 @@
           </select></div>
         <button class="btn primary" id="btnSingle">开始单次对战</button>
         <button class="btn" id="btnSim">开始对战模拟</button>
-        <span class="muted" id="simHint" style="font-size:12px"></span>
       </div>
+      <div class="sim-status" id="simHint" aria-live="polite"></div>
 
       <div id="btab-sim"><div class="card result hidden" id="resultBox"></div></div>
       <div id="btab-single" class="hidden"><div class="card result hidden" id="singleBox"></div></div>
@@ -970,7 +972,7 @@
       <div class="imp-panel" id="impPanel">
         <div class="imp-head" id="impToggle">
           <b>从游戏阵容 ID 导入</b>
-          <span class="muted">粘贴游戏里的【阵容 ID】→ 一键解析武将/兵种/战法/宝物 → 预览并装载</span>
+          <span class="muted">粘贴阵容 ID → 一键解析并装载</span>
         </div>
         <div class="imp-body" id="impBody">
           <div class="imp-ids">
@@ -995,10 +997,9 @@
                 <option value="5">5 星</option>
               </select>
             </label>
-            <span class="muted">导入时统一按此等级与红度装载（忽略游戏阵容里的原始等级/红度），设置会自动保存</span>
+            <span class="muted" title="导入时统一按此等级与红度装载（忽略游戏阵容里的原始等级/红度），设置会自动保存">按此等级/红度装载，自动保存</span>
           </div>
           <div id="impResult" class="imp-result hidden"></div>
-          <div class="imp-note">阵容解析后按上方默认等级/红度装载，属性点全部加至成长最高的属性，宝物锻造数值为默认；装载后可按需手动调整。</div>
         </div>
       </div>
       <div class="teamlib" id="teamList"></div>
@@ -1701,12 +1702,6 @@ document.querySelectorAll("[data-loadside]").forEach(sel=>{
 });
 
 /* ---------- 对战：直接粘贴游戏阵容 ID（50 级满红导入/复用阵容库） ---------- */
-function battleLineupMsg(text, isErr){
-  const el = document.getElementById("btLineupMsg");
-  if(!el) return;
-  el.textContent = text || "";
-  el.style.color = isErr ? "var(--red)" : "";
-}
 function teamByGameLineupId(gid){
   const tag = "游戏阵容ID：" + gid;
   const teams = S.teams || [];
@@ -1720,17 +1715,15 @@ async function battleImportLineupId(){
   const btn = document.getElementById("btLineupGo");
   const gid = ((inp && inp.value) || "").trim();
   const side = (sideSel && sideSel.value) || "A";
-  if(!gid){ battleLineupMsg("请先粘贴游戏阵容 ID", true); toast("请先粘贴游戏阵容 ID"); return; }
+  if(!gid){ toast("请先粘贴游戏阵容 ID"); return; }
   if(btn && btn.disabled) return;
   const existed = teamByGameLineupId(gid);
   if(existed){
     await selectTeam(side, "t" + existed.id, true);
-    battleLineupMsg(`已引用阵容库中的「${existed.name}」并设为${side==="A"?"我方":"敌方"}`);
-    toast(`已引用阵容库中的「${existed.name}」`);
+    toast(`已引用阵容库中的「${existed.name}」并设为${side==="A"?"我方":"敌方"}`);
     return;
   }
   if(btn){ btn.disabled = true; btn.textContent = "获取中…"; }
-  battleLineupMsg("正在通过接口获取游戏阵容…");
   try{
     const maps = await impMaps();
     const data = await impLoadInfos([gid]);
@@ -1758,11 +1751,9 @@ async function battleImportLineupId(){
     const team = (created && created.id && S.teams.find(t=>t.id===created.id)) || teamByGameLineupId(gid);
     if(!team) throw new Error("阵容保存后未找到记录");
     await selectTeam(side, "t" + team.id, true);
-    battleLineupMsg(`已按 50 级满红导入「${title}」并设为${side==="A"?"我方":"敌方"}，可直接开始对战`);
-    toast(`已按 50 级满红导入并设为${side==="A"?"我方":"敌方"}`);
+    toast(`已按 50 级满红导入「${title}」并设为${side==="A"?"我方":"敌方"}`);
   }catch(e){
     const msg = (e && e.message) || "请稍后重试";
-    battleLineupMsg("获取失败：" + msg, true);
     toast("获取阵容失败：" + msg);
   }finally{
     if(btn){ btn.disabled = false; btn.textContent = "获取并上阵"; }
@@ -1923,7 +1914,9 @@ function battlePayload(){
 }
 function checkBattleReady(){
   if(S.teamA.some(s=>!s.heroId) || S.teamB.some(s=>!s.heroId)){
-    document.getElementById("simHint").textContent = "请先在阵容库配置阵容，并在此选择对阵双方";
+    const h = document.getElementById("simHint");
+    if(h) h.textContent = "";
+    toast("请先在阵容库配置阵容，并在此选择对阵双方");
     return false;
   }
   return true;
@@ -2869,7 +2862,7 @@ function renderEditorSlot(s, i){
     </div>
     <div class="attr-bar">
       <span>可分配属性点：<b>${attrUsed(s)} / ${attrPointLimit(s,h)}</b>
-        <span class="muted" data-attr-rest="${i}">（${esc(h.sex||"男")}将 · 每10级 +${h.sex==="女"?15:10}、每星 +10，剩余 ${attrPointLimit(s,h)-attrUsed(s)} 点，长按数值两侧「− / +」可连续加减）</span></span>
+        <span class="muted" data-attr-rest="${i}" title="长按数值两侧「− / +」可连续加减">（${esc(h.sex||"男")}将 · 每10级 +${h.sex==="女"?15:10}、每星 +10 · 剩余 ${attrPointLimit(s,h)-attrUsed(s)} 点）</span></span>
       <button type="button" class="btn sm" data-attr-reset="${i}">重置分配</button>
       <button type="button" class="btn sm" data-attr-mode="${i}" title="启用显示最终属性（含阵营/兵种/宝物/特性加成），关闭仅显示基础属性（等级成长 + 自由属性点）">最终属性：${S.finalAttrOn[i]?"启用":"关闭"}</button>
     </div>
@@ -2916,7 +2909,7 @@ function refreshAttrUI(i){
   const bar = el.querySelector(".attr-bar b");
   if(bar) bar.textContent = `${used} / ${lim}`;
   const rest = el.querySelector(`[data-attr-rest="${i}"]`);
-  if(rest) rest.textContent = `（${h.sex||"男"}将 · 每10级 +${h.sex==="女"?15:10}、每星 +10，剩余 ${lim-used} 点，长按数值两侧「− / +」可连续加减）`;
+  if(rest) rest.textContent = `（${h.sex||"男"}将 · 每10级 +${h.sex==="女"?15:10}、每星 +10 · 剩余 ${lim-used} 点）`;
   ["atk","def","int","spd"].forEach(k=>{
     const d = calcDetail(h,s,k);
     const v = el.querySelector(`[data-av="${k}"]`), sub = el.querySelector(`[data-aadd="${k}"]`);
