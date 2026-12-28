@@ -997,6 +997,7 @@ class Store(object):
             "distance": s.get("distance"), "targetType": (s.get("targetType") or "").strip(),
             "descLevel10": s.get("desc") or fallback_desc or "",
             "inSkillLib": int(s.get("id") or 0) in self.skill_map,
+            "isBaijia": bool(s.get("isBaijia")), "ownerHeroId": s.get("ownerHeroId"),
             "phase": note["phase"], "impact": note["impact"], "note": note["note"],
         }
 
@@ -1033,6 +1034,7 @@ class Store(object):
                                 for i in (1, 2) if h.get("methodId%d" % i)],
             "groupName": h.get("groupName"),
             "star": {"4-SR": 5, "3-R": 4, "2-UC": 3}.get(h.get("quality"), 5),
+            "isBaijia": bool(h.get("isBaijiaHero")) or str(h.get("seasonTag") or "") == "BAIJIA",
             "img": "images/card_tall_%s.jpg" % h["id"],
             "imgSmall": "images/card_medium_%s.jpg" % h["id"],
         }
@@ -1051,7 +1053,8 @@ class Store(object):
         tnum = tinfo["targetCount"]
         dismantle = [s.get("disassembleHero%d" % i) for i in (1, 2, 3) if s.get("disassembleHero%d" % i)]
         is_hero = s["id"] in self.hero_skill_owners or s.get("skillCategory") == "HERO_METHOD"
-        equippable = (not is_hero) and (bool(dismantle) or s.get("skillCategory") in ("DIANJI", "DIANCANG"))
+        is_baijia = bool(s.get("isBaijia"))
+        equippable = is_baijia or ((not is_hero) and (bool(dismantle) or s.get("skillCategory") in ("DIANJI", "DIANCANG")))
         return {
             "id": s["id"], "name": s["name"], "type": s.get("type"),
             "quality": s.get("zfQuality"), "category": s.get("skillCategory"),
@@ -1066,6 +1069,11 @@ class Store(object):
             "damageKind": "策略" if "策略" in l10 else "物理",
             "dismantle": dismantle,
             "tags": [x for x in (s.get("effect") or "").split(";") if x],
+            "isBaijia": is_baijia,
+            "ownerHeroId": s.get("ownerHeroId"),
+            "allowedSlots": ([2] if is_baijia else None),
+            "dataQuality": s.get("dataQuality") or ("preset" if is_baijia else None),
+            "preset": (s.get("preset") if is_baijia else None),
             **skill_battle_note(s),
         }
 
@@ -1102,6 +1110,7 @@ class Store(object):
                 "damageRate1": parse_damage_rate(l1), "damageRate10": parse_damage_rate(l10),
                 "heroes": owners, "dismantle": [],
                 "tags": [x for x in (s.get("effect") or "").split(";") if x],
+                "isBaijia": bool(s.get("isBaijia")), "ownerHeroId": s.get("ownerHeroId"),
                 **skill_battle_note(s),
             })
         return out

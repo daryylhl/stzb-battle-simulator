@@ -137,6 +137,32 @@
     return DATA.tactics.find(t => t.id === key) ||
       DATA.tactics.find(t => t.name === key) || null;
   }
+  /* 百家战法预设：按 preset.params 的 path 覆盖克隆对象的数值（绝不改 DATA.tactics 原对象） */
+  function setPathValue(obj, path, value) {
+    const parts = String(path || '').replace(/\[(\d+)\]/g, '.$1').split('.').filter(s => s !== '');
+    if (!parts.length) return;
+    let cur = obj;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (cur == null) return;
+      cur = cur[parts[i]];
+    }
+    const last = parts[parts.length - 1];
+    if (cur != null && last in cur) cur[last] = value;
+  }
+  function applyTacticPreset(base, ov) {
+    if (!base || !ov || typeof ov !== 'object') return base;
+    const schema = (base.preset && base.preset.params) || [];
+    let clone = null;
+    for (const p of schema) {
+      if (!p || !p.key || !(p.key in ov)) continue;
+      const v = Number(ov[p.key]);
+      if (!Number.isFinite(v)) continue;
+      if (!clone) clone = JSON.parse(JSON.stringify(base));
+      const val = clamp(v, p.min != null ? Number(p.min) : -Infinity, p.max != null ? Number(p.max) : Infinity);
+      setPathValue(clone, p.path, val);
+    }
+    return clone || base;
+  }
   /* 战法等级复刻：源数据同时给了 1 级和满级两套数值。
    * 实测 642 个战法的两级描述，比例固定为 1 级 50% → 满级 100%；
    * 只有带「受XX影响」的数值和百分比会缩放，固定属性点数（如三军夺帅 +10 攻击）不随等级变化。 */
@@ -295,6 +321,19 @@
         const grow = toNum(hero[k === 'attack' ? 'attGrow' : k === 'def' ? 'defGrow' : k === 'ruse' ? 'ruseGrow' : k === 'speed' ? 'speedGrow' : 'siegeGrow'], 0);
         core[k] = roundHalf(base + grow * (level - 1) + toNum(alloc[k], 0));
       }
+      // 副将（百家战法绑定）：主将最终四维/攻城 = 80% 主将 + 30% 副将（副将等级同步、不计加点/进阶）
+      let deputyHero = null;
+      if (hc.deputyHeroId != null) {
+        const dh = findHero(hc.deputyHeroId);
+        if (dh && Number(dh.id) !== Number(hero.id)) {
+          deputyHero = dh;
+          for (const k of STAT_KEYS) {
+            const dg = toNum(dh[k === 'attack' ? 'attGrow' : k === 'def' ? 'defGrow' : k === 'ruse' ? 'ruseGrow' : k === 'speed' ? 'speedGrow' : 'siegeGrow'], 0);
+            const dep = toNum(dh[k], 0) + dg * (level - 1);
+            core[k] = roundHalf(core[k] * 0.8 + dep * 0.3);
+          }
+        }
+      }
       const troopName = hc.troopType || hc.advancedTroop || '';
       const troopDef = findTroop(troopName);
       const heroSystem = hero.system || '步';
@@ -303,9 +342,12 @@
       const traitDefs = traitNames.map(n => findTrait(n)).filter(Boolean);
       const tactics = [];
       const lvMap = hc.tacticLevels || {};
+      const presetMap = (hc.tacticPresets && typeof hc.tacticPresets === 'object') ? hc.tacticPresets : {};
       const addTactic = (key, source, lv) => {
-        const base = findTactic(key);
-        if (!base) return;
+        const baseRaw = findTactic(key);
+        if (!baseRaw) return;
+        const ov = presetMap[baseRaw.id] || presetMap[String(baseRaw.id)];
+        const base = ov ? applyTacticPreset(baseRaw, ov) : baseRaw;
         if (tactics.some(x => x.tactic.id === base.id)) return;
         const level = lv != null ? lv : lvMap[base.id];
         tactics.push({ tactic: tacticAtLevel(base, level), source, lvl: Math.round(toNum(level, TACTIC_LV_MAX)) });
@@ -322,6 +364,7 @@
         uid: side + (this._uid++),
         side, team, idx, posIndex, posKey: POS_KEYS[posIndex], posName: POS_NAMES[POS_KEYS[posIndex]],
         hero, level, coreStats: core,
+        deputyHero,
         stats: Object.assign({}, core),
         permFlat: { attack: 0, def: 0, ruse: 0, speed: 0, siege: 0 },
         permPct: { attack: 0, def: 0, ruse: 0, speed: 0, siege: 0 },

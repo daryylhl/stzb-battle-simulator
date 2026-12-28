@@ -95,7 +95,13 @@ def normalize_slots(slots):
     out = []
     warnings = []
     seen = set()
+    seen_baijia = set()
+    preset_info = refcore_bridge.baijia_info()
     db = store.store()
+
+    def _is_baijia_skill(x):
+        return x is not None and str(x) in preset_info
+
     for i, pos in enumerate(POSITIONS):
         s = (slots or [])[i] if i < len(slots or []) else None
         s = s or {}
@@ -116,6 +122,25 @@ def normalize_slots(slots):
         sk = [int(x) if x else None for x in (list(sk) + [None, None])[:2]]
         if sk[0] and sk[0] == sk[1]:
             warnings.append("同一武将战法格重复")
+        # 百家战法（副将）：仅可装配在第二战法槽；同队同名仅 1 个；本人不可装自己的主战法
+        if _is_baijia_skill(sk[0]):
+            if not sk[1]:
+                sk = [None, sk[0]]
+                warnings.append("百家战法只能装配在第二战法槽，已自动移至战法二")
+            else:
+                sk[0] = None
+                warnings.append("百家战法只能装配在第二战法槽，已忽略战法一中的百家战法")
+        if _is_baijia_skill(sk[1]):
+            bj_owner = int(preset_info[str(sk[1])].get("ownerHeroId") or 0)
+            if hid and bj_owner == int(hid):
+                warnings.append("百家将不能装配自己的主战法（副将），已移除")
+                sk[1] = None
+            elif sk[1] in seen_baijia:
+                warnings.append("同一阵容不能重复装配同一条百家战法（副将），已移除")
+                sk[1] = None
+            else:
+                seen_baijia.add(sk[1])
+        presets = refcore_bridge.sanitize_tactic_presets(sk, s.get("tacticPresets"))
         troop = str(s.get("troop") or "").strip()
         if troop and h:
             allowed = [str(h.get("type") or "").strip()] + store.parse_available_troops(h.get("type_availible"))
@@ -151,7 +176,12 @@ def normalize_slots(slots):
                     trow.get("name") if trow else "宝物", need_lv))
                 tid = None
         star_cap = refcore_bridge.QUALITY_STAR.get((h or {}).get("quality"), 5)
+        h_is_bj = bool(hid and refcore_bridge.is_baijia_hero(hid))
         adv = max(0, min(star_cap, int(s.get("advance") or 0)))
+        if h_is_bj:
+            if adv > 0:
+                warnings.append("百家将不可进阶，已按 0 星处理")
+            adv = 0
         sex = (h or {}).get("sex") or "男"
         free = store.attr_point_limit(lv, adv, sex)
         raw_alloc = s.get("alloc") or {}
@@ -166,13 +196,23 @@ def normalize_slots(slots):
             if v < 0:
                 raise ValueError("属性点分配不可为负")
             alloc[k] = int(v) if v.is_integer() else v
-        if sum(alloc.values()) > free + 1e-6:
-            raise ValueError("已分配属性点超过上限 %d（%s，%d级 %d★）" % (free, sex, lv, adv))
-        out.append({
+        alloc_sum = sum(alloc.values())
+        if alloc_sum > free + 1e-6:
+            if h_is_bj:
+                ratio = (free / alloc_sum) if alloc_sum else 0
+                for k in alloc:
+                    alloc[k] = int(alloc[k] * ratio)
+                warnings.append("百家将按 0 星处理，已自动收回超出的属性点（上限 %d）" % free)
+            else:
+                raise ValueError("已分配属性点超过上限 %d（%s，%d级 %d★）" % (free, sex, lv, adv))
+        row = {
             "position": pos, "heroId": hid, "level": lv, "advance": adv,
             "alloc": alloc, "troop": troop, "troopTraits": traits, "skills": sk,
             "treasureId": tid, "troops": max(1000, int(s.get("troops") or 10000)),
-        })
+        }
+        if presets:
+            row["tacticPresets"] = presets
+        out.append(row)
     if not any(s["heroId"] for s in out):
         warnings.append("阵容尚未配置武将")
     total_cost = sum(float((db.hero_map.get(s["heroId"]) or {}).get("cost") or 0) for s in out)

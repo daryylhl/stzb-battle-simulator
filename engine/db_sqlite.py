@@ -28,7 +28,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 CAT_DIR = os.path.join(BASE_DIR, "catalog")
 DB_FILE = os.path.join(DATA_DIR, "stzb.sqlite3")
-SCHEMA_VERSION = "1.2.0"
+SCHEMA_VERSION = "1.3.0"
 
 _LOCK = threading.RLock()
 _CONN = None
@@ -268,6 +268,7 @@ CREATE TABLE IF NOT EXISTS instance_team_slot (
   team_id INTEGER NOT NULL, pos_idx INTEGER NOT NULL, position TEXT NOT NULL,
   hero_id INTEGER, level INTEGER, advance INTEGER, alloc_json TEXT, troop TEXT,
   troop_traits_json TEXT, skills_json TEXT, treasure_uid TEXT, troops INTEGER,
+  tactic_presets_json TEXT,
   PRIMARY KEY (team_id, pos_idx),
   FOREIGN KEY (team_id) REFERENCES instance_team(id) ON DELETE CASCADE
 );
@@ -361,6 +362,9 @@ def init_db():
         t_cols = {r[1] for r in c.execute("PRAGMA table_info(instance_treasure)")}
         if "alias" not in t_cols:
             c.execute("ALTER TABLE instance_treasure ADD COLUMN alias TEXT")
+        ts_cols = {r[1] for r in c.execute("PRAGMA table_info(instance_team_slot)")}
+        if "tactic_presets_json" not in ts_cols:
+            c.execute("ALTER TABLE instance_team_slot ADD COLUMN tactic_presets_json TEXT")
         if _meta_get_locked("schema_version") != SCHEMA_VERSION:
             _meta_set_locked("schema_version", SCHEMA_VERSION)
             c.commit()
@@ -426,7 +430,8 @@ def skill_library(raw_skills, heroes):
                 desc = h.get(desc_key) or ""
                 meta = _refcore_tactic_meta().get(sid)
                 if meta:
-                    stubs.append({
+                    raw_desc = meta.get("rawDesc") or desc
+                    stub = {
                         "id": sid, "name": meta.get("name") or h.get(name_key) or "",
                         "zfQuality": meta.get("quality") or "S",
                         "type": _KIND_CN.get(meta.get("kind"), "主动"),
@@ -434,11 +439,19 @@ def skill_library(raw_skills, heroes):
                         "distance": meta.get("distance") if meta.get("distance") is not None else 5,
                         "probability": meta.get("rawProbability") or "--",
                         "targetType": meta.get("targetType") or "敌军单体",
-                        "desc(level1)": desc, "desc": meta.get("rawDesc") or desc,
+                        "desc(level1)": raw_desc if meta.get("preset") else desc,
+                        "desc": raw_desc,
                         "effect": meta.get("effectTags") or "",
                         "studyDesc": "无", "notice": "无",
                         "skillCategory": "HERO_METHOD", "season": 0,
-                    })
+                    }
+                    if meta.get("isBaijia") or meta.get("ownerHeroId"):
+                        stub["isBaijia"] = 1
+                        stub["ownerHeroId"] = meta.get("ownerHeroId")
+                        stub["allowedSlots"] = [2]
+                        stub["dataQuality"] = (meta.get("preset") or {}).get("dataQuality") or "preset"
+                        stub["preset"] = meta.get("preset")
+                    stubs.append(stub)
                 else:
                     stubs.append({
                         "id": sid, "name": h.get(name_key) or "", "zfQuality": "S",
@@ -663,13 +676,16 @@ def import_instances(force=False):
                 real_id = tid if tid else cur.lastrowid
                 for idx, s in enumerate(t.get("slots") or []):
                     c.execute(
-                        "INSERT INTO instance_team_slot VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                        "INSERT INTO instance_team_slot(team_id,pos_idx,position,hero_id,level,advance,"
+                        "alloc_json,troop,troop_traits_json,skills_json,treasure_uid,troops,tactic_presets_json)"
+                        " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         (real_id, idx, s.get("position") or ("前锋", "中军", "大营")[idx],
                          int(s["heroId"]) if s.get("heroId") else None,
                          int(s.get("level") or 50), int(s.get("advance") or 0),
                          _dumps(s.get("alloc") or {}), s.get("troop") or "",
                          _dumps(s.get("troopTraits") or []), _dumps(s.get("skills") or []),
-                         s.get("treasureId") or None, int(s.get("troops") or 10000)))
+                         s.get("treasureId") or None, int(s.get("troops") or 10000),
+                         _dumps(s.get("tacticPresets") or {})))
             seeded["teams"] = len(teams)
 
         if force or not fetchone("SELECT 1 FROM instance_treasure LIMIT 1"):
@@ -1012,6 +1028,7 @@ def _slot_from_row(r):
         "skills": _loads(r["skills_json"], []) or [],
         "treasureId": r["treasure_uid"] or None,
         "troops": r["troops"] or 10000,
+        "tacticPresets": _loads((r["tactic_presets_json"] if "tactic_presets_json" in r.keys() else None), {}) or {},
     }
 
 
@@ -1048,13 +1065,16 @@ def create_team(item):
              _dumps(item.get("warnings") or []), now, now))
         tid = cur.lastrowid
         for idx, s in enumerate(item.get("slots") or []):
-            c.execute("INSERT INTO instance_team_slot VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            c.execute("INSERT INTO instance_team_slot(team_id,pos_idx,position,hero_id,level,advance,"
+                      "alloc_json,troop,troop_traits_json,skills_json,treasure_uid,troops,tactic_presets_json)"
+                      " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                       (tid, idx, s.get("position") or ("前锋", "中军", "大营")[idx],
                        int(s["heroId"]) if s.get("heroId") else None,
                        int(s.get("level") or 50), int(s.get("advance") or 0),
                        _dumps(s.get("alloc") or {}), s.get("troop") or "",
                        _dumps(s.get("troopTraits") or []), _dumps(s.get("skills") or []),
-                       s.get("treasureId") or None, int(s.get("troops") or 10000)))
+                       s.get("treasureId") or None, int(s.get("troops") or 10000),
+                       _dumps(s.get("tacticPresets") or {})))
         c.commit()
         _bump_version_locked()
     return tid
@@ -1074,13 +1094,16 @@ def update_team(tid, item):
             return False
         c.execute("DELETE FROM instance_team_slot WHERE team_id=?", (int(tid),))
         for idx, s in enumerate(item.get("slots") or []):
-            c.execute("INSERT INTO instance_team_slot VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            c.execute("INSERT INTO instance_team_slot(team_id,pos_idx,position,hero_id,level,advance,"
+                      "alloc_json,troop,troop_traits_json,skills_json,treasure_uid,troops,tactic_presets_json)"
+                      " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                       (int(tid), idx, s.get("position") or ("前锋", "中军", "大营")[idx],
                        int(s["heroId"]) if s.get("heroId") else None,
                        int(s.get("level") or 50), int(s.get("advance") or 0),
                        _dumps(s.get("alloc") or {}), s.get("troop") or "",
                        _dumps(s.get("troopTraits") or []), _dumps(s.get("skills") or []),
-                       s.get("treasureId") or None, int(s.get("troops") or 10000)))
+                       s.get("treasureId") or None, int(s.get("troops") or 10000),
+                       _dumps(s.get("tacticPresets") or {})))
         c.commit()
         _bump_version_locked()
     return True

@@ -135,7 +135,10 @@ def _ref_lookup(kind):
                               "heroQuality:Object.fromEntries(window.STZB_DATA.heroes.map("
                               "x=>[String(x.id),x.quality])),"
                               "tacticMap:Object.fromEntries(window.STZB_DATA.tactics.map("
-                              "x=>[String(x.id),{name:x.name,quality:x.quality,kind:x.kind}]))})"))
+                              "x=>[String(x.id),{name:x.name,quality:x.quality,kind:x.kind}])),"
+                              "baijia:Object.fromEntries(window.STZB_DATA.tactics.filter(t=>t.ownerHeroId).map("
+                              "t=>[String(t.id),{ownerHeroId:t.ownerHeroId,name:t.name,"
+                              "params:(t.preset&&t.preset.params)||[]}]))})"))
             _LOOKUP = json.loads(txt)
         else:
             code = (
@@ -149,18 +152,74 @@ def _ref_lookup(kind):
                 "heroQuality:Object.fromEntries(s.STZB_DATA.heroes.map("
                 "x=>[String(x.id),x.quality])),"
                 "tacticMap:Object.fromEntries(s.STZB_DATA.tactics.map("
-                "x=>[String(x.id),{name:x.name,quality:x.quality,kind:x.kind}]))}));"
+                "x=>[String(x.id),{name:x.name,quality:x.quality,kind:x.kind}])),"
+                "baijia:Object.fromEntries(s.STZB_DATA.tactics.filter(t=>t.ownerHeroId).map("
+                "t=>[String(t.id),{ownerHeroId:t.ownerHeroId,name:t.name,"
+                "params:(t.preset&&t.preset.params)||[]}]))}));"
             ) % json.dumps(os.path.join(REFCORE_DIR, "data.js"))
             p = subprocess.run(["node", "-e", code], capture_output=True, text=True,
                                encoding="utf-8", check=True)
             _LOOKUP = json.loads(p.stdout)
-    return _LOOKUP.get(kind) or ({} if kind in ("tacticMap", "heroQuality") else [])
+    return _LOOKUP.get(kind) or ({} if kind in ("tacticMap", "heroQuality", "baijia") else [])
 
 
 def _tactic_info(key):
     """把参考引擎的战法 ID 映射为 {name, quality, kind}。"""
     return (_ref_lookup("tacticMap").get(str(key))
             or {"name": str(key), "quality": "", "kind": ""})
+
+
+def baijia_info():
+    """百家战法映射：{str(tacticId): {ownerHeroId, name, params:[...]}}。"""
+    return _ref_lookup("baijia")
+
+
+_BAIJIA_HERO_IDS = None
+
+
+def is_baijia_hero(hid):
+    """是否为百家将（6 名 140001~140006，不可进阶）。"""
+    global _BAIJIA_HERO_IDS
+    if _BAIJIA_HERO_IDS is None:
+        _BAIJIA_HERO_IDS = {int(v.get("ownerHeroId")) for v in baijia_info().values()
+                            if v.get("ownerHeroId")}
+    try:
+        return int(hid) in _BAIJIA_HERO_IDS
+    except (TypeError, ValueError):
+        return False
+
+
+def sanitize_tactic_presets(skills, raw):
+    """校验/裁剪百家战法预设覆盖：仅允许出现于该槽位战法列表的百家战法参数项。"""
+    info = baijia_info()
+    allowed = {str(sk) for sk in (skills or []) if sk and str(sk) in info}
+    if not allowed or not isinstance(raw, dict):
+        return {}
+    out = {}
+    for tid, vals in raw.items():
+        key = str(tid)
+        if key not in allowed or not isinstance(vals, dict):
+            continue
+        schema = {p.get("key"): p for p in (info[key].get("params") or []) if p.get("key")}
+        clean = {}
+        for k, v in vals.items():
+            if k not in schema or isinstance(v, bool):
+                continue
+            try:
+                num = float(v)
+            except (TypeError, ValueError):
+                continue
+            if num != num or num in (float("inf"), float("-inf")):
+                continue
+            lo, hi = schema[k].get("min"), schema[k].get("max")
+            if lo is not None and num < float(lo):
+                num = float(lo)
+            if hi is not None and num > float(hi):
+                num = float(hi)
+            clean[k] = int(num) if num.is_integer() else num
+        if clean:
+            out[key] = clean
+    return out
 
 
 QUALITY_STAR = {"4-SR": 5, "3-R": 4, "2-UC": 3}
@@ -192,10 +251,29 @@ def slot_to_hero(slot, skill_level=10):
     traits = [t for t in traits if t in valid_traits]
     if traits:
         hero["traits"] = traits[:2]
-    skills = [int(x) for x in (slot.get("skills") or []) if x]
+    raw_skills = [int(x) if x else None for x in (list(slot.get("skills") or []) + [None, None])[:2]]
+    bj = baijia_info()
+    # 百家战法只能装在第二战法槽（作为副将）；若调用方把战法列表压缩后传入（如仅 [550031]），
+    # 自动落位到第二槽；其余放错槽位的情况直接忽略
+    for i, sk in enumerate(raw_skills):
+        if sk is not None and str(sk) in bj and i != 1:
+            if raw_skills[1] is None:
+                raw_skills[0], raw_skills[1] = None, sk
+                break
+            raw_skills[i] = None
+    skills = [sk for sk in raw_skills if sk is not None]
     if skills:
         hero["tacticIds"] = skills[:2]
         hero["tacticLevels"] = {str(s): int(skill_level or 10) for s in skills[:2]}
+    if raw_skills[1] is not None and str(raw_skills[1]) in bj:
+        owner = int(bj[str(raw_skills[1])].get("ownerHeroId") or 0)
+        if owner and owner != hid:
+            hero["deputyHeroId"] = owner
+    presets = sanitize_tactic_presets(skills, slot.get("tacticPresets"))
+    if presets:
+        hero["tacticPresets"] = presets
+    if is_baijia_hero(hid):
+        hero["advance"] = 0
     tid = slot.get("treasureId")
     if tid:
         try:

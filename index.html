@@ -100,6 +100,13 @@
   .ss-item .ss-t{font-size:10.5px;color:var(--dim);background:rgba(255,255,255,.06);
     padding:1px 5px;border-radius:3px;white-space:nowrap}
   .ss-item .ss-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ss-item .ss-bj{font-size:10px;color:var(--gold2);background:rgba(201,162,74,.16);
+    border:1px solid rgba(201,162,74,.4);padding:1px 4px;border-radius:3px;white-space:nowrap}
+  .bj-params{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 10px}
+  .bj-param{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--sub)}
+  .bj-param span{min-width:96px}
+  .bj-param input{width:84px}
+  .bj-param em{font-style:normal;color:var(--gold2);font-size:11px;white-space:nowrap}
   .ss-none{padding:9px 6px;color:var(--dim);font-size:11.5px;text-align:center}
   .ex-box{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:7px;
     padding:7px 10px;font-size:11.5px;color:var(--sub);line-height:1.65}
@@ -862,7 +869,7 @@
     .rec-acts .btn{flex:1 1 auto;text-align:center}
   }
 </style>
-  <script src="pyodide-boot.js?v=20261228f"></script>
+  <script src="pyodide-boot.js?v=20261228g"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -1240,6 +1247,57 @@ function emptySlot(){ return {position:"", heroId:null, level:40, advance:0,
 function emptyTeam(){ return POS.map(p=>({...emptySlot(), position:p})); }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
+/* ---------- 百家战法（副将）与预设效果 ---------- */
+const PRESET_LS_KEY = "stzb_baijia_presets_v1";
+function isBaijiaSkill(id){ const s = id ? S.skillMap[Number(id)] : null; return !!(s && s.isBaijia); }
+function isBaijiaHero(h){ return !!(h && h.isBaijia); }
+function baijiaSkillOf(slot){
+  const id = slot && slot.skills && slot.skills[1];
+  return isBaijiaSkill(id) ? S.skillMap[Number(id)] : null;
+}
+function deputyFor(slot, h){
+  const sk = baijiaSkillOf(slot);
+  if(!sk || !h) return null;
+  const dep = S.heroMap[Number(sk.ownerHeroId)];
+  if(!dep || dep.id === h.id) return null;
+  return {skill: sk, hero: dep};
+}
+function loadPresetLib(){
+  try{ const o = JSON.parse(localStorage.getItem(PRESET_LS_KEY) || "{}"); return (o && typeof o === "object") ? o : {}; }
+  catch(_){ return {}; }
+}
+function savePresetLib(o){ try{ localStorage.setItem(PRESET_LS_KEY, JSON.stringify(o || {})); }catch(_){} }
+function presetSchema(sid){
+  const s = S.skillMap[Number(sid)];
+  return (s && s.preset && Array.isArray(s.preset.params)) ? s.preset.params : [];
+}
+function presetDefaults(sid){
+  const o = {}; presetSchema(sid).forEach(p=>{ o[p.key] = p.def; }); return o;
+}
+function presetLibValues(sid){
+  const base = presetDefaults(sid), lib = loadPresetLib()[String(sid)] || {};
+  let used = false;
+  Object.keys(base).forEach(k=>{ if(k in lib && Number.isFinite(Number(lib[k]))){ base[k] = Number(lib[k]); used = true; } });
+  return {values: base, custom: used};
+}
+function presetEffective(slot, sid){
+  const base = presetDefaults(sid), schema = presetSchema(sid);
+  const own = slot && slot.tacticPresets && slot.tacticPresets[String(sid)];
+  if(own && typeof own === "object"){
+    const v = {...base};
+    schema.forEach(p=>{ if(p.key in own && Number.isFinite(Number(own[p.key]))) v[p.key] = Number(own[p.key]); });
+    return {values: v, source: "own"};
+  }
+  const lib = presetLibValues(sid);
+  return {values: lib.values, source: lib.custom ? "lib" : "default"};
+}
+function fmtPresetVal(p, v){
+  const n = Number(v);
+  if(p && p.pct) return (Math.round(n*1000)/10) + "%";
+  const r = Math.round(n*100)/100;
+  return r + ((p && p.unit) || "");
+}
+
 /* ---------- 通用 ---------- */
 async function api(path, opt){
   const r = await fetch(path, opt);
@@ -1364,7 +1422,15 @@ function calcDetail(h, slot, key, slots, level){
   const ctx=calcContext(slots, level);
   const init=h[key]||0, grow=h[key+"Grow"]||0;
   // 基础面板 = 等级成长 + 自由属性点，阵营/兵种/宝物百分比均以此为基数，不含宝物固定值
-  const panel = init + grow*((slot.level||50)-1) + (Number(attrAlloc(slot)[key])||0);
+  let panel = init + grow*((slot.level||50)-1) + (Number(attrAlloc(slot)[key])||0);
+  // 副将（第二战法槽为百家战法）：主将核心属性 = 80% 主将（含加点） + 30% 副将（等级同步、不计加点/进阶）
+  const dep = deputyFor(slot, h);
+  if(dep){
+    const lv = Number(slot.level) || 50;
+    const mainCore = Math.floor(init + grow*(lv-1) + (Number(attrAlloc(slot)[key])||0) + 0.5);
+    const depRaw = (Number(dep.hero[key])||0) + (Number(dep.hero[key+"Grow"])||0)*(lv-1);
+    panel = Math.floor(mainCore*0.8 + depRaw*0.3 + 0.5);
+  }
   const treasure = trunc2((treasureAttrBonus(slot)[key]||0) + trunc2(panel*(treasureAttrRate(slot)[key]||0)));
   const idx=ctx.arr.findIndex(x=>x && (x===slot || (x.heroId&&x.heroId===slot.heroId&&x.position===slot.position)));
   const b=idx>=0?ctx.tb.perSlot[idx]:null;
@@ -1414,8 +1480,15 @@ function skillPickerHtml(cur, ctx){
 }
 function renderSkillPop(box, kw){
   const q = (kw||"").trim().toLowerCase();
-  // 阵容战法槽只允许配置拆解/事件/典藏战法，武将自带主战法（category=HERO_METHOD）不可选
-  const sorted = S.skills.filter(s=>s.equippable!==false && s.category!=="HERO_METHOD").sort((a,b)=>
+  let ctx = {};
+  try{ ctx = JSON.parse(box.dataset.ss || "{}"); }catch(_){}
+  const slotIdx = Number(ctx.idx);
+  // 阵容战法槽只允许配置拆解/事件/典藏战法；百家战法（副将）仅可在第二战法槽装配
+  const sorted = S.skills.filter(s=>{
+    if(s.isBaijia) return slotIdx===1;
+    if(s.equippable===false || s.category==="HERO_METHOD") return false;
+    return true;
+  }).sort((a,b)=>
     ((SKILL_TYPE_ORDER[a.type]??9)-(SKILL_TYPE_ORDER[b.type]??9)) ||
     ((SKILL_QUALITY_ORDER[a.quality]??9)-(SKILL_QUALITY_ORDER[b.quality]??9)) ||
     a.name.localeCompare(b.name,"zh"));
@@ -1427,7 +1500,7 @@ function renderSkillPop(box, kw){
   pop.innerHTML = `<div class="ss-item ${cur===0?"on":""}" data-sid="0">— 不带 —</div>` +
     list.map(s=>`<div class="ss-item ${cur===s.id?"on":""}" data-sid="${s.id}" title="${esc(s.descLevel1||"")}">
       <span class="ss-q q${esc(s.quality)}">${esc(s.quality)}</span><span class="ss-t">${esc(s.type)}</span>
-      <span class="ss-n">${esc(s.name)}</span></div>`).join("") +
+      ${s.isBaijia?`<span class="ss-bj">副将</span>`:""}<span class="ss-n">${esc(s.name)}</span></div>`).join("") +
     (list.length ? "" : `<div class="ss-none">未找到匹配战法</div>`);
   pop.classList.remove("hidden");
 }
@@ -1475,9 +1548,18 @@ document.addEventListener("click", e=>{
     if(ctx.scope==="battle"){
       const arr = ctx.side==="A" ? S.teamA : S.teamB;
       arr[ctx.i].skills[ctx.idx] = val;
+      if(ctx.idx===1){
+        const keep = isBaijiaSkill(val) && arr[ctx.i].tacticPresets && arr[ctx.i].tacticPresets[String(val)];
+        if(!keep) delete arr[ctx.i].tacticPresets;
+      }
       renderTeam(ctx.side);
     }else{
-      S.editingTeam.slots[ctx.i].skills[ctx.idx] = val;
+      const slot0 = S.editingTeam.slots[ctx.i];
+      slot0.skills[ctx.idx] = val;
+      if(ctx.idx===1){
+        const keep = isBaijiaSkill(val) && slot0.tacticPresets && slot0.tacticPresets[String(val)];
+        if(!keep) delete slot0.tacticPresets;
+      }
       const wrap = document.getElementById("edSlots");
       const old = wrap.querySelector(`[data-eslot="${ctx.i}"]`);
       if(old){
@@ -1641,7 +1723,8 @@ function applyTeam(side, slots){
     fresh[i] = {position:POS[i], heroId:s.heroId||null, level:s.level||40,
       advance:s.advance||0, troop:s.troop||"", treasureId:s.treasureId||null,
       skills:[s.skills?.[0]||null, s.skills?.[1]||null], troops:s.troops||10000,
-      alloc, troopTraits:Array.isArray(s.troopTraits)?[...s.troopTraits]:undefined};
+      alloc, troopTraits:Array.isArray(s.troopTraits)?[...s.troopTraits]:undefined,
+      tacticPresets: s.tacticPresets && Object.keys(s.tacticPresets).length ? clone(s.tacticPresets) : undefined};
   });
   if(side==="A") S.teamA = fresh; else S.teamB = fresh;
 }
@@ -1739,7 +1822,7 @@ async function battleImportLineupId(){
     finally{ IMP.level = keepLv; IMP.advance = keepAdv; }
     slots.forEach(s=>{
       const h = s.heroId ? S.heroMap[s.heroId] : null;
-      if(h) s.advance = Math.min(5, heroStar(h));
+      if(h) s.advance = isBaijiaHero(h) ? 0 : Math.min(5, heroStar(h));
     });
     await impEnsureTreasures([{entry, slots}]);
     const clean = slots.map(({_hint, ...rest})=>rest);
@@ -1775,10 +1858,12 @@ function renderTeam(side){
     if(h) cost += h.cost;
     if(!h) return `<div class="pt-h"><div class="nm">${POS[i]} · 未配置</div></div>`;
     const tr = slot.troop || h.troop || "";
+    const dep = deputyFor(slot, h);
+    const rankTxt = isBaijiaHero(h) ? "百家" : (Number(slot.advance||0)+"★");
     return `<div class="pt-h">
       <img src="${h.imgSmall}" loading="lazy" onerror="this.style.opacity=.2"/>
-      <div style="min-width:0"><div class="nm">${esc(h.name)} <span class="muted" style="font-weight:400">${POS[i]} · Lv.${slot.level} · ${Number(slot.advance||0)}★</span></div>
-        <div class="mt">${esc(h.camp)} · ${esc(tr)} · C${h.cost}${slot.treasureId?" · "+esc((S.treasureMap[slot.treasureId]||{}).name||"宝物"):""}</div></div>
+      <div style="min-width:0"><div class="nm">${esc(h.name)} <span class="muted" style="font-weight:400">${POS[i]} · Lv.${slot.level} · ${rankTxt}</span></div>
+        <div class="mt">${esc(h.camp)} · ${esc(tr)} · C${h.cost}${dep?" · 副将 "+esc(dep.hero.name):""}${slot.treasureId?" · "+esc((S.treasureMap[slot.treasureId]||{}).name||"宝物"):""}</div></div>
     </div>`;
   }).join("");
   document.getElementById("cost"+side).textContent = `COST ${fmt(cost,1)} · 点将台 Lv.${S.teamCommandLevel[side]||10}`;
@@ -1868,7 +1953,8 @@ function renderPicker(){
         const s = S.editingTeam.slots[pickCtx.i];
         if(!s.heroId) s.level = 40; // 新增武将默认 40 级
         s.heroId = id; s.troop = ""; s.skills = [null,null]; s.treasureId = null;
-        s.advance = Math.min(Number(s.advance||0), heroStar(S.heroMap[id]));
+        delete s.tacticPresets;
+        s.advance = isBaijiaHero(S.heroMap[id]) ? 0 : Math.min(Number(s.advance||0), heroStar(S.heroMap[id]));
         renderTeamEditor();
       }else{
         const arr = pickCtx.side==="A" ? S.teamA : S.teamB;
@@ -1895,12 +1981,20 @@ function setBattleTab(t){
 }
 document.querySelectorAll(".btab").forEach(b=>b.addEventListener("click",()=>setBattleTab(b.dataset.btab)));
 function battlePayload(){
-  const payloadOf = arr=>arr.map(s=>({
-    heroId:s.heroId, level:s.level, advance:s.advance,
-    position:s.position, alloc:s.alloc||undefined, troopTraits:s.troopTraits||undefined,
-    troop:s.troop || (S.heroMap[s.heroId] ? S.heroMap[s.heroId].troop : ""),
-    skills:s.skills.filter(Boolean), treasureId:s.treasureId, troops:s.troops
-  }));
+  const payloadOf = arr=>arr.map(s=>{
+    const out = {
+      heroId:s.heroId, level:s.level, advance:s.advance,
+      position:s.position, alloc:s.alloc||undefined, troopTraits:s.troopTraits||undefined,
+      troop:s.troop || (S.heroMap[s.heroId] ? S.heroMap[s.heroId].troop : ""),
+      skills:[s.skills[0]||null, s.skills[1]||null], treasureId:s.treasureId, troops:s.troops
+    };
+    const bsk = baijiaSkillOf(s);
+    if(bsk){
+      const eff = presetEffective(s, bsk.id);
+      if(eff.source !== "default") out.tacticPresets = {[String(bsk.id)]: eff.values};
+    }
+    return out;
+  });
   const seedRaw = document.getElementById("seed").value;
   return {
     teamA:payloadOf(S.teamA), teamB:payloadOf(S.teamB),
@@ -2819,12 +2913,42 @@ function editorLevelOptions(cur){
   if(!list.includes(v)) list.unshift(v);
   return list.map(n=>`<option value="${n}" ${n===v?"selected":""}>${n} 级</option>`).join("");
 }
+function renderBaijiaBox(s, h, i){
+  const sk = baijiaSkillOf(s);
+  if(!sk) return "";
+  const dep = S.heroMap[Number(sk.ownerHeroId)];
+  const eff = presetEffective(s, sk.id);
+  const schema = presetSchema(sk.id);
+  const srcTxt = eff.source==="own" ? "本阵容自定义" : (eff.source==="lib" ? "跟随战法库默认（已修改）" : "跟随战法库默认（基础预设）");
+  const rows = schema.map(p=>{
+    const v = eff.values[p.key];
+    const step = p.pct ? (p.step || 0.05) : (p.step || 1);
+    return `<label class="bj-param"><span>${esc(p.label)}</span>
+      <input type="number" data-bjparam="${esc(p.key)}" data-i="${i}" value="${Number(v)}"
+        min="${p.min}" max="${p.max}" step="${step}"/>
+      <em>${esc(fmtPresetVal(p, v))}</em></label>`;
+  }).join("");
+  return `<div class="field bj-box" style="grid-column:1/-1" data-bjbox="${i}">
+    <label>副将 · ${esc(dep ? dep.name : ("#" + sk.ownerHeroId))}（${esc(sk.name)}）</label>
+    <div class="muted" style="font-size:11px;line-height:1.7;margin-bottom:6px">
+      战法二装备百家战法即视为副将：主将全属性 = 80% 主将 + 30% ${esc(dep ? dep.name : "副将")}（等级同步，不占 COST/阵营，副将不进阶）。<br/>
+      预设效果：<b style="color:var(--gold2)">${esc(srcTxt)}</b>${sk.dataQuality==="preset"?" · 数值为模拟预设，非官方数据":""}（本阵容修改只影响当前阵容，战法库可改默认）
+    </div>
+    <div class="bj-params">${rows}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:6px">
+      <button type="button" class="btn sm" data-bjreset="${i}">恢复跟随战法库默认</button>
+    </div>
+  </div>`;
+}
 function renderEditorSlot(s, i){
   const h = s.heroId ? S.heroMap[s.heroId] : null;
+  const bjHero = isBaijiaHero(h);
   if(h && s.troop && !(h.troopOptions||[]).some(o=>o.advanced && o.name===s.troop)){
     s.troop = ""; s.troopTraits = [];
   }
-  if(h && Number(s.advance||0) > heroStar(h)) s.advance = heroStar(h);
+  if(h && bjHero) s.advance = 0;
+  else if(h && Number(s.advance||0) > heroStar(h)) s.advance = heroStar(h);
+  if(!isBaijiaSkill(s.skills && s.skills[1])) delete s.tacticPresets;
   const adv = h ? (h.troopAvailableList||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join(" ") : "";
   const tinfo = h ? slotTraitInfo(h, s) : {adv:false, picked:[], options:[], exclusive:[]};
   s.troopTraits = tinfo.picked;
@@ -2836,14 +2960,16 @@ function renderEditorSlot(s, i){
     ${h ? `
     <div class="heroline" style="margin-bottom:10px">
       <img class="thumb" src="${h.imgSmall}" loading="lazy" onerror="this.style.opacity=.2"/>
-      <div><div class="hname">${esc(h.name)} <span class="tag gold">${heroStar(h)}星将 · C${h.cost}</span></div>
+      <div><div class="hname">${esc(h.name)} <span class="tag gold">${bjHero ? `百家将 · C${h.cost}` : `${heroStar(h)}星将 · C${h.cost}`}</span></div>
         <div class="hmeta">${slotMetaText(h, s)}</div></div>
     </div>
     <div class="grid2">
       <div class="field"><label>等级（40~50）</label><select data-ef="level" data-i="${i}">${editorLevelOptions(s.level)}</select></div>
-      <div class="field"><label>进阶星级（0~${heroStar(h)}★）</label><select data-ef="advance" data-i="${i}">
+      <div class="field"><label>进阶星级</label>${bjHero
+        ? `<select disabled title="百家将不可进阶，固定 0 阶"><option>0★（百家将不可进阶）</option></select>`
+        : `<select data-ef="advance" data-i="${i}">
         ${[0,1,2,3,4,5].filter(a=>a<=heroStar(h)).map(a=>`<option value="${a}" ${Number(s.advance||0)===a?"selected":""}>${starLabel(a)}</option>`).join("")}
-      </select></div>
+      </select>`}</div>
       <div class="troop-row" style="grid-column:1/-1">
         <div class="field"><label>兵种（仅本将可转）</label><select data-ef="troop" data-i="${i}">
           ${troopSelectOptions(h, s.troop)}
@@ -2857,8 +2983,9 @@ function renderEditorSlot(s, i){
       <div class="muted" data-thint="${i}" style="grid-column:1/-1;font-size:11px">${tr&&tr.configured?`已配置宝物属性：${esc(tr.label||tr.name)}（${esc(treasureAttrText(tr))}）`:""}</div>
       <div class="field"><label>战法一</label>
         ${skillPickerHtml(s.skills[0], {scope:"editor", i, idx:0})}</div>
-      <div class="field"><label>战法二</label>
+      <div class="field"><label>战法二（可装备百家战法·副将）</label>
         ${skillPickerHtml(s.skills[1], {scope:"editor", i, idx:1})}</div>
+      ${renderBaijiaBox(s, h, i)}
     </div>
     <div class="attr-bar">
       <span>可分配属性点：<b>${attrUsed(s)} / ${attrPointLimit(s,h)}</b>
@@ -3011,6 +3138,34 @@ function bindOneSlot(el){
       if(e.key==="Enter" || e.key===" "){ e.preventDefault(); applyAttrStep(i, k, delta); }
     });
     b.addEventListener("pointerleave", ()=>{ if(attrHoldStop===stop){ stop(); attrHoldStop=null; } });
+  });
+  el.querySelectorAll("[data-bjparam]").forEach(inp=>{
+    inp.addEventListener("change", ()=>{
+      const slot = S.editingTeam.slots[i], sk = baijiaSkillOf(slot);
+      if(!sk) return;
+      const schema = presetSchema(sk.id);
+      const p = schema.find(x=>x.key===inp.dataset.bjparam);
+      let v = Number(inp.value);
+      if(!Number.isFinite(v)) return;
+      if(p){ v = Math.max(Number(p.min), Math.min(Number(p.max), v)); }
+      const cur = presetEffective(slot, sk.id).values;
+      const vals = Object.assign({}, cur); vals[inp.dataset.bjparam] = v;
+      slot.tacticPresets = slot.tacticPresets || {};
+      slot.tacticPresets[String(sk.id)] = vals;
+      inp.value = String(v);
+      const em = inp.parentElement && inp.parentElement.querySelector("em");
+      if(em) em.textContent = fmtPresetVal(p || {pct:false}, v);
+      const box = el.querySelector(`[data-bjbox="${i}"]`);
+      const lab = box && box.querySelector(".muted b");
+      if(lab) lab.textContent = "本阵容自定义";
+      refreshAllEditorAttrs();
+    });
+  });
+  const bjRst = el.querySelector("[data-bjreset]");
+  if(bjRst) bjRst.addEventListener("click", ()=>{
+    const slot = S.editingTeam.slots[i];
+    delete slot.tacticPresets;
+    rerender();
   });
   const rst = el.querySelector("[data-attr-reset]");
   if(rst) rst.addEventListener("click", ()=>{ s.alloc = {atk:0,def:0,int:0,spd:0}; rerender(); });
@@ -3181,15 +3336,23 @@ function impEntryToSlots(entry){
     const h = S.heroMap[s.heroId];
     if(!h) return slot;
     slot.heroId = h.id;
+    if(isBaijiaHero(h)) slot.advance = 0;
     const best = impBestGrowth(h);
     slot.alloc = {atk:0,def:0,int:0,spd:0};
     slot.alloc[best] = attrPointLimit(slot, h);
     const tname = s.troop || h.troop || "";
     slot.troop = troopNames.includes(tname) ? tname : (h.troop || "");
     slot.troopTraits = (s.troopTraits||[]).filter(t=>traitPool.includes(t));
-    const sk = (s.skills||[]).filter(id=>id && S.skillMap[id] && S.skillMap[id].equippable!==false);
-    slot.skills = [sk[0]||null, sk[1]||null];
+    const skAll = (s.skills||[]).filter(id=>id && S.skillMap[id] && S.skillMap[id].equippable!==false);
+    const bjSk = skAll.find(id=>isBaijiaSkill(id)) || null;
+    const skNormal = skAll.filter(id=>!isBaijiaSkill(id));
+    slot.skills = [skNormal[0]||null, bjSk || skNormal[1] || null];
     const hints = [];
+    if(isBaijiaHero(h)) hints.push("百家将：固定 0 进阶");
+    if(bjSk){
+      const bjS = S.skillMap[bjSk], bjOwner = bjS && S.heroMap[Number(bjS.ownerHeroId)];
+      hints.push(`副将：${bjS?bjS.name:"#"+bjSk}${bjOwner?"·"+bjOwner.name:""}（预设效果）`);
+    }
     const cat = s.treasureId ? S.catalogMap[s.treasureId] : null;
     if(s.treasureId){
       const inst = impFindTreasureInst(s.treasureId, s.treasureFeature);
@@ -3248,7 +3411,7 @@ function impApplyDefaults(){
       const h = s.heroId ? S.heroMap[s.heroId] : null;
       if(!h) continue;
       s.level = IMP.level;
-      s.advance = IMP.advance;
+      s.advance = isBaijiaHero(h) ? 0 : IMP.advance;
       const best = impBestGrowth(h);
       s.alloc = {atk:0,def:0,int:0,spd:0};
       s.alloc[best] = attrPointLimit(s, h);
@@ -3578,6 +3741,7 @@ function renderSkills(){
     return `<div class="srow" data-sid="${s.id}">
       <div class="top"><img class="sk-ico" src="${s.icon||"images/skill_icon_active.png"}" onerror="this.style.opacity=.2"/>
         <span class="nm">${esc(s.name)}</span>
+        ${s.isBaijia?`<span class="tag gold">百家·副将</span>`:""}
         <span class="tag gold">${s.quality||"-"}</span><span class="tag">${s.type||"-"}</span>
         <span class="tag">发动率 ${esc(s.probability)}</span>
         <span class="tag">目标 ${esc(s.targetType)}</span>
@@ -3593,14 +3757,14 @@ function renderSkills(){
 function showSkill(id, isHero){
   const s = (isHero ? S.heroSkillMap[id] : S.skillMap[id]) || S.heroSkillMap[id] || S.skillMap[id];
   if(!s) return;
-  const heroMethod = !!s.heroes || s.equippable===false;
+  const heroMethod = !s.isBaijia && (!!s.heroes || s.equippable===false);
   document.getElementById("detailTitle").textContent = s.name;
   document.getElementById("detailBody").onclick = null;
   document.getElementById("detailBody").innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
       <img class="sk-detail-ico" src="${s.icon||"images/skill_icon_active.png"}" onerror="this.style.opacity=.2"/>
       <div><b style="font-size:15px">${esc(s.name)}</b>
-        <div class="muted" style="font-size:11.5px;margin-top:3px">${heroMethod?"武将自带主战法（不可配置到阵容战法槽）":"拆解 / 可装配战法"}</div></div>
+        <div class="muted" style="font-size:11.5px;margin-top:3px">${s.isBaijia?"百家战法 · 仅可装配于第二战法槽（视为副将）":(heroMethod?"武将自带主战法（不可配置到阵容战法槽）":"拆解 / 可装配战法")}</div></div>
     </div>
     <div class="kv" style="margin-bottom:14px">
       <div><span class="k">类型</span> <span class="v">${s.type||"-"}</span></div>
@@ -3623,10 +3787,71 @@ function showSkill(id, isHero){
     <div style="display:grid;gap:10px">
       <div class="card" style="padding:10px 12px"><div class="muted" style="font-size:11px;margin-bottom:5px">1 级效果（初始）</div>
         <div style="font-size:12.5px;line-height:1.8">${esc(s.descLevel1||"-")}</div></div>
-      <div class="card" style="padding:10px 12px"><div class="muted" style="font-size:11px;margin-bottom:5px">10 级效果（满级）</div>
+      <div class="card" style="padding:10px 12px"><div class="muted" style="font-size:11px;margin-bottom:5px">10 级效果（满级预设）</div>
         <div style="font-size:12.5px;line-height:1.8">${esc(s.descLevel10||"-")}</div></div>
-    </div>`;
+    </div>
+    ${(s.isBaijia && s.preset) ? renderSkillPresetEditor(s) : ""}`;
+  bindSkillPresetEditor(s, isHero);
   document.getElementById("detailModal").classList.remove("hidden");
+}
+function renderSkillPresetEditor(s){
+  const schema = (s.preset && s.preset.params) || [];
+  const lib = loadPresetLib()[String(s.id)];
+  const vals = {};
+  schema.forEach(p=>{ vals[p.key] = (lib && p.key in lib) ? Number(lib[p.key]) : p.def; });
+  const rows = schema.map(p=>{
+    const step = p.pct ? (p.step || 0.05) : (p.step || 1);
+    return `<label class="bj-param"><span>${esc(p.label)}</span>
+      <input type="number" data-libparam="${esc(p.key)}" value="${Number(vals[p.key])}"
+        min="${p.min}" max="${p.max}" step="${step}"/>
+      <em>${esc(fmtPresetVal(p, vals[p.key]))}</em></label>`;
+  }).join("");
+  return `<div class="card" style="padding:10px 12px;margin-top:10px" id="libPresetBox">
+    <div class="muted" style="font-size:11px;margin-bottom:6px">预设效果（默认满配预设，非官方数值）· 当前：<b style="color:var(--gold2)" id="libPresetStatus">${lib?"已自定义（本机）":"基础默认"}</b></div>
+    <div class="bj-params">${rows}</div>
+    <div class="muted" style="font-size:11px;margin-top:7px;line-height:1.6">修改后保存为「战法库默认」，配置阵容时自动带入（仅保存在本机浏览器）；单个阵容内仍可再单独覆盖。</div>
+    <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:7px;flex-wrap:wrap">
+      <button type="button" class="btn sm" data-libreset="${s.id}">恢复基础默认</button>
+      <button type="button" class="btn sm primary" data-libsave="${s.id}">保存为战法库默认</button>
+    </div>
+  </div>`;
+}
+function bindSkillPresetEditor(s, isHero){
+  const body = document.getElementById("detailBody");
+  if(!body) return;
+  body.querySelectorAll("[data-libparam]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const schema = (s.preset && s.preset.params) || [];
+      const p = schema.find(x=>x.key===inp.dataset.libparam);
+      const em = inp.parentElement && inp.parentElement.querySelector("em");
+      if(em && p && Number.isFinite(Number(inp.value))) em.textContent = fmtPresetVal(p, Number(inp.value));
+    });
+  });
+  const sv = body.querySelector("[data-libsave]");
+  if(sv) sv.addEventListener("click", ()=>{
+    const schema = (s.preset && s.preset.params) || [];
+    const defs = presetDefaults(s.id), vals = {};
+    body.querySelectorAll("[data-libparam]").forEach(inp=>{
+      const p = schema.find(x=>x.key===inp.dataset.libparam);
+      let v = Number(inp.value);
+      if(!Number.isFinite(v)) v = defs[inp.dataset.libparam];
+      if(p) v = Math.max(Number(p.min), Math.min(Number(p.max), v));
+      vals[inp.dataset.libparam] = v;
+    });
+    const diff = {};
+    Object.keys(vals).forEach(k=>{ if(Math.abs(Number(vals[k]) - Number(defs[k])) > 1e-9) diff[k] = vals[k]; });
+    const lib = loadPresetLib();
+    if(Object.keys(diff).length) lib[String(s.id)] = diff; else delete lib[String(s.id)];
+    savePresetLib(lib);
+    toast("已保存战法库默认预设（仅本机生效）");
+    showSkill(s.id, isHero);
+  });
+  const rst = body.querySelector("[data-libreset]");
+  if(rst) rst.addEventListener("click", ()=>{
+    const lib = loadPresetLib(); delete lib[String(s.id)]; savePresetLib(lib);
+    toast("已恢复基础默认预设");
+    showSkill(s.id, isHero);
+  });
 }
 
 /* ---------- 宝物库 ---------- */
