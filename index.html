@@ -859,7 +859,7 @@
     .rec-acts .btn{flex:1 1 auto;text-align:center}
   }
 </style>
-  <script src="pyodide-boot.js?v=20261228d"></script>
+  <script src="pyodide-boot.js?v=20261228e"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -913,6 +913,22 @@
             <span class="muted mono" id="costB"></span></div>
           <div class="pt-preview" id="slotsB"></div>
         </div>
+      </div>
+
+      <div class="card simbar" id="battleIdBar" style="margin-top:12px">
+        <div class="field" style="flex:1 1 280px;min-width:200px">
+          <label>直连游戏阵容 ID</label>
+          <input type="text" id="btLineupId" placeholder="粘贴游戏阵容 ID，如 ubwzrt1vrmtff0l9c1Qb"/>
+        </div>
+        <div class="field" style="width:130px">
+          <label>上阵位置</label>
+          <select id="btLineupSide">
+            <option value="A">我方阵容</option>
+            <option value="B">敌方阵容</option>
+          </select>
+        </div>
+        <button class="btn primary" id="btLineupGo">获取并上阵</button>
+        <span class="muted" id="btLineupMsg" style="font-size:12px"></span>
       </div>
 
       <div class="card simbar">
@@ -1643,23 +1659,118 @@ function renderTeamLoaders(){
     else if(saved.length) selectTeam(side, "t"+saved[side==="A"?0:Math.min(1,saved.length-1)].id, true);
   });
 }
-function selectTeam(side, v, silent){
+async function selectTeam(side, v, silent){
   const sel = document.getElementById("loadTeam"+side);
-  let t = null;
+  let t = null, rec = null;
   if(v && v.startsWith("t")) t = S.teams.find(x=>x.id===Number(v.slice(1)));
-  else if(v && v.startsWith("r")) t = (REC.items||[]).find(x=>x.id===Number(v.slice(1)));
+  else if(v && v.startsWith("r")) rec = (REC.items||[]).find(x=>String(x.id)===v.slice(1));
   else if(v && v.startsWith("p")) t = S.templates[Number(v.slice(1))];
+  if(rec){
+    let target = recFindTeam(rec), wasImported = !!target;
+    if(!target){
+      try{
+        target = await recEnsureTeam(rec);
+      }catch(e){
+        toast("引入推荐阵容失败：" + ((e && e.message) || "请稍后重试"));
+        if(sel) sel.value = side==="A" ? S.selTeamA : S.selTeamB;
+        return;
+      }
+    }
+    if(!target){ toast("推荐阵容数据异常，无法引入"); return; }
+    t = target; v = "t" + target.id;
+    if(side==="A") S.selTeamA = v; else S.selTeamB = v;
+    renderTeamLoaders();
+    if(side==="A") S.selTeamA = v; else S.selTeamB = v;
+    if(!silent) toast(wasImported ? `已选择阵容库中的「${rec.name}」`
+      : `已自动引入「${rec.name}」到阵容库并选为${side==="A"?"我方":"敌方"}`);
+  }
   if(!t) return;
-  if(side==="A") S.selTeamA = v; else S.selTeamB = v;
+  if(!rec && (side==="A" ? S.selTeamA : S.selTeamB) !== v){
+    if(side==="A") S.selTeamA = v; else S.selTeamB = v;
+  }
+  if(sel && ![...sel.options].some(o=>o.value===v)) renderTeamLoaders();
   if(sel) sel.value = v;
   const lv = t.commandLevel || 10;
   S.teamCommandLevel[side] = lv;
   applyTeam(side, t.slots);
   renderTeam(side);
-  if(!silent) toast(`已选择「${t.name}」为${side==="A"?"我方":"敌方"}`);
+  if(!silent && !rec) toast(`已选择「${t.name}」为${side==="A"?"我方":"敌方"}`);
 }
 document.querySelectorAll("[data-loadside]").forEach(sel=>{
   sel.addEventListener("change", ()=>{ if(sel.value) selectTeam(sel.dataset.loadside, sel.value); });
+});
+
+/* ---------- 对战：直接粘贴游戏阵容 ID（50 级满红导入/复用阵容库） ---------- */
+function battleLineupMsg(text, isErr){
+  const el = document.getElementById("btLineupMsg");
+  if(!el) return;
+  el.textContent = text || "";
+  el.style.color = isErr ? "var(--red)" : "";
+}
+function teamByGameLineupId(gid){
+  const tag = "游戏阵容ID：" + gid;
+  const teams = S.teams || [];
+  return teams.find(t=>String(t.note||"").includes(tag))
+    || teams.find(t=>t.name === `游戏阵容 · ${gid}`)
+    || null;
+}
+async function battleImportLineupId(){
+  const inp = document.getElementById("btLineupId");
+  const sideSel = document.getElementById("btLineupSide");
+  const btn = document.getElementById("btLineupGo");
+  const gid = ((inp && inp.value) || "").trim();
+  const side = (sideSel && sideSel.value) || "A";
+  if(!gid){ battleLineupMsg("请先粘贴游戏阵容 ID", true); toast("请先粘贴游戏阵容 ID"); return; }
+  if(btn && btn.disabled) return;
+  const existed = teamByGameLineupId(gid);
+  if(existed){
+    await selectTeam(side, "t" + existed.id, true);
+    battleLineupMsg(`已引用阵容库中的「${existed.name}」并设为${side==="A"?"我方":"敌方"}`);
+    toast(`已引用阵容库中的「${existed.name}」`);
+    return;
+  }
+  if(btn){ btn.disabled = true; btn.textContent = "获取中…"; }
+  battleLineupMsg("正在通过接口获取游戏阵容…");
+  try{
+    const maps = await impMaps();
+    const data = await impLoadInfos([gid]);
+    if(data.error_code) throw new Error(data.error_message || "阵容接口返回错误");
+    const infos = (data.data && data.data.battle_user_infos) || [];
+    const entry = infos.length ? impDecodeEntry(infos[0], maps) : null;
+    if(!entry || !(entry.slots||[]).some(s=>s.heroId)) throw new Error("未解析到该阵容 ID（可能已失效或不是阵容 ID）");
+    // 固定按 50 级 / 满红（各武将星级上限）生成槽位，不修改用户已保存的导入默认设置
+    const keepLv = IMP.level, keepAdv = IMP.advance;
+    IMP.level = 50; IMP.advance = 5;
+    let slots;
+    try{ slots = impEntryToSlots(entry); }
+    finally{ IMP.level = keepLv; IMP.advance = keepAdv; }
+    slots.forEach(s=>{
+      const h = s.heroId ? S.heroMap[s.heroId] : null;
+      if(h) s.advance = Math.min(5, heroStar(h));
+    });
+    await impEnsureTreasures([{entry, slots}]);
+    const clean = slots.map(({_hint, ...rest})=>rest);
+    const title = entry.name || `游戏阵容 · ${gid}`;
+    const created = await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({name:title, note:`游戏阵容ID：${gid}`, commandLevel:10, slots:clean})});
+    S.teams = await api("/api/teams");
+    renderTeams();
+    const team = (created && created.id && S.teams.find(t=>t.id===created.id)) || teamByGameLineupId(gid);
+    if(!team) throw new Error("阵容保存后未找到记录");
+    await selectTeam(side, "t" + team.id, true);
+    battleLineupMsg(`已按 50 级满红导入「${title}」并设为${side==="A"?"我方":"敌方"}，可直接开始对战`);
+    toast(`已按 50 级满红导入并设为${side==="A"?"我方":"敌方"}`);
+  }catch(e){
+    const msg = (e && e.message) || "请稍后重试";
+    battleLineupMsg("获取失败：" + msg, true);
+    toast("获取阵容失败：" + msg);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = "获取并上阵"; }
+  }
+}
+document.getElementById("btLineupGo").addEventListener("click", battleImportLineupId);
+document.getElementById("btLineupId").addEventListener("keydown", e=>{
+  if(e.key === "Enter"){ e.preventDefault(); battleImportLineupId(); }
 });
 
 /* ---------- 对战页渲染 ---------- */
@@ -2850,9 +2961,9 @@ function bindOneSlot(el){
     const ev = inp.tagName==="SELECT" ? "change" : "input";
     inp.addEventListener(ev, ()=>{
       if(f==="level" || f==="advance"){
+        const h0 = S.heroMap[s.heroId], lim = h0 ? attrPointLimit(s,h0) : 0;
         if(f==="level") s.level = Math.max(1,Math.min(50,Number(inp.value)||40));
         else s.advance = Math.max(0,Math.min(heroStar(h0),Number(inp.value)||0));
-        const h0 = S.heroMap[s.heroId], lim = h0 ? attrPointLimit(s,h0) : 0;
         if(attrUsed(s) > lim){
           const ratio = lim / attrUsed(s), a = attrAlloc(s);
           ["atk","def","int","spd"].forEach(k=>a[k] = Math.floor((Number(a[k])||0)*ratio));
@@ -2925,7 +3036,7 @@ async function saveEditingTeam(){
   if(new Set(names).size !== names.length) throw new Error("阵容内武将不能重复");
   const cost = t.slots.reduce((n,s)=>n+(s.heroId?Number(S.heroMap[s.heroId]?.cost||0):0),0);
   if(cost > MAX_COST + 1e-9) throw new Error(`阵容总 COST 不能超过 ${MAX_COST}（当前 ${fmt(cost,1)}）`);
-  const payload = {id:t.id, name:(t.name||"").trim()||"未命名阵容", note:"",
+  const payload = {id:t.id, name:(t.name||"").trim()||"未命名阵容", note:t.note||"",
                    commandLevel:t.commandLevel||10, slots:t.slots};
   const r = await api("/api/teams", {method:t.id?"PUT":"POST",
     headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
@@ -3234,8 +3345,9 @@ function impInit(){
     const label = btn.textContent;
     btn.textContent = "装载中…";
     try{
+      const gid = it.entry.id || "";
       await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({name:title, note:"", commandLevel:10, slots:clean})});
+        body:JSON.stringify({name:title, note:gid ? `游戏阵容ID：${gid}` : "", commandLevel:10, slots:clean})});
       await loadTeams();
       it.entry._committed = true;
       btn.textContent = "已装载";
@@ -3963,14 +4075,14 @@ function recRender(){
         <span class="rec-stats">★ 收藏 <b>${Number(r.favCount||0)}</b> 人 · 引用 <b>${Number(r.refCount||0)}</b> 人</span>
         <span class="rec-acts">
           <button class="btn sm${r.faved?" fav-on":""}" data-rec-fav="${r.id}">${r.faved?"★ 已收藏":"☆ 收藏"}</button>
-          <button class="btn sm" data-rec-ref="${r.id}" ${r.refed?"disabled":""}>${r.refed?"已引用到阵容库":"引用到阵容库"}</button>
+          <button class="btn sm" data-rec-ref="${r.id}">引用到阵容库</button>
         </span>
       </div>
     </div>`;
   }).join("");
 }
 function recApplyCounts(id, d){
-  const it = REC.items.find(x=>x.id===Number(id));
+  const it = REC.items.find(x=>String(x.id)===String(id));
   if(!it || !d) return;
   if(typeof d.favCount === "number") it.favCount = d.favCount;
   if(typeof d.refCount === "number") it.refCount = d.refCount;
@@ -3978,6 +4090,43 @@ function recApplyCounts(id, d){
   if(typeof d.refed === "boolean") it.refed = d.refed;
   it.score = Number(it.favCount||0) + Number(it.refCount||0);
   recSort();
+}
+function recTeamTag(id){ return `引用自推荐阵容 #${id}`; }
+function recFindTeam(it){
+  if(!it) return null;
+  const tag = recTeamTag(it.id);
+  const teams = S.teams || [];
+  return teams.find(t=>String(t.note||"").includes(tag))
+    || teams.find(t=>String(t.note||"").startsWith("引用自推荐阵容") && t.name===it.name)
+    || null;
+}
+function recTeamName(it){
+  let nm = it.name || "推荐阵容";
+  const exists = n => (S.teams||[]).some(t=>t.name===n);
+  if(exists(nm)){
+    const base = nm + "（推荐）";
+    nm = base;
+    let k = 2;
+    while(exists(nm)) nm = base + (k++);
+  }
+  return nm;
+}
+function recCleanSlots(it){
+  return (it.slots||[]).map(s=>{ const c = JSON.parse(JSON.stringify(s)); delete c._hint; return c; });
+}
+async function recEnsureTeam(it){
+  const found = recFindTeam(it);
+  if(found) return found;
+  const created = await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({name:recTeamName(it), note:`${recTeamTag(it.id)} · ${it.author||"匿名玩家"}`,
+      commandLevel:it.commandLevel||10, slots:recCleanSlots(it)})});
+  S.teams = await api("/api/teams");
+  renderTeams();
+  try{
+    const d = await recRequest("ref", {id:Number(it.id)}, 8000);
+    recApplyCounts(it.id, d);
+  }catch(_){}
+  return (created && created.id && S.teams.find(t=>t.id===created.id)) || recFindTeam(it);
 }
 async function recToggleFav(id, btn){
   if(btn) btn.disabled = true;
@@ -3992,17 +4141,14 @@ async function recToggleFav(id, btn){
   }
 }
 async function recCite(id, btn){
-  const it = REC.items.find(x=>x.id===Number(id));
+  const it = REC.items.find(x=>String(x.id)===String(id));
   if(!it) return;
-  if(!confirm(`确定把「${it.name}」引用到你的阵容库？`)) return;
   const old = btn ? btn.textContent : "";
   if(btn){ btn.disabled = true; btn.textContent = "引用中…"; }
   try{
-    const clean = (it.slots||[]).map(s=>{ const c = JSON.parse(JSON.stringify(s)); delete c._hint; return c; });
-    let nm = it.name || "推荐阵容";
-    if((S.teams||[]).some(t=>t.name===nm)) nm += "（推荐）";
     await api("/api/teams", {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({name:nm, note:`引用自推荐阵容 · ${it.author||"匿名玩家"}`, commandLevel:it.commandLevel||10, slots:clean})});
+      body: JSON.stringify({name:recTeamName(it), note:`${recTeamTag(it.id)} · ${it.author||"匿名玩家"}`,
+        commandLevel:it.commandLevel||10, slots:recCleanSlots(it)})});
     await loadTeams();
     try{
       const d = await recRequest("ref", {id:Number(id)}, 8000);
@@ -4014,7 +4160,8 @@ async function recCite(id, btn){
     toast(`已引用「${it.name}」到阵容库`);
   }catch(e){
     toast("引用失败：" + ((e && e.message) || "请稍后重试"));
-    if(btn){ btn.disabled = false; btn.textContent = old; }
+  }finally{
+    if(btn && btn.isConnected){ btn.disabled = false; btn.textContent = old; }
   }
 }
 function recPubPreview(){
