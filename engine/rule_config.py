@@ -115,7 +115,7 @@ for _g in SCHEMA:
 ON_VALUES = [
     "prep", "roundStart", "actionStart", "activate", "afterTactic", "afterNormal",
     "roundEnd", "attemptTactic", "beforeDamaged", "dealtDamage", "damaged",
-    "enemyDamaged", "appliedDot", "hpThreshold",
+    "enemyDamaged", "appliedDot", "hpThreshold", "attrUp", "attrDown",
 ]
 
 _OVERRIDE_RE = re.compile(
