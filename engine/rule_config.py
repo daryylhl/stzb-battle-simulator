@@ -116,6 +116,7 @@ ON_VALUES = [
     "prep", "roundStart", "actionStart", "activate", "afterTactic", "afterNormal",
     "roundEnd", "attemptTactic", "beforeDamaged", "dealtDamage", "damaged",
     "enemyDamaged", "appliedDot", "hpThreshold", "attrUp", "attrDown",
+    "beforeNegative", "actionEnd",
 ]
 
 _OVERRIDE_RE = re.compile(
