@@ -34,6 +34,109 @@
     }
   })();
 
+  /* ---------------- 可配置规则（L1 全局常量 / L2 战法覆盖） ----------------
+     后台「战斗规则」页签把配置写入 /local-api/rules，前端/桥接层注入到
+     window.STZB_RULES（稀疏覆盖，点分路径）与 window.STZB_TACTIC_OVERRIDES
+     （{战法ID: {字段路径: 值}}）。未配置时与 DEFAULT_RULES 完全一致。 */
+  const DEFAULT_RULES = {
+    battle: { maxRounds: 8, moraleBase: 100, moraleK: 0.006 },
+    dmg: {
+      physTroopK: 373, physTroopBase: 7700,
+      stratTroopK: 178, stratTroopBase: 6459,
+      mainK: 300, mainBase: 3500,
+      physRandomMin: 0.30, physRandomSteps: 10, physRandomStep: 0.01,
+      shakeAttrCoef: 0.4,
+      stratAttrCoef: 0.5, stratDotAttrCoef: 0.25,
+      dotTroopDiv: 3, intelThreshold: 50,
+      rateRoundBias: 0.1
+    },
+    tacticLevel: { max: 10, minRatio: 0.5 },
+    trigger: { hpThresholds: [0.9, 0.8, 0.7, 0.6], togetherShareRatio: 0.15 }
+  };
+  function cloneJson(o) { return JSON.parse(JSON.stringify(o)); }
+  const RULES = cloneJson(DEFAULT_RULES);
+  function setPathForce(obj, path, value) {
+    const parts = String(path || '').replace(/\[(\d+)\]/g, '.$1').split('.').filter(s => s !== '');
+    if (!parts.length) return;
+    let cur = obj;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const k = parts[i];
+      if (Array.isArray(cur)) {
+        if (!/^\d+$/.test(k) || Number(k) >= cur.length) return;
+      }
+      if (cur[k] == null || typeof cur[k] !== 'object') {
+        cur[k] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+      }
+      cur = cur[k];
+    }
+    const last = parts[parts.length - 1];
+    if (Array.isArray(cur) && (!/^\d+$/.test(last) || Number(last) >= cur.length)) return;
+    cur[last] = value;
+  }
+  function syncRules(raw) {
+    const fresh = cloneJson(DEFAULT_RULES);
+    for (const k of Object.keys(raw || {})) {
+      const v = raw[k];
+      if (v === undefined) continue;
+      setPathForce(fresh, k, (v !== null && typeof v === 'object') ? cloneJson(v) : v);
+    }
+    for (const g of Object.keys(RULES)) {
+      const dst = RULES[g], src = fresh[g];
+      for (const k of Object.keys(dst)) delete dst[k];
+      Object.assign(dst, src);
+    }
+  }
+  function moraleMultOf(m) {
+    return 1 + (toNum(m, RULES.battle.moraleBase) - RULES.battle.moraleBase) * RULES.battle.moraleK;
+  }
+  /* L2 战法覆盖：快照原始阶段数据，按 {路径: 值} 覆盖，恢复默认时还原 */
+  const BASE_TACTIC = {};
+  (function snapshotTactics() {
+    for (const t of (DATA.tactics || [])) BASE_TACTIC[String(t.id)] = JSON.stringify(t);
+  })();
+  const OVERRIDE_PATH_RE = /^(probability\.(min|max)|prepare|phases\.\d+\.(on|chance|duration|threshold|window\.(minRound|maxRound))|phases\.\d+\.effects\.\d+\.[A-Za-z_][A-Za-z0-9_]*)$/;
+  let _ovApplied = [];
+  function syncTactics(ovRaw) {
+    const ov = (ovRaw && typeof ovRaw === 'object') ? ovRaw : {};
+    const keys = Object.keys(ov);
+    const touched = new Set(_ovApplied.concat(keys));
+    if (!touched.size) return;
+    const indexById = {};
+    (DATA.tactics || []).forEach((t, i) => { indexById[String(t.id)] = i; });
+    for (const id of touched) {
+      const idx = indexById[id];
+      if (idx === undefined) continue;
+      const baseStr = BASE_TACTIC[id];
+      if (!baseStr) continue;
+      const patch = ov[id];
+      if (!patch || typeof patch !== 'object' || !Object.keys(patch).length) {
+        DATA.tactics[idx] = JSON.parse(baseStr);
+        continue;
+      }
+      const clone = JSON.parse(baseStr);
+      for (const path of Object.keys(patch)) {
+        if (!OVERRIDE_PATH_RE.test(path)) continue;
+        const v = patch[path];
+        if (v !== null && typeof v !== 'number' && typeof v !== 'string') continue;
+        setPathForce(clone, path, v);
+      }
+      DATA.tactics[idx] = clone;
+    }
+    _ovApplied = keys;
+  }
+  let _cfgSig = null;
+  function syncConfig(force) {
+    const rawRules = (root && root.STZB_RULES) || {};
+    const rawOv = (root && root.STZB_TACTIC_OVERRIDES) || {};
+    let sig;
+    try { sig = JSON.stringify(rawRules) + '|' + JSON.stringify(rawOv); } catch (e) { sig = ''; }
+    if (!force && sig === _cfgSig) return;
+    _cfgSig = sig;
+    syncRules(rawRules);
+    syncTactics(rawOv);
+  }
+  syncConfig(true);
+
   const POS_KEYS = ['front', 'mid', 'rear'];
   const POS_NAMES = { front: '前锋', mid: '中军', rear: '大营' };
   const POS_ALIAS = { 前锋: 0, 中军: 1, 大营: 2, front: 0, mid: 1, rear: 2, 0: 0, 1: 1, 2: 2 };
@@ -46,8 +149,6 @@
   const DOT_NAMES = { panic: '恐慌', burn: '燃烧', poison: '妖术', shake: '动摇', extra: '策略反噬' };
   const DOT_COND_TEXT = { normal: '发动或受到普通攻击', damaged: '每次受到伤害', statDebuff: '被施加属性下降效果' };
   const KIND_NAMES = { normal: '普通攻击', active: '主动战法', chase: '追击战法', command: '指挥战法', passive: '被动战法', dot: '持续伤害', counter: '反击', split: '分兵' };
-  // 马良「同心」：受到伤害的武将，其同心状态下友军为其分摊的比例（其余同心友军各分摊该比例）
-  const TOGETHER_SHARE_RATIO = 0.15;
 
   const TROOP_TABLE = [
     [0, 0.05], [500, 0.37], [1000, 0.65], [2000, 1.10], [3500, 1.50],
@@ -110,21 +211,12 @@
        主要伤害 = 300×兵力/(3500+兵力) × 伤害率 × 最大(10%, 1+Σ增减伤) × 目标谋略影响
        目标谋略' = 目标谋略×(1−Σ无视谋略)；影响 = 谋略'≥50 ? 1−[75−9375/(75+谋略')]/100 : 1
      伤害率 = 基础伤害率 + 伤害率增长率×(对应属性−80)，最终按 1% 取整（八舍九入） */
-  const DMG_FORMULA = {
-    physTroopK: 373, physTroopBase: 7700,
-    stratTroopK: 178, stratTroopBase: 6459,
-    mainK: 300, mainBase: 3500,
-    physRandomMin: 0.30, physRandomSteps: 10, physRandomStep: 0.01,
-    shakeAttrCoef: 0.4,
-    stratAttrCoef: 0.5, stratDotAttrCoef: 0.25,
-    dotTroopDiv: 3,
-    intelThreshold: 50
-  };
+  const DMG_FORMULA = RULES.dmg;
   /* 伤害率按 1% 取整，规则「八舍九入」：小数部分不足 0.9% 舍去，达到 0.9% 进 1% */
   function roundRate1(rate) {
     const r = Number(rate);
     if (!Number.isFinite(r) || r <= 0) return 0;
-    return Math.floor(r * 100 + 0.1 + 1e-9) / 100;
+    return Math.floor(r * 100 + RULES.dmg.rateRoundBias + 1e-9) / 100;
   }
   function findHero(key) {
     if (key === undefined || key === null) return null;
@@ -166,16 +258,18 @@
   /* 战法等级复刻：源数据同时给了 1 级和满级两套数值。
    * 实测 642 个战法的两级描述，比例固定为 1 级 50% → 满级 100%；
    * 只有带「受XX影响」的数值和百分比会缩放，固定属性点数（如三军夺帅 +10 攻击）不随等级变化。 */
-  const TACTIC_LV_MAX = 10;
   const LEVEL_SCALED_FIELDS = ['rate', 'heal', 'chance', 'extraTargetChance'];
+  function tacticLevelMax() { return Math.max(1, Math.floor(RULES.tacticLevel.max)); }
   function tacticLevelRatio(lv) {
-    const n = toNum(lv, TACTIC_LV_MAX);
-    return clamp((n - 1) / (TACTIC_LV_MAX - 1), 0, 1);
+    const mx = tacticLevelMax();
+    const n = toNum(lv, mx);
+    return clamp((n - 1) / Math.max(1e-9, mx - 1), 0, 1);
   }
   function tacticAtLevel(t, lv) {
     const r = tacticLevelRatio(lv);
     if (r >= 1) return t;
-    const num = 0.5 + 0.5 * r;
+    const minRatio = clamp(RULES.tacticLevel.minRatio, 0, 1);
+    const num = minRatio + (1 - minRatio) * r;
     const cache = t._byLevel || (t._byLevel = {});
     const rounded = Math.round(r * 1000);
     if (cache[rounded]) return cache[rounded];
@@ -246,9 +340,10 @@
   class Battle {
     constructor(config) {
       this.config = config || {};
+      syncConfig();
       this.seed = this.config.seed == null ? (Date.now() >>> 0) : (this.config.seed >>> 0);
       this.rng = mulberry32(this.seed);
-      this.maxRounds = this.config.maxRounds || 8;
+      this.maxRounds = this.config.maxRounds || RULES.battle.maxRounds;
       this.terrain = this.config.terrain || this.config.mode || 'field';
       this.round = 0;
       this.actionSeq = 0;
@@ -274,7 +369,7 @@
         if (!cfg || !Array.isArray(cfg.heroes)) throw new Error((side === 'A' ? '攻方' : '守方') + '阵容为空');
         const team = {
           side, name: cfg.name || (side === 'A' ? '攻方' : '守方'),
-          morale: cfg.morale == null ? 100 : toNum(cfg.morale, 100),
+          morale: cfg.morale == null ? RULES.battle.moraleBase : toNum(cfg.morale, RULES.battle.moraleBase),
           facilities: cfg.facilities || [], heroes: [],
           faction: null, factionCount: 0, factionPct: 0,
           system: null, systemCount: 0, systemPct: 0,
@@ -350,7 +445,7 @@
         const base = ov ? applyTacticPreset(baseRaw, ov) : baseRaw;
         if (tactics.some(x => x.tactic.id === base.id)) return;
         const level = lv != null ? lv : lvMap[base.id];
-        tactics.push({ tactic: tacticAtLevel(base, level), source, lvl: Math.round(toNum(level, TACTIC_LV_MAX)) });
+        tactics.push({ tactic: tacticAtLevel(base, level), source, lvl: Math.round(toNum(level, tacticLevelMax())) });
       };
       addTactic(hero.tacticId, 'main', hc.mainTacticLevel);
       (hc.tacticIds || []).slice(0, 2).forEach((id, i) => addTactic(id, 'slot' + (i + 1)));
@@ -424,8 +519,8 @@
           const sys = systemName(u.system);
           this.entry('unit', `（${u.posName}）${this.unitName(u)}${u.level}级，兵力${u.initialTroops}｜${fac}·${sys}｜攻击${u.coreStats.attack} 防御${u.coreStats.def} 谋略${u.coreStats.ruse} 速度${u.coreStats.speed} 距离${u.baseDistance}`, { side, uid: u.uid });
         }
-        const moraleMult = 1 + (team.morale - 100) * 0.006;
-        if (team.morale !== 100) {
+        const moraleMult = moraleMultOf(team.morale);
+        if (team.morale !== RULES.battle.moraleBase) {
           this.entry('morale', `${team.name}士气为${team.morale}，战法发动率与效果生效几率${moraleMult >= 1 ? '增幅' : '衰减'}为${pct(Math.abs(moraleMult - 1))}（变为原几率的${pct(moraleMult)}）`, { side, moraleInfo: { morale: team.morale, mult: moraleMult } });
         }
         for (const u of order) {
@@ -1353,7 +1448,7 @@
         if (out) Object.assign(out, { morale: u.morale, moraleMult: 0, afterMorale: 0, bonus: 0, items: [], final: 0, zeroMorale: true });
         return 0;
       }
-      const moraleMult = 1 + (u.morale - 100) * 0.006;
+      const moraleMult = moraleMultOf(u.morale);
       const afterMorale = clamp(base * moraleMult, 0, 1);
       if (out) Object.assign(out, { morale: u.morale, moraleMult, afterMorale, bonus: 0, items: [] });
       let bonus = 0;
@@ -1385,7 +1480,7 @@
         m.charges -= 1;
         if (m.charges <= 0) m.duration = 0;
       }
-      const final = clamp(base * (1 + (u.morale - 100) * 0.006) + bonus, 0, 1);
+      const final = clamp(base * moraleMultOf(u.morale) + bonus, 0, 1);
       if (out) Object.assign(out, { bonus, final });
       return final;
     }
@@ -1395,7 +1490,7 @@
         if (out) Object.assign(out, { base, morale: u.morale, moraleMult: 0, final: 0, zeroMorale: true });
         return 0;
       }
-      const moraleMult = 1 + (u.morale - 100) * 0.006;
+      const moraleMult = moraleMultOf(u.morale);
       const final = clamp(base * moraleMult, 0, 1);
       if (out) Object.assign(out, { base, morale: u.morale, moraleMult, final });
       return final;
@@ -1586,7 +1681,7 @@
       for (const trig of this.triggers.filter(x => x.on === 'hpThreshold' && x.unit === u)) {
         const key = trig.tactic.tactic.id;
         u.hpTriggered[key] = u.hpTriggered[key] || {};
-        const thresholds = trig.phase.threshold != null ? [toNum(trig.phase.threshold, 0)] : [0.9, 0.8, 0.7, 0.6];
+        const thresholds = trig.phase.threshold != null ? [toNum(trig.phase.threshold, 0)] : (Array.isArray(RULES.trigger.hpThresholds) ? RULES.trigger.hpThresholds : [0.9, 0.8, 0.7, 0.6]);
         for (const th of thresholds) {
           if (ratio <= th && !u.hpTriggered[key][th] && this.inWindow(trig.phase)) {
             u.hpTriggered[key][th] = true;
@@ -2292,7 +2387,7 @@
       if (this.over || amount <= 0) return;
       const allies = this.livingTeam(target.side).filter(a => a !== target && this.hasState(a, 'together'));
       if (!allies.length) return;
-      const share = Math.max(1, Math.floor(amount * TOGETHER_SHARE_RATIO));
+      const share = Math.max(1, Math.floor(amount * RULES.trigger.togetherShareRatio));
       for (const a of allies) {
         if (this.over) break;
         if (!this.isAlive(a)) continue;
@@ -2478,7 +2573,7 @@
         troopName: u.troopName, troopDef: u.troopDef ? u.troopDef.name : null,
         traitNames: u.traitNames, treasureName: u.treasure ? u.treasure.name : null, treasure: u.treasureInfo || null,
         tactics: u.tactics.map(t => ({ id: t.tactic.id, name: t.tactic.name, kind: t.tactic.kind, source: t.source, quality: t.tactic.quality,
-          level: t.lvl != null ? t.lvl : TACTIC_LV_MAX,
+          level: t.lvl != null ? t.lvl : tacticLevelMax(),
           probability: t.tactic.probability ? Number(t.tactic.probability.max.toFixed(4)) : null })),
         initialTroops: u.initialTroops, troops: u.troops, wounded: u.wounded, dead: u.dead,
         lost: u.initialTroops - u.troops, stats: u.statsCount, tacticStats: u.tacticStats,
@@ -2521,5 +2616,9 @@
 
   STZB.Battle = Battle;
   STZB.invalidateTacticLevels = invalidateTacticLevels;
-  STZB.engine = { troopMultiplier, roundHalf, roundRate1, DMG_FORMULA, mulberry32, findHero, findTactic, findTreasure, findTroop, findTrait, systemName, POS_NAMES, POS_KEYS, STAT_NAMES, tacticAtLevel, TACTIC_LV_MAX, fourthAppliedAffixes: Object.keys(FOURTH_APPLIED) };
+  STZB.syncConfig = syncConfig;
+  STZB.DEFAULT_RULES = cloneJson(DEFAULT_RULES);
+  STZB.getRules = () => cloneJson(RULES);
+  STZB.engine = { troopMultiplier, roundHalf, roundRate1, DMG_FORMULA, RULES, mulberry32, findHero, findTactic, findTreasure, findTroop, findTrait, systemName, POS_NAMES, POS_KEYS, STAT_NAMES, tacticAtLevel, fourthAppliedAffixes: Object.keys(FOURTH_APPLIED) };
+  Object.defineProperty(STZB.engine, 'TACTIC_LV_MAX', { get() { return tacticLevelMax(); }, enumerable: true });
 })(typeof window !== 'undefined' ? window : globalThis);

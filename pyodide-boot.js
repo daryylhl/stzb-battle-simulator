@@ -1,6 +1,6 @@
 /* 率土之滨对战模拟器 · GitHub Pages 静态版引导（Pyodide 浏览器内运行 Python + SQLite） */
 (function(){
-  const BUNDLE_REV = "20261228i";
+  const BUNDLE_REV = "20261229a";
   // iOS 26 WebKit 兼容：CPython 通过 /iPad|iPhone|iPod/.test(navigator.platform)
   // 判断是否跳过 iOS 上有缺陷的 wasm-gc trampoline；新版本 iOS 上该值可能变为
   // MacIntel 导致误判并卡死在 loadPyodide，强制回退为 iPhone 走 JS trampoline。
@@ -28,6 +28,30 @@
 
   let readyResolve, readyReject;
   window.__stzbReady = new Promise((res, rej) => { readyResolve = res; readyReject = rej; });
+
+  // 后台可配置的战斗规则（L1 全局规则 + L2 战法覆盖）：优先读服务端接口，
+  // 静态托管（GitHub Pages）回退到随包发布的 engine_rules.json 快照。
+  async function loadEngineConfig(){
+    let data = null;
+    try{
+      const r = await window.fetch("/local-api/rules", {cache: "no-store"});
+      if(r && r.ok){
+        const ct = (r.headers && r.headers.get("content-type")) || "";
+        if(ct.indexOf("json") >= 0) data = await r.json();
+      }
+    }catch(_){}
+    if(!data || data.ok === false || !data.rules){
+      try{
+        const r = await window.fetch("engine_rules.json?r=" + BUNDLE_REV, {cache: "no-store"});
+        if(r && r.ok) data = await r.json();
+      }catch(_){}
+    }
+    if(data && data.rules){
+      window.STZB_RULES = data.rules || {};
+      window.STZB_TACTIC_OVERRIDES = data.overrides || {};
+      window.STZB_RULES_REV = data.rev || 0;
+    }
+  }
 
   const PY_EXTRACT = `
 import io, os, sys, zipfile
@@ -186,6 +210,7 @@ def __stzb_dispatch(method, path, body_text):
 
   (async function(){
     try {
+      await loadEngineConfig();
       const py = await loadPyodideRuntime();
       msg("正在下载战斗目录与 SQLite 数据库…");
       const buf = await window.fetch("engine_bundle.dat?r=" + BUNDLE_REV);

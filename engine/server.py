@@ -232,16 +232,36 @@ def _treasure_coverage():
             "byOp": rep["byOp"]}
 
 
+def _engine_overrides_count():
+    try:
+        import rule_config
+        return len(rule_config.public_payload().get("overrides") or {})
+    except Exception:
+        return 0
+
+
+def _engine_rules():
+    """后台可配置的引擎规则（缺失时返回空，使用引擎默认值）。"""
+    try:
+        import rule_config
+        return rule_config.effective_rules()
+    except Exception:
+        return {}
+
+
 def _refcore_rules():
     """参考引擎规则说明（供 /api/battle/rules 与 /api/rules 兼容读取）。"""
+    er = _engine_rules()
+    max_round = int(er.get("battle.maxRounds", 8))
     return {
         "revision": refcore_bridge.REVISION,
         "core": "reference",
-        "overrides": {},
-        "rules": {"maxRound": 8, "moraleBase": MORALE_BASE,
+        "overrides": _engine_overrides_count(),
+        "rules": {"maxRound": max_round, "moraleBase": MORALE_BASE,
                   "facilities": refcore_bridge.DEFAULT_FACILITIES},
-        "timeline": "准备回合（系数/状态/设施）→ 正式回合 1~8 → 结果判定",
-        "result": "以大营兵力为 0 判胜负；8 回合双方大营均未破判平",
+        "engineConfig": er,
+        "timeline": "准备回合（系数/状态/设施）→ 正式回合 1~%d → 结果判定" % max_round,
+        "result": "以大营兵力为 0 判胜负；%d 回合双方大营均未破判平" % max_round,
         "stats": "战损交换比 = 敌方总损失兵力 / 我方总损失兵力；前3/前4回合胜概率 = 对应回合内结束且我方胜的占比",
         "skillModel": "数据驱动 phase/effect 解释器（19 种效果类型、32 种触发事件）",
         "effectEngine": {"mode": "refcore", "data": refcore_bridge.refcore_meta()},
@@ -319,7 +339,7 @@ class Handler(BaseHTTPRequestHandler):
                              "schemaVersion": db_sqlite.get_meta("schema_version", db_sqlite.SCHEMA_VERSION),
                              "dataVersion": db_sqlite.data_version(),
                              "catalogHash": db_sqlite.get_meta("catalog_hash")},
-                "constants": {"maxRound": 8, "moraleBase": MORALE_BASE,
+                "constants": {"maxRound": int(_engine_rules().get("battle.maxRounds", 8)), "moraleBase": MORALE_BASE,
                               "costCap": float(store.RULES.get("costCap", 10.0))},
                 "excludedHeroIds": sorted(db.excludedHeroIds),
                 "effectEngine": {"mode": "refcore", "data": refcore_bridge.refcore_meta()},

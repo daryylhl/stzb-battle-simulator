@@ -67,19 +67,43 @@ def _run_in_pyodide(config):
     return json.loads(str(runner(json.dumps(config, ensure_ascii=False))))
 
 
+def _rule_config_module():
+    """后台可配置规则模块（缺失时按默认规则运行）。"""
+    try:
+        import rule_config
+        return rule_config
+    except Exception:
+        return None
+
+
+def _configured_rules():
+    """返回 (rules_sparse, overrides)，供 node / 自身逻辑读取。"""
+    mod = _rule_config_module()
+    if mod is None:
+        return {}, {}
+    try:
+        return mod.engine_payload()
+    except Exception:
+        return {}, {}
+
+
 def _run_in_node(config):
     """本地 CPython 回归测试通道；不参与浏览器运行。"""
+    rules, overrides = _configured_rules()
     code = (
         "const fs=require('fs'),vm=require('vm');"
         "const s={console:{log:function(){},warn:function(){}},Math,Date,JSON,Object,Array,Set,Map,Number,String,Boolean,RegExp,"
         "Error,TypeError,isNaN,parseFloat,parseInt,Uint32Array,Float64Array,Int32Array,"
         "ArrayBuffer,Promise,setTimeout,clearTimeout};"
         "s.window=s;s.globalThis=s;s.self=s;vm.createContext(s);"
+        "s.STZB_RULES=%s;s.STZB_TACTIC_OVERRIDES=%s;"
         "vm.runInContext(fs.readFileSync(%s,'utf8'),s);"
         "vm.runInContext(fs.readFileSync(%s,'utf8'),s);"
         "const cfg=JSON.parse(process.argv[1]);"
         "process.stdout.write(JSON.stringify(new s.STZB.Battle(cfg).run()));"
     ) % (
+        json.dumps(rules, ensure_ascii=False),
+        json.dumps(overrides, ensure_ascii=False),
         json.dumps(os.path.join(REFCORE_DIR, "data.js")),
         json.dumps(os.path.join(REFCORE_DIR, "engine.js")),
     )
@@ -295,7 +319,6 @@ def slots_to_config(team_a, team_b, seed=None, morale_a=100, morale_b=100,
                      "heroes": [slot_to_hero(s, skill_level) for s in team_a]},
         "defender": {"name": "守方", "morale": morale_b, "facilities": fac,
                      "heroes": [slot_to_hero(s, skill_level) for s in team_b]},
-        "maxRounds": 8,
         "terrain": terrain or "field",
     }
     if seed is not None:
