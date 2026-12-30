@@ -136,7 +136,7 @@ class OfficialTextRenderer:
     def bind(self, units):
         """uid -> 官方阵位 1..6；slot -> 官方武将引用；name -> slot"""
         ctx = {"uid_slot": {}, "slot_hero": {}, "name_slot": {}, "uid_name": {}, "uid_side": {},
-               "tactic_owner": {}}
+               "tactic_owner": {}, "hero_names": []}
         for u in units or []:
             uid = u.get("uid")
             side = u.get("side")
@@ -144,6 +144,8 @@ class OfficialTextRenderer:
             table = SLOT_A if side == "A" else SLOT_B
             slot = table.get(pos)
             name = u.get("name") or ""
+            if name:
+                ctx["hero_names"].append(name)
             ctx["uid_side"][uid] = side
             ctx["uid_name"][uid] = name
             if slot:
@@ -221,6 +223,29 @@ class OfficialTextRenderer:
             return v
         return v
 
+    # ---------------- 文本美化（只改文案呈现，不改数值） ----------------
+    def _pretty(self, text, ctx):
+        """官方战报展示规范化：武将名统一用【】包裹（保留官方原句式，如
+        「【荀彧】【举贤决机】的效果使【曹纯】损失了796兵力(9204)」）。"""
+        if not text:
+            return text
+        names = [n for n in set(ctx.get("hero_names") or []) if n]
+        if names:
+            parts = re.split(r"(【[^】]*】|『[^』]*』)", text)
+            order = sorted(names, key=len, reverse=True)
+            for i in range(0, len(parts), 2):
+                seg = parts[i]
+                if not seg:
+                    continue
+                for nm in order:
+                    if nm in seg:
+                        seg = seg.replace(nm, "【" + nm + "】")
+                parts[i] = seg
+            text = "".join(parts)
+            # 引擎内部用『名』标识角色，官方一律写作【名】
+            text = re.sub(r"『([^』]+)』", lambda m: "【" + m.group(1) + "】" if m.group(1) in names else m.group(0), text)
+        return text
+
     def decode(self, seg, ctx):
         parts = seg.split(",")
         code = parts[0] or ""
@@ -246,6 +271,7 @@ class OfficialTextRenderer:
         text = SUFFIX.sub("", text)
         text = re.sub(r"\(\s*\)", "", text)
         text = re.sub(r"\s{2,}", " ", text).strip()
+        text = self._pretty(text, ctx)
         return {"aid": aid, "known": True, "text": text,
                 "float": row[1] if len(row) > 1 else "",
                 "anim": row[2] if len(row) > 2 else ""}
@@ -296,6 +322,15 @@ class OfficialTextRenderer:
         return {"officialAid": None, "officialSeg": "", "officialText": "",
                 "officialFloat": "", "officialAnim": "",
                 "officialHidden": True, "officialFallback": False, "officialSrc": "hidden"}
+
+    def _custom(self, text, ctx):
+        """官方客户端本地文本行（如属性变化「【曹纯】的攻击属性降低了78.6(232.9)」，
+        这类句子不在 ActionDescDict 模板里）：只做武将名【】包裹与半角括号。"""
+        t = self._pretty(text, ctx)
+        t = t.replace("（", "(").replace("）", ")")
+        return {"officialAid": None, "officialSeg": "", "officialText": t,
+                "officialFloat": "", "officialAnim": "",
+                "officialHidden": False, "officialFallback": False, "officialSrc": "official"}
 
     def _compile(self, ev, ctx):
         t = str(ev.get("text") or "")
@@ -394,10 +429,28 @@ class OfficialTextRenderer:
             if "损失了" not in t:
                 return None
         if kind == "trigger":
+            # 官方几率行：「【目标】来自【施法者】的【战法】当前生效几率为40%」
+            m = re.match(r"^.*?[『【]?([^』】]+?)[』】]?来自[『【]?([^』】]+?)[』】]?的【([^】]+)】当前生效几率为([\d.]+)%$", t)
+            if m:
+                tgt = self._slot_uid(tgt_uid, ctx) or self._slot_name(m.group(1), ctx)
+                src = slot_self or self._slot_name(m.group(2), ctx)
+                return self.render(592, {1: tgt, 2: src, 3: self.tactic_ref(m.group(3)), 4: m.group(4)}, ctx)
+            # 官方执行行：「【目标】执行来自【施法者】的【战法】效果！」
+            m = re.match(r"^.*?[『【]?([^』】]+?)[』】]?执行来自[『【]?([^』】]+?)[』】]?的【([^】]+)】效果！?$", t)
+            if m:
+                tgt = self._slot_uid(tgt_uid, ctx) or self._slot_name(m.group(1), ctx)
+                src = slot_self or self._slot_name(m.group(2), ctx)
+                return self.render(301, {1: tgt, 2: src, 3: self.tactic_ref(m.group(3))}, ctx)
             m = re.match(r"^.*?[『【]?([^』】]+?)[』】]?的【([^】]+)】生效几率为([\d.]+)%$", t)
             if m:
                 s = slot_self or self._slot_name(m.group(1), ctx)
                 return self.render(592, {1: s, 2: s, 3: self.tactic_ref(m.group(2)), 4: m.group(3)}, ctx)
+            # 判定失败：「XX的【战法】对YY没有生效」
+            m = re.match(r"^.*?[『【]?([^』】]+?)[』】]?的【([^】]+)】对[『【]?([^』】]+?)[』】]?没有生效", t)
+            if m:
+                s = slot_self or self._slot_name(m.group(1), ctx)
+                tgt = self._slot_name(m.group(3), ctx) or self._slot_any(ev, m.group(3), ctx, "targetUid")
+                return self.render(295, {1: s, 2: self.tactic_ref(m.group(2)), 3: tgt}, ctx)
             m = re.match(r"^.*?兵力首次低于[\d.]+%，【([^】]+)】触发$", t)
             if m:
                 return self.render(277, {1: slot_self, 2: self.tactic_ref(m.group(1))}, ctx)
@@ -429,6 +482,17 @@ class OfficialTextRenderer:
             return self.render(120, {1: slot_self}, ctx)
         if kind == "split" and "分兵" in t and "损失" not in t:
             return self.render(114, {1: slot_self}, ctx)
+
+        # ---------- 伤害增减幅汇总（官方 624/625/626） ----------
+        if kind == "dmgmod":
+            m = re.match(r"^.*?[『【]?([^』】]+?)[』】]?该次造成伤害(?:共计(提高|降低)([\d.]+)%|(大幅降低))$", t)
+            if m:
+                actor = slot_self or self._slot_name(m.group(1), ctx)
+                if m.group(4):
+                    return self.render(626, {1: actor}, ctx)
+                aid = 624 if m.group(2) == "提高" else 625
+                return self.render(aid, {1: actor, 2: m.group(3)}, ctx)
+            return None
 
         # ---------- 伤害（普通攻击 / 战法 / 追击 / 反击 / dot） ----------
         m = re.match(r"^.*?使.*?损失了(\d+)兵力（(\d+)）", t)
@@ -476,6 +540,14 @@ class OfficialTextRenderer:
         # ---------- 治疗 / 休整 / 急救 ----------
         if "恢复无效" in t or ("围困状态" in t and "无法恢复兵力" in t):
             return self._hidden()
+        # 官方句式：「【施法者】【战法】的急救效果使【目标】恢复了N兵力(M)」（休整走 64，用「为」）
+        m = re.match(r"^[『【]?([^』】]+?)[』】]?(?:【([^】]+)】)?的(急救|休整)效果(?:使|为)[『【]?([^』】]+?)[』】]?恢复了(\d+)兵力（(\d+)）$", t)
+        if m and kind == "heal":
+            src = self._slot_name(m.group(1), ctx) or slot_src
+            target = self._slot_name(m.group(4), ctx) or slot_self
+            aid = 63 if m.group(3) == "急救" else 64
+            return self.render(aid, {1: src, 2: self.tactic_ref(m.group(2) or ""), 3: target,
+                                     4: m.group(5), 5: m.group(6)}, ctx)
         m = re.match(r"^.*?使.*?恢复(\d+)兵力（(\d+)）(?:【([^】]+)】)?$", t)
         if m and kind == "heal":
             amount = str(ev.get("amount", m.group(1)))
@@ -637,7 +709,7 @@ class OfficialTextRenderer:
         m = re.match(r"^.*?未发动【([^】]+)】$", t)
         if m:
             return self.render(593, {1: slot_self, 2: self.tactic_ref(m.group(1))}, ctx)
-        m = re.match(r"^.*?开始准备【([^】]+)】，将于\d+回合发动$", t)
+        m = re.match(r"^.*?开始准备【([^】]+)】，将于第?\d+回合发动$", t)
         if m:
             return self.render(25, {1: slot_self, 2: self.tactic_ref(m.group(1))}, ctx)
         m = re.match(r"^.*?准备好的【([^】]+)】发动！$", t)
@@ -696,6 +768,15 @@ class OfficialTextRenderer:
                 val = val[:-2]
             actor = self._actor_slot(m.group(5), ctx) if m.group(5) else ""
             return self.render(aid, {1: actor, 2: self.tactic_ref(m.group(5) or ""), 3: slot_self, 4: val}, ctx)
+        # 属性刷新（官方 30）：「【曹纯】的攻击属性降低效果被刷新了」
+        m = re.match(r"^.*?[『【]?([^』】]+?)[』】]?的(攻击|防御|谋略|速度|攻城)属性(提高|降低)效果被刷新了$", t)
+        if m:
+            tgt = slot_self or self._slot_name(m.group(1), ctx)
+            return self.render(30, {1: tgt, 2: m.group(2) + "属性" + m.group(3)}, ctx)
+        # 官方属性变化行（客户端本地文本）：「【曹纯】的攻击属性降低了78.6(232.9)」
+        m = re.match(r"^[『【]?[^』】]+?[』】]?的(攻击|防御|谋略|速度|攻城)属性(提高|降低)了?[\d.]+%?（-?[\d.]+）$", t)
+        if m:
+            return self._custom(t, ctx)
         # 属性提高/降低 N（source，可能带 % 与第N层）
         m = re.match(r"^.*?的?(攻击|防御|谋略|速度|攻城)(提高|降低)([\d.]+)(%?)（([^，）]+)", t)
         if m:

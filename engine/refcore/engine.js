@@ -175,7 +175,11 @@
   }
   function roundHalf(x) { return Math.floor(x + 0.5); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-  function pct(v) { return (Math.round(v * 1000) / 10).toFixed(1) + '%'; }
+  /* 官方百分比显示不带多余的 .0（如「40%」「100%」「42.4%」） */
+  function pct(v) {
+    const x = Math.round(v * 1000) / 10;
+    return (Number.isInteger(x) ? String(x) : x.toFixed(1)) + '%';
+  }
   function signPct(v) { return (v >= 0 ? '+' : '') + pct(v); }
   function toNum(v, d) { const n = Number(v); return Number.isFinite(n) ? n : (d === undefined ? 0 : d); }
   function shuffleSelf(arr, rng) {
@@ -1038,7 +1042,8 @@
           if (bk.startsWith('pct|')) pctSum += val; else flatSum += val;
         }
         let v = u.coreStats[k] + (u.permFlat[k] || 0) + (u.permPct[k] || 0) * u.coreStats[k] + flatSum + pctSum * u.coreStats[k];
-        st[k] = roundHalf(v);
+        /* 属性下限为 0，不会出现负属性 */
+        st[k] = Math.max(0, roundHalf(v));
       }
       u.stats = st;
       u.distance = Math.max(0, u.baseDistance + this.sumRangeMods(u));
@@ -1070,6 +1075,14 @@
       if (!u || u.dead) return null;
       const val = toNum(opt.value, 0);
       if (!val) return null;
+      /* 同类属性效果重复施加：官方先输出「【目标】的攻击属性降低效果被刷新了」，再进行本次结算 */
+      if (!flags.silent) {
+        const dup = u.statMods.find(m => m.stat === opt.stat && (m.mode || 'flat') === (opt.mode || 'flat') &&
+          (m.value >= 0) === (val >= 0) && m.duration !== 0 && !m.stackable &&
+          ((opt.tacticId != null && m.tacticId === opt.tacticId) ||
+            (opt.tacticId == null && opt.sourceName && m.sourceName === opt.sourceName)));
+        if (dup) this.entry('buff', `${this.unitName(u)}的${STAT_NAMES[opt.stat]}属性${val >= 0 ? '提高' : '降低'}效果被刷新了`, { side: u.side, uid: u.uid });
+      }
       const beforeApply = () => {
         this.fireAttrChange(u, val, opt);
         return !u.dead;
@@ -1106,9 +1119,12 @@
       u.statMods.push(mod);
       this.recalcStats(u);
       if (!flags.silent) {
+        const total = u.stats ? u.stats[opt.stat] : undefined;
+        const statLabel = STAT_NAMES[opt.stat] + '属性';
         const amt = mod.mode === 'pct' ? pct(Math.abs(val)) : roundHalf(Math.abs(val));
-        const txt = `${this.unitName(u)}的${STAT_NAMES[opt.stat]}${val >= 0 ? '提高' : '降低'}${amt}${opt.sourceName ? '（' + opt.sourceName + '）' : ''}`;
-        this.entry('buff', txt, { side: u.side, uid: u.uid });
+        const tail = total != null ? '（' + total + '）' : '';
+        const txt = `${this.unitName(u)}的${statLabel}${val >= 0 ? '提高了' : '降低了'}${amt}${tail}`;
+        this.entry('buff', txt, { side: u.side, uid: u.uid, sourceName: opt.sourceName || '', stat: opt.stat, value: val });
       }
       if (val < 0) this.triggerCondDots(u, 'statDebuff');
       return mod;
@@ -2510,12 +2526,27 @@
       let repeat = Math.max(1, Math.floor(toNum(phase.repeat, 1)));
       let independentProb = !!phase.independentProb;
       if (dmgTiers > 0) { repeat = dmgTiers; independentProb = true; }
+      const subject = () => eventTarget || ctx.actionUnit || ctx.caster || trig.unit;
       const logChance = () => {
         const base = this.phaseChanceBase(trig.unit, phase, trig);
         const probInfo = { unit: trig.unit.hero.name, tactic: trig.tactic.tactic.name, kind: '指挥/被动生效', base };
         const chance = this.chanceWithMorale(trig.unit, base, probInfo);
-        if (phase.chance !== 1) this.entry('trigger', `${this.unitName(trig.unit)}的${this.tacticName(trig.tactic.tactic)}生效几率为${pct(chance)}`, { side: trig.unit.side, uid: trig.unit.uid, fail: false, probInfo });
+        if (phase.chance !== 1) {
+          const subj = subject();
+          this.entry('trigger', `${this.unitName(subj)}来自${this.unitName(trig.unit)}的${this.tacticName(trig.tactic.tactic)}当前生效几率为${pct(chance)}`, { side: trig.unit.side, uid: trig.unit.uid, targetUid: subj.uid, fail: false, probInfo });
+        }
         return { chance, probInfo };
+      };
+      /* 判定通过：官方输出「【目标】执行来自【施法者】的【战法】效果！」 */
+      const logExec = () => {
+        const subj = subject();
+        this.entry('trigger', `${this.unitName(subj)}执行来自${this.unitName(trig.unit)}的${this.tacticName(trig.tactic.tactic)}效果！`, { side: trig.unit.side, uid: trig.unit.uid, targetUid: subj.uid });
+      };
+      /* 判定失败：官方格式「XX的【战法】对YY没有生效」 */
+      const failTarget = eventTarget || ctx.actionUnit || ctx.caster || null;
+      const logFail = () => {
+        if (!failTarget) return;
+        this.entry('trigger', `${this.unitName(trig.unit)}的${this.tacticName(trig.tactic.tactic)}对${this.unitName(failTarget)}没有生效`, { side: trig.unit.side, uid: trig.unit.uid, targetUid: failTarget.uid, fail: true });
       };
       const bumpRamp = () => {
         if (phase.chanceRamp) trig._rampCount = toNum(trig._rampCount, 0) + 1;
@@ -2525,8 +2556,9 @@
           if (this.over) return;
           if (phase.chance != null) {
             const { chance } = logChance();
-            if (!this.roll(chance)) continue;
+            if (!this.roll(chance)) { logFail(); continue; }
             bumpRamp();
+            logExec();
           }
           runPhase(true);
         }
@@ -2535,8 +2567,9 @@
       let chancePassed = false;
       if (phase.chance != null && !phase.independent) {
         const { chance } = logChance();
-        if (!this.roll(chance)) return;
+        if (!this.roll(chance)) { logFail(); return; }
         bumpRamp();
+        logExec();
         chancePassed = true;
       }
       for (let r = 0; r < repeat; r++) {
@@ -2894,7 +2927,11 @@
       if (phase.chance != null && !phase.independent && !pCtx.chancePassed) {
         // 指挥/被动等按阶段判定的几率，同样要吃「发动率提高/降低」加成
         const ch = this.activationChance(u, phase.chance, tacticEntry);
-        if (!this.roll(ch)) return false;
+        if (!this.roll(ch)) {
+          const ft = pCtx.eventTarget || (pCtx.phaseTargets || [])[0] || null;
+          if (ft) this.entry('trigger', `${this.unitName(u)}的${this.tacticName(tactic)}对${this.unitName(ft)}没有生效`, { side: u.side, uid: u.uid, targetUid: ft.uid, fail: true });
+          return false;
+        }
       }
       const phaseEffects = phase.effects || [];
       let chosen = phaseEffects;
@@ -3776,6 +3813,15 @@
         if (absorbed > 0) this.entry('shield', `${this.unitName(target)}的护盾吸收${absorbed}兵力伤害`, { side: target.side, uid: target.uid });
       }
       const amount = evaded ? 0 : Math.floor(damage);
+      /* 最终造成伤害前，单独输出本次伤害的增减幅汇总行（官方 624/625/626） */
+      if (!evaded && calc.raw > 0) {
+        if (calc.modFloor) {
+          this.entry('dmgmod', `${this.unitName(source)}该次造成伤害大幅降低`, { side: source.side, uid: source.uid, sourceUid: source.uid });
+        } else if (Math.abs(calc.modSum) >= 0.0005) {
+          const modPct = pct(Math.abs(calc.modSum));
+          this.entry('dmgmod', `${this.unitName(source)}该次造成伤害共计${calc.modSum > 0 ? '提高' : '降低'}${modPct}`, { side: source.side, uid: source.uid, sourceUid: source.uid, modSum: calc.modSum });
+        }
+      }
       const detail = Object.assign({}, calc, {
         type: opts.kind || 'active',
         raw: calc.raw, absorbed, final: amount, evaded,
@@ -3948,10 +3994,6 @@
         this.entry('heal', `${this.unitName(target)}处于围困状态，无法恢复兵力`, { side: target.side, uid: target.uid });
         return 0;
       }
-      if (target.wounded <= 0) {
-        if (!opts.silent) this.entry('heal', `${this.unitName(target)}没有伤兵，恢复无效`, { side: target.side, uid: target.uid });
-        return 0;
-      }
       let boost = 0;
       const healItems = [];
       for (const m of target.mods) if (m.side === 'healReceive' && (m.duration !== 0)) {
@@ -3966,6 +4008,18 @@
         boost += m.value;
         if (m.value) healItems.push({ owner: source.hero.name, source: m.sourceName || '恢复效果', value: m.value });
       }
+      /* 官方句式：「【施法者】【战法】的急救效果使【目标】恢复了N兵力(M)」（休整用「为」，急救用「使」） */
+      const healType = (opts.mode === 'hot' || opts.mode === 'rest') ? '休整' : '急救';
+      const srcUnit = source && source !== target ? source : target;
+      const logHeal = (amt) => {
+        if (opts.silent) return;
+        const txt = `${this.unitName(srcUnit)}${opts.sourceName ? '【' + opts.sourceName + '】' : ''}的${healType}效果使${this.unitName(target)}恢复了${amt}兵力（${target.troops}）`;
+        this.entry('heal', txt, {
+          side: target.side, uid: target.uid, sourceUid: source ? source.uid : null, amount: amt, remaining: target.troops,
+          healInfo: { amount: amt, remaining: target.troops, boost, items: healItems }
+        });
+      };
+      if (target.wounded <= 0) { logHeal(0); return 0; }
       let amount;
       if (opts.mode === 'leech') {
         amount = Math.floor((opts.rate != null ? opts.rate : 1) * (opts.amount != null ? opts.amount : rateOrAmount));
@@ -3974,10 +4028,7 @@
         amount = Math.floor(target.troops * 300 / (target.troops + 3500) * rate * (1 + boost));
       }
       amount = Math.max(0, Math.min(amount, target.wounded, target.maxTroops - target.troops));
-      if (!amount) {
-        if (!opts.silent) this.entry('heal', `${this.unitName(target)}恢复0兵力（无可用伤兵）`, { side: target.side, uid: target.uid });
-        return 0;
-      }
+      if (!amount) { logHeal(0); return 0; }
       target.troops += amount;
       target.wounded -= amount;
       if (source) source.statsCount.healed += amount;
@@ -3986,10 +4037,7 @@
         const owner = opts.tacticOwnerUid ? (this.byUid[opts.tacticOwnerUid] || source || target) : (source || target);
         this.creditTactic(owner, opts.tacticId, 'heal', amount);
       }
-      this.entry('heal', `${this.unitName(source && source !== target ? source : target)}使${this.unitName(target)}恢复${amount}兵力（${target.troops}）${opts.sourceName ? '【' + opts.sourceName + '】' : ''}`, {
-        side: target.side, uid: target.uid, sourceUid: source ? source.uid : null, amount, remaining: target.troops,
-        healInfo: { amount, remaining: target.troops, boost, items: healItems }
-      });
+      logHeal(amount);
       this.fireHealReceived(target, source, amount, opts);
       return amount;
     }

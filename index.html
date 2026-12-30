@@ -242,6 +242,19 @@
   .brline.modline{color:#d9c98c;font-size:12px}
   .brline.ind1{padding-left:2em;position:relative}
   .brline.ind1::before{content:"";position:absolute;left:.7em;top:0;bottom:0;border-left:1px solid rgba(210,190,130,.22)}
+  .brline.ind2{padding-left:4em;position:relative}
+  .brline.ind2::before{content:"";position:absolute;left:.7em;top:0;bottom:0;border-left:1px solid rgba(210,190,130,.22)}
+  .brline.ind2::after{content:"";position:absolute;left:2.7em;top:0;bottom:0;border-left:1px solid rgba(210,190,130,.22)}
+  /* 官方风格配色：其余白色；攻方(进攻)武将绿色、守方(防守)武将红色；损失兵力黄色 */
+  .brlog{color:#fff}
+  .brlog .brline{color:#fff}
+  .brlog .brline.hdr,.brlog .brline.phase{color:var(--gold2)}
+  .brlog .br-action .brline.act:first-child{color:#fff}
+  .brlog .br-action.next-foe .brline.act:first-child{color:#fff}
+  .br-hero.atk{color:#7bd88f;font-weight:600}
+  .br-hero.def{color:#ff7a6e;font-weight:600}
+  .br-loss{color:#f6c945;font-weight:600}
+  .br-loss .calcLink{color:#f6c945 !important;border-bottom-color:rgba(246,201,69,.75)}
   .modlink{color:var(--gold2);border-bottom:1px dashed currentColor;cursor:pointer;font-weight:700}
   .modlink:hover{color:#fff}
   .calcLink{color:#f0cf7a;border-bottom:1px dashed rgba(240,207,122,.75);cursor:pointer;font-weight:700;padding:0 1px}
@@ -869,7 +882,7 @@
     .rec-acts .btn{flex:1 1 auto;text-align:center}
   }
 </style>
-  <script src="pyodide-boot.js?v=20261230p"></script>
+  <script src="pyodide-boot.js?v=20261231b"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -2141,7 +2154,16 @@ function brDetailHtml(r, tab){
   (r.events||[]).forEach(e=>{ if(e.officialHidden) return; const k=Number(e.round)||0; (groups[k] ||= []).push(e); });
   const rounds = Object.keys(groups).map(Number).sort((a,b)=>a-b);
   const modStore = [], probStore = [], calcStore = [], moraleStore = [], healStore = [];
-  const renderBrLine = e=>{
+  const heroSide = {};
+  ["A","B"].forEach(s=>{
+    ((r.prep&&r.prep[s]&&r.prep[s].units)||[]).forEach(u=>{ if(u&&u.name) heroSide[u.name]=s; });
+    (r.rows||[]).forEach(x=>{ if(x&&x.side===s&&x.name&&!heroSide[x.name]) heroSide[x.name]=s; });
+  });
+  const colorHeroes = s=>s.replace(/[『【]([^』】]+)[』】]/g,(m,n)=>{
+    const sd=heroSide[n];
+    return sd ? `<span class="br-hero ${sd==="A"?"atk":"def"}">【${n}】</span>` : m;
+  });
+  const renderBrLine = (e, forceIndent)=>{
     if(e.cls==="phase" && e.stage==="战前准备") return "";
     if(e.officialHidden) return "";
     // 最终文本：官方模板渲染结果（officialText / officialLines）；无官方模板的保留原文
@@ -2164,17 +2186,20 @@ function brDetailHtml(r, tab){
       e.healInfo ? ` title="点击恢复兵力查看明细"` :
       e.moraleInfo ? ` title="点击士气系数查看明细"` :
       e.timing ? ` title="阶段:${esc(e.phase||"")} · 关联战法时机:${esc(e.timing)}"` : "";
-    const ind = Number(e.indent)||0;
+    const ind = forceIndent!=null ? forceIndent : (Number(e.indent)||0);
     const calcHtml = e.calcNote?`<span class="calc">${esc(e.calcNote)}</span>`:"";
     const htmlLines = texts.map((raw,i)=>{
       let txt = esc(raw);
       if(e.kind==="action" && /行动开始/.test(raw) && e.troops != null && i===0)
         txt += `（兵力${Number(e.troops).toLocaleString()}）`;
+      txt = colorHeroes(txt);
       if(modIdx!=null) txt = txt.replace(/(\d+)%/, (m,p)=>`<span class="modlink" data-mod="${modIdx}">${p}%</span>`);
       if(probIdx!=null) txt = txt.replace(/(\d+(?:\.\d+)?)%/, (m,p)=>`<span class="calcLink prob" data-prob="${probIdx}">${p}%</span>`);
       if(moraleIdx!=null) txt = txt.replace(/(\d+(?:\.\d+)?)%/, (m,p)=>`<span class="calcLink morale" data-morale="${moraleIdx}">${p}%</span>`);
       if(calcIdx!=null) txt = txt.replace(/(损失了?)(\d+)(兵力)/, (m,a,n,b)=>`${a}<span class="calcLink" data-calc="${calcIdx}">${n}</span>${b}`);
       if(healIdx!=null) txt = txt.replace(/(恢复(?:了)?)(\d+)(兵力)/, (m,a,n,b)=>`${a}<span class="calcLink heal" data-heal="${healIdx}">${n}</span>${b}`);
+      // 损失兵力数值标黄（兼容 calcLink 包裹形态）
+      txt = txt.replace(/(损失了?)((?:<span class="calcLink"[^>]*>\d+<\/span>)|(?:\d+))(兵力)/g, (m,a,n,b)=>`${a}<span class="br-loss">${n}</span>${b}`);
       return `<div class="brline ${esc(e.cls||"")}${ind?` ind${ind}`:""}"${tip}>${txt}${calcHtml}</div>`;
     });
     return htmlLines.join("");
@@ -2213,8 +2238,8 @@ function brDetailHtml(r, tab){
     // 官方 9：第{D1}回合；准备阶段官方写作「准备回合」
     const title = rn===0 ? "准备回合" : `第${rn}回合`;
     let html = `<div class="br-sep round${rn===0?"":""}">${title}</div>`;
-    let stage = -1, inAction = false, actionSide = "";
-    const closeAction = ()=>{ if(inAction){ html += `</div>`; inAction = false; } };
+    let stage = -1, inAction = false, actionSide = "", subDepth = 0;
+    const closeAction = ()=>{ if(inAction){ html += `</div>`; inAction = false; } subDepth = 0; };
     const stageLabel = k=> rn===0
       ? (k===0 ? "阵容与武将登记" : "战前加成与战法结算")
       : ROUND_STAGES[k];
@@ -2225,19 +2250,38 @@ function brDetailHtml(r, tab){
         let rank = roundStageRank(e);
         if(rank>stage){ closeAction(); stage = rank; html += `<div class="br-sep stage">${esc(stageLabel(stage))}</div>`; }
       }
-      const isStart = e.kind==="action" && /行动开始/.test(e.text||"");
-      const isEnd = e.kind==="action" && /(行动结束|无法再战)/.test(e.text||"");
+      const rawTxt = e.text || "";
+      const kind = e.kind || "";
+      const isStart = kind==="action" && /行动开始/.test(rawTxt);
+      const isEnd = kind==="action" && /(行动结束|无法再战)/.test(rawTxt);
       if(isStart){
         closeAction();
         actionSide = e.side || "";
         html += `<div class="br-action${actionSide==="B"?" next-foe":""}">`;
         inAction = true;
-        html += renderBrLine(e);
+        html += renderBrLine(e, 0);
         if(isEnd) closeAction();
         continue;
       }
-      html += renderBrLine(e);
-      if(inAction && isEnd) closeAction();
+      if(!inAction || rn===0){
+        html += renderBrLine(e, 0);
+        if(inAction && isEnd) closeAction();
+        continue;
+      }
+      if(isEnd){
+        html += renderBrLine(e, 0);
+        closeAction();
+        continue;
+      }
+      // 行动内：普通行为缩进 1 格；发动战法/普通攻击后的后续动作再缩进 1 格，直到下一次顶层动作
+      const isActOpen = (kind==="tactic"||kind==="chase") && /(发动【.+】！|再次发动|开始准备【|跳过准备回合，直接发动)/.test(rawTxt);
+      const isAtkOpen = kind==="attack" && /(发动普通攻击|再次执行普通攻击|再次发动普通攻击)/.test(rawTxt);
+      const isTopReset = (kind==="tactic"||kind==="chase") && /(当前?发动率为|未发动|无法发动|未能生效|准备中断)/.test(rawTxt);
+      let ind = 1;
+      if(isActOpen || isAtkOpen){ ind = 1; subDepth = 1; }
+      else if(isTopReset){ ind = 1; subDepth = 0; }
+      else { ind = 1 + subDepth; }
+      html += renderBrLine(e, ind);
     }
     closeAction();
     return html;

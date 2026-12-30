@@ -332,7 +332,7 @@ def _cls_of(kind):
     if kind in ("prep", "team", "unit", "tactic", "troop", "trait", "facility", "faction",
                 "systemBonus", "speed", "final", "system", "treasure"):
         return "prep"
-    if kind in ("buff", "control", "heal", "shield", "morale", "dodge"):
+    if kind in ("buff", "control", "heal", "shield", "morale", "dodge", "dmgmod"):
         return "buff"
     if kind in ("attack", "chase", "action", "order", "trigger"):
         return "act"
