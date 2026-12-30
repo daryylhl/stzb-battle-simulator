@@ -342,7 +342,7 @@ def _cls_of(kind):
 
 
 # 透传给前端「战况回放」穿透弹层的结构化明细字段
-_EVENT_EXTRA = ("detail", "detailText", "probInfo", "moraleInfo", "healInfo",
+_EVENT_EXTRA = ("detail", "detailText", "probInfo", "moraleInfo", "healInfo", "dmgModInfo",
                 "phase", "timing", "indent", "stage", "amount", "remaining", "troops", "crit", "fail")
 # 官方战报文本字段（由 official_text.compiler 附加到 engine log 的每条 entry 上）
 _OFFICIAL_EXTRA = ("officialAid", "officialSeg", "officialText", "officialFloat",

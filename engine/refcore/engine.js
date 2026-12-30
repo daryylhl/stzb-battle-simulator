@@ -2204,21 +2204,22 @@
         kind: 'normal', dmgType: 'phys', rate: 1, random: true,
         tacticName: '普通攻击', main: true, tacticId: 'normal', tacticOwnerUid: u.uid
       });
-      this.fireAfterNormal(u, target);
-      this.triggerCondDots(u, 'normal');
+      /* 规避（或目标已失效）时本次攻击无效：不触发追击、反击、分兵、散射等一切依赖命中/造成伤害的后续效果 */
       if (res.hit) {
+        this.fireAfterNormal(u, target);
+        this.triggerCondDots(u, 'normal');
         this.triggerCondDots(target, 'normal');
         this.fireChase(u, target);
-      }
-      if (res.hit && this.isAlive(target)) this.tryCounter(target, u);
-      this.triggerSplit(u, target);
-      if (u.scatterTrait && !u.scatterUsed) {
-        u.scatterUsed = true;
-        const pool = this.livingEnemies(u.side).filter(x => x !== target);
-        const extra = sample(pool, 2, this.rng);
-        for (const ex of extra) {
-          this.entry('attack', `${this.unitName(u)}【散射】波及${this.unitName(ex)}`, { side: u.side, uid: u.uid, targetUid: ex.uid });
-          this.dealDamage(u, ex, { kind: 'split', dmgType: 'phys', rate: 0.4, tacticName: '散射', noEvadeCounter: true, tacticId: 'normal', tacticOwnerUid: u.uid });
+        if (this.isAlive(target)) this.tryCounter(target, u);
+        this.triggerSplit(u, target);
+        if (u.scatterTrait && !u.scatterUsed) {
+          u.scatterUsed = true;
+          const pool = this.livingEnemies(u.side).filter(x => x !== target);
+          const extra = sample(pool, 2, this.rng);
+          for (const ex of extra) {
+            this.entry('attack', `${this.unitName(u)}【散射】波及${this.unitName(ex)}`, { side: u.side, uid: u.uid, targetUid: ex.uid });
+            this.dealDamage(u, ex, { kind: 'split', dmgType: 'phys', rate: 0.4, tacticName: '散射', noEvadeCounter: true, tacticId: 'normal', tacticOwnerUid: u.uid });
+          }
         }
       }
     }
@@ -3813,13 +3814,19 @@
         if (absorbed > 0) this.entry('shield', `${this.unitName(target)}的护盾吸收${absorbed}兵力伤害`, { side: target.side, uid: target.uid });
       }
       const amount = evaded ? 0 : Math.floor(damage);
-      /* 最终造成伤害前，单独输出本次伤害的增减幅汇总行（官方 624/625/626） */
-      if (!evaded && calc.raw > 0) {
+      /* 最终造成伤害前，单独输出本次伤害的增减幅汇总行（官方 624/625/626）。
+         同时挂 dmgModInfo 供前端点击百分比穿透查看本次伤害的增减伤来源明细。 */
+      if (!evaded && calc.raw > 0 && (calc.modFloor || Math.abs(calc.modSum) >= 0.0005)) {
+        const dmgModInfo = {
+          sourceName: source.hero.name, tacticName: opts.tacticName || '', targetName: target.hero.name,
+          mods: (calc.mods || []).map(m => ({ owner: m.owner || '', source: m.source || '', value: m.value })),
+          modSum: calc.modSum, restraintPenalty: calc.restraintPenalty || 0, modFloor: !!calc.modFloor
+        };
         if (calc.modFloor) {
-          this.entry('dmgmod', `${this.unitName(source)}该次造成伤害大幅降低`, { side: source.side, uid: source.uid, sourceUid: source.uid });
-        } else if (Math.abs(calc.modSum) >= 0.0005) {
+          this.entry('dmgmod', `${this.unitName(source)}该次造成伤害大幅降低`, { side: source.side, uid: source.uid, sourceUid: source.uid, dmgModInfo });
+        } else {
           const modPct = pct(Math.abs(calc.modSum));
-          this.entry('dmgmod', `${this.unitName(source)}该次造成伤害共计${calc.modSum > 0 ? '提高' : '降低'}${modPct}`, { side: source.side, uid: source.uid, sourceUid: source.uid, modSum: calc.modSum });
+          this.entry('dmgmod', `${this.unitName(source)}该次造成伤害共计${calc.modSum > 0 ? '提高' : '降低'}${modPct}`, { side: source.side, uid: source.uid, sourceUid: source.uid, modSum: calc.modSum, dmgModInfo });
         }
       }
       const detail = Object.assign({}, calc, {
@@ -3833,7 +3840,7 @@
           side: target.side, uid: target.uid, sourceUid: source.uid, amount: 0, remaining: target.troops, detail, evaded: true
         });
       }
-      // 分兵/藤甲等即使被规避也由调用方处理
+      // 规避时本次伤害无效：hit=false，调用方不再触发分兵/追击/反击等造成伤害后效果
       return { hit, evaded, applied: evaded ? 0 : amount, crit: calc.crit, detail };
     }
     creditDamageAttribution(source, opts, detail, loss) {

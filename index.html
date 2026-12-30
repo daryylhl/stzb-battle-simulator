@@ -882,7 +882,7 @@
     .rec-acts .btn{flex:1 1 auto;text-align:center}
   }
 </style>
-  <script src="pyodide-boot.js?v=20261231b"></script>
+  <script src="pyodide-boot.js?v=20261231c"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -2153,7 +2153,7 @@ function brDetailHtml(r, tab){
   // 官方模板未收录/不显示的调试行（officialHidden）不进战报
   (r.events||[]).forEach(e=>{ if(e.officialHidden) return; const k=Number(e.round)||0; (groups[k] ||= []).push(e); });
   const rounds = Object.keys(groups).map(Number).sort((a,b)=>a-b);
-  const modStore = [], probStore = [], calcStore = [], moraleStore = [], healStore = [];
+  const modStore = [], probStore = [], calcStore = [], moraleStore = [], healStore = [], dmgModStore = [];
   const heroSide = {};
   ["A","B"].forEach(s=>{
     ((r.prep&&r.prep[s]&&r.prep[s].units)||[]).forEach(u=>{ if(u&&u.name) heroSide[u.name]=s; });
@@ -2175,14 +2175,16 @@ function brDetailHtml(r, tab){
     }else{
       texts = [e.text||""];
     }
-    let modIdx = null, probIdx = null, moraleIdx = null, calcIdx = null, healIdx = null;
+    let modIdx = null, probIdx = null, moraleIdx = null, calcIdx = null, healIdx = null, dmgModIdx = null;
     if(e.cls==="modline" && e.modInfo) modIdx = modStore.push(e.modInfo) - 1;
     if(e.probInfo) probIdx = probStore.push(e.probInfo) - 1;
     if(e.moraleInfo) moraleIdx = moraleStore.push(e.moraleInfo) - 1;
     if(e.detail) calcIdx = calcStore.push({detail:e.detail, text:e.text||"", amount:e.amount, remaining:e.remaining}) - 1;
+    if(e.dmgModInfo) dmgModIdx = dmgModStore.push(e.dmgModInfo) - 1;
     if(e.healInfo) healIdx = healStore.push(e.healInfo) - 1;
     const tip = e.probInfo ? ` title="点击发动率查看明细"` :
       e.detail ? ` title="点击损失兵力查看明细"` :
+      e.dmgModInfo ? ` title="点击百分比查看增减伤来源"` :
       e.healInfo ? ` title="点击恢复兵力查看明细"` :
       e.moraleInfo ? ` title="点击士气系数查看明细"` :
       e.timing ? ` title="阶段:${esc(e.phase||"")} · 关联战法时机:${esc(e.timing)}"` : "";
@@ -2197,6 +2199,10 @@ function brDetailHtml(r, tab){
       if(probIdx!=null) txt = txt.replace(/(\d+(?:\.\d+)?)%/, (m,p)=>`<span class="calcLink prob" data-prob="${probIdx}">${p}%</span>`);
       if(moraleIdx!=null) txt = txt.replace(/(\d+(?:\.\d+)?)%/, (m,p)=>`<span class="calcLink morale" data-morale="${moraleIdx}">${p}%</span>`);
       if(calcIdx!=null) txt = txt.replace(/(损失了?)(\d+)(兵力)/, (m,a,n,b)=>`${a}<span class="calcLink" data-calc="${calcIdx}">${n}</span>${b}`);
+      if(dmgModIdx!=null){
+        if(raw.includes("大幅降低")) txt = txt.replace("大幅降低", `<span class="calcLink" data-dmgmod="${dmgModIdx}">大幅降低</span>`);
+        else txt = txt.replace(/(\d+(?:\.\d+)?%)/, (m,p)=>`<span class="calcLink" data-dmgmod="${dmgModIdx}">${p}</span>`);
+      }
       if(healIdx!=null) txt = txt.replace(/(恢复(?:了)?)(\d+)(兵力)/, (m,a,n,b)=>`${a}<span class="calcLink heal" data-heal="${healIdx}">${n}</span>${b}`);
       // 损失兵力数值标黄（兼容 calcLink 包裹形态）
       txt = txt.replace(/(损失了?)((?:<span class="calcLink"[^>]*>\d+<\/span>)|(?:\d+))(兵力)/g, (m,a,n,b)=>`${a}<span class="br-loss">${n}</span>${b}`);
@@ -2204,7 +2210,7 @@ function brDetailHtml(r, tab){
     });
     return htmlLines.join("");
   };
-  S.modStore = modStore; S.probStore = probStore; S.calcStore = calcStore; S.moraleStore = moraleStore; S.healStore = healStore;
+  S.modStore = modStore; S.probStore = probStore; S.calcStore = calcStore; S.moraleStore = moraleStore; S.healStore = healStore; S.dmgModStore = dmgModStore;
   const moraleFactorOf = m=>1 + ((Number(m)||100) - 100) * 0.006;
   const moraleFactorText = (m,f)=>{
     f = Number(f) || moraleFactorOf(m);
@@ -2546,6 +2552,24 @@ function showProbDetail(pi){
     modsHtml +
     `<div class="calcnote">${notes.map(esc).join(" ")}</div>`);
 }
+function showDmgModDetail(mi){
+  if(!mi) return;
+  const mods = Array.isArray(mi.mods) ? mi.mods : [];
+  const toRow = m=>({owner:m.owner||"", name:m.source||"", pct:Math.round(Math.abs(Number(m.value||0))*1000)/10});
+  const up = mods.filter(m=>Number(m.value)>0).map(toRow);
+  const down = mods.filter(m=>Number(m.value)<0).map(toRow);
+  const notes = [];
+  if(mi.restraintPenalty) notes.push(`兵种相克：伤害额外降低 ${Math.abs(Number(mi.restraintPenalty)*100).toFixed(1)}%`);
+  if(mi.modFloor) notes.push("增减伤合计触及下限 10%");
+  const sumPct = Math.round(Math.abs(Number(mi.modSum||0))*1000)/10;
+  const upSide = Number(mi.modSum||0) >= 0;
+  const head = `<div class="modgh"><span>${esc(mi.sourceName||"")}${mi.tacticName?` · 【${esc(mi.tacticName)}】`:""}${mi.targetName?` → ${esc(mi.targetName)}`:""}</span><b class="${upSide?"up":"down"}">${mi.modFloor?"大幅降低":`${upSide?"提高":"降低"} ${fmtPctVal(sumPct)}%`}</b></div>`;
+  openCalcModal("增减伤来源",
+    head +
+    penGrp("伤害提升合计", up, penSum(up), "up", "▲", "伤害提升") +
+    penGrp("伤害降低合计", down, penSum(down), "down", "▼", "伤害降低") +
+    (notes.length?`<div class="calcnote">${notes.map(esc).join(" · ")}</div>`:""));
+}
 function showCalcDetail(ci){
   if(!ci || !ci.detail) return;
   if(ci.detail.formula === "three-part-v2") return showCalcDetailV2(ci);
@@ -2554,15 +2578,11 @@ function showCalcDetail(ci){
 function showCalcDetailLegacy(ci){
   if(!ci || !ci.detail) return;
   const d = ci.detail;
-  const mods = Array.isArray(d.mods) ? d.mods : [];
   const isStrat = d.dmgType === "strat";
   const attrName = isStrat ? "谋略" : "攻击";
   const TYPE_CN = {normal:"普通攻击", active:"主动战法", chase:"追击战法", command:"指挥战法",
     passive:"被动战法", dot:"持续伤害", counter:"反击", split:"分兵", shared:"分摊伤害"};
   const kindName = TYPE_CN[d.type] || "伤害";
-  const toRow = m=>({owner:m.owner||"", name:m.source||"", pct:Math.round(Math.abs(Number(m.value||0))*1000)/10});
-  const up = mods.filter(m=>Number(m.value)>0).map(toRow);
-  const down = mods.filter(m=>Number(m.value)<0).map(toRow);
   const loss = Math.round(ci.amount != null ? ci.amount : (d.amount != null ? d.amount : (d.final||0)));
   const baseAttr = Number(d.baseAttr||0), rate = Number(d.rate||0), troopMult = Number(d.troopMult||1);
   const modSum = Number(d.modSum||0), modMult = Number(d.modMult||1), resistance = Number(d.resistance||0);
@@ -2602,20 +2622,15 @@ function showCalcDetailLegacy(ci){
   if(restraintPenalty) notes.push(`兵种克制：额外降低 ${Math.abs(restraintPenalty*100).toFixed(1)}%，已计入增减伤合计。`);
   if(d.modFloor) notes.push("增减伤合计过低，倍率按下限 0.10 结算。");
   if(!evaded && loss !== Math.max(0, raw - absorbed)) notes.push("最终损失为事件实际扣兵，可能受目标剩余兵力上限或同心分摊影响。");
-  notes.push("增伤来源包含攻击方造成伤害提升、目标受到伤害提升/降低等；带生效次数或持续回合的效果按引擎规则在结算前后扣减。");
   openCalcModal("伤害计算明细",
     `<div class="modgh"><span>${esc(d.sourceName||"")}${d.tacticName?" · 【"+esc(d.tacticName)+"】":""}${d.targetName?" → "+esc(d.targetName):""}${`<span class="calcpill">${esc(kindName)}</span>`}</span><b class="up">${evaded?"被规避 · 0 兵力":`损失 ${loss} 兵力`}</b></div>` +
     `<div class="calcsub">结算公式</div>` +
     `<div class="calcformula">伤害 = ⌊${attrName} × 伤害率 × 兵力系数 × 增减伤倍率 × (1 − 抗性) × 随机浮动 × 暴击倍率⌋<br/>实际损失 = max(0, 伤害 − 护盾吸收)${evaded?"；被规避时伤害 = 0":""}</div>` +
     `<div class="calcsub">逐步计算</div>` + rows.join("") +
-    `<div class="calcsub">增减伤来源</div>` +
-    penGrp("伤害提升合计", up, penSum(up), "up", "▲", "伤害提升") +
-    penGrp("伤害降低合计", down, penSum(down), "down", "▼", "伤害降低") +
     `<div class="calcnote">${notes.map(esc).join(" ")}</div>`);
 }
 function showCalcDetailV2(ci){
   const d = ci.detail;
-  const mods = Array.isArray(d.mods) ? d.mods : [];
   const isStrat = d.dmgType === "strat";
   const attrName = isStrat ? "谋略" : "攻击";
   const TYPE_CN = {normal:"普通攻击", active:"主动战法", chase:"追击战法", command:"指挥战法",
@@ -2623,9 +2638,6 @@ function showCalcDetailV2(ci){
   const kindName = TYPE_CN[d.type] || "伤害";
   const SUB_CN = {shake:"动摇", burn:"燃烧", panic:"恐慌", poison:"妖术", extra:"策略反噬"};
   const subLabel = d.subKind === "shake" ? "动摇" : d.subKind === "stratDotLight" ? (SUB_CN[d.dotType] || "持续伤害") : (d.isDot && SUB_CN[d.dotType] ? SUB_CN[d.dotType] : "");
-  const toRow = m=>({owner:m.owner||"", name:m.source||"", pct:Math.round(Math.abs(Number(m.value||0))*1000)/10});
-  const up = mods.filter(m=>Number(m.value)>0).map(toRow);
-  const down = mods.filter(m=>Number(m.value)<0).map(toRow);
   const loss = Math.round(ci.amount != null ? ci.amount : (d.amount != null ? d.amount : (d.final||0)));
   const num = v => Number.isFinite(Number(v)) ? Number(v) : 0;
   const F = (v,n)=>num(v).toFixed(n);
@@ -2682,15 +2694,11 @@ function showCalcDetailV2(ci){
   if(restraintPenalty) notes.push(`兵种克制：额外降低 ${Math.abs(restraintPenalty*100).toFixed(1)}%，已计入增减伤合计。`);
   if(d.modFloor) notes.push("增减伤合计过低，倍率按下限 0.10 结算。");
   if(!evaded && loss !== Math.max(0, raw - absorbed)) notes.push("最终损失为事件实际扣兵，可能受目标剩余兵力上限或同心分摊影响。");
-  notes.push("增减伤来源包含攻击方造成伤害提升、目标受到伤害提升/降低等；带生效次数或持续回合的效果按引擎规则在结算前后扣减。");
   openCalcModal("伤害计算明细",
     `<div class="modgh"><span>${esc(d.sourceName||"")}${d.tacticName?" · 【"+esc(d.tacticName)+"】":""}${d.targetName?" → "+esc(d.targetName):""}${`<span class="calcpill">${esc(kindName)}</span>`}</span><b class="up">${evaded?"被规避 · 0 兵力":`损失 ${loss} 兵力`}</b></div>` +
     `<div class="calcsub">结算公式</div>` +
     `<div class="calcformula">${formulaTxt}<br/>实际损失 = min(目标剩余兵力, max(0, 伤害 − 护盾吸收))${evaded?"；被规避时伤害 = 0":""}</div>` +
     `<div class="calcsub">逐步计算</div>` + rows.join("") +
-    `<div class="calcsub">增减伤来源</div>` +
-    penGrp("伤害提升合计", up, penSum(up), "up", "▲", "伤害提升") +
-    penGrp("伤害降低合计", down, penSum(down), "down", "▼", "伤害降低") +
     `<div class="calcnote">${notes.map(esc).join(" ")}</div>`);
 }
 function showHealDetail(hi){
@@ -2720,6 +2728,8 @@ document.getElementById("singleBox").addEventListener("click", e=>{
   if(probLink){ showProbDetail((S.probStore||[])[Number(probLink.dataset.prob)]); return; }
   const calcLink = e.target.closest("[data-calc]");
   if(calcLink){ showCalcDetail((S.calcStore||[])[Number(calcLink.dataset.calc)]); return; }
+  const dmgModLink = e.target.closest("[data-dmgmod]");
+  if(dmgModLink){ showDmgModDetail((S.dmgModStore||[])[Number(dmgModLink.dataset.dmgmod)]); return; }
   const healLink = e.target.closest("[data-heal]");
   if(healLink){ showHealDetail((S.healStore||[])[Number(healLink.dataset.heal)]); return; }
   const moraleLink = e.target.closest("[data-morale]");
