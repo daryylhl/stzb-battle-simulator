@@ -314,6 +314,15 @@
     for (const ph of (t.phases || [])) {
       for (const e of (ph.effects || [])) {
         if (e.t === 'damage' && (e.dmg === 'phys' || e.dmg === 'strat')) return e.dmg;
+        if (e.t === 'sideBranch') return e.dmg === 'phys' ? 'phys' : 'strat';
+        /* 随机发动子战法（如【光武中兴】→落雷/落石/绝水遏敌）：按子战法的伤害类型归类 */
+        if (e.t === 'castTactic' && Array.isArray(e.names) && e.names.length) {
+          const kinds = e.names.map(n => {
+            const et = (DATA.tactics || []).find(x => x.name === n);
+            return et ? tacticDamageKind(et) : null;
+          }).filter(Boolean);
+          if (kinds.length && kinds.every(k => k === kinds[0])) return kinds[0];
+        }
       }
     }
     return null;
@@ -493,6 +502,7 @@
         dead: false, deathRound: null,
         mods: [], statMods: [], controls: [], dots: [], states: [], restHeals: [], hotHeals: [],
         shields: [], pierces: [], rangeMods: [], dotBoosts: [], activationMods: [], prepareMods: [],
+        recastMods: [], _flags: {},
         critRate: 0, critDamageBonus: 0,
         preparing: [],
         specials: new Set(troopDef && troopDef.special ? troopDef.special : []),
@@ -1359,6 +1369,16 @@
       }
     }
     /* 恢复效果实际生效后触发（如【守静却敌】：我军武将每受到一次恢复效果叠一层增伤） */
+    /* 士气提升后触发（如【佐命晋武】：我军全体士气提升时叠层增伤） */
+    fireMoraleUp(target, before) {
+      if (this.over || !target) return;
+      const list = this.triggers.filter(x => x.on === 'moraleUp' && this.isAlive(x.unit) &&
+        (x.unit === target || (x.phase.aura && x.unit.side === target.side)));
+      for (const trig of list) {
+        if (this.over) return;
+        this.tryTrigger(trig, { actionUnit: target, owner: trig.unit, moraleBefore: before });
+      }
+    }
     fireHealReceived(target, source, amount, opts) {
       if (this.over || !(amount > 0)) return;
       const list = this.triggers.filter(x => x.on === 'healReceived' && this.isAlive(x.unit) && x.unit.side === target.side);
@@ -1503,6 +1523,11 @@
       if (spec.countMin != null && spec.countMax != null) count = weightedCount(this.rng, spec.countMin, spec.countMax);
       if (count == null) count = spec.mode === 'group' ? 2 : 1;
       if (spec.mode === 'single') count = 1;
+      /* 蓄势标记生效：本回合目标数增加（如【尽言直谏】：下回合可选择3个主动战法） */
+      if (spec.bonusCountKey && unit && unit._flags && unit._flags[spec.bonusCountKey] === this.round) {
+        count = toNum(count, spec.mode === 'group' ? 2 : 1) + toNum(spec.bonusCount, 1);
+        delete unit._flags[spec.bonusCountKey];
+      }
       count = Math.min(count, pool.length);
       if (spec.pick) {
         const sorted = pool.slice();
@@ -1888,10 +1913,61 @@
       this.fireAfterCastAll(u, t);
       if (repeatCast && this.isAlive(u)) {
         this.entry('tactic', `${this.unitName(u)}的${this.tacticName(t.tactic)}再次发动（跳过准备）！`, { side: u.side, uid: u.uid });
-        const again = Object.assign({}, base, { noRepeat: true });
+        const again = Object.assign({}, base, { noRepeat: true, noRecast: true });
         this.fireBeforeCast(u, t, again);
         if (this.isAlive(u)) this.executeTactic(u, t, kind, again);
         this.fireAfterCastAll(u, t);
+      } else if (!base.noRecast && !base.recast && !base.extraCast && this.isAlive(u)) {
+        /* 「再次发动（跳过准备）」类增益（【赐剑长驱】【未雨绸缪】等）：
+           本次战法成功发动并结算后，有几率/必定再发动一次，伤害与恢复按比例折算 */
+        this.tryRecastMods(u, t, kind, base);
+      }
+    }
+    /* 再次发动（跳过准备）：检查并消耗目标身上的再次发动修饰。
+       m: { chance, growth, statScale, recastScale, scope:'active'|'chase'|'any', tacticDmg, firstPerRound, charges, duration, ignoreResPct, ownerUid } */
+    tryRecastMods(u, t, kind, ctx) {
+      if (this.over || !this.isAlive(u)) return;
+      const mods = u.recastMods;
+      if (!mods || !mods.length) return;
+      const tactic = t.tactic || t;
+      for (const m of mods.slice()) {
+        if (this.over) return;
+        if (m.duration === 0) continue;
+        if (m.charges != null && m.charges <= 0) continue;
+        const scope = m.scope || 'active';
+        if (scope !== 'any' && scope !== kind) continue;
+        if (m.tacticDmg && tacticDamageKind(tactic) !== m.tacticDmg) continue;
+        /* 「每回合首次成功发动」：同一回合只在第一次成功发动后判定一次 */
+        if (m.firstPerRound) {
+          u._recastRound = u._recastRound || {};
+          const k = (m.tacticId != null ? 't' + m.tacticId : 's' + (m.sourceName || '')) + ':' + kind;
+          if (u._recastRound[k] === this.round) continue;
+          u._recastRound[k] = this.round;
+        }
+        /* 受谋略影响的几率：以施加该修饰的施法者（即战法携带者）的谋略计算 */
+        const ownerUnit = (m.ownerUid && this.byUid[m.ownerUid]) || u;
+        let chance = toNum(m.chance, 1);
+        if (m.growth) chance += m.growth * ((ownerUnit.stats[m.statScale || 'ruse'] || 0) - 80);
+        chance = clamp(chance, 0, 1);
+        if (chance < 1) {
+          const probInfo = { unit: u.hero.name, tactic: tactic.name, kind: '再次发动', base: chance };
+          this.entry('trigger', `${this.unitName(u)}的【${m.sourceName || '再次发动'}】使${this.tacticName(tactic)}再次发动几率为${pct(chance)}`, { side: u.side, uid: u.uid, probInfo });
+        }
+        if (!this.roll(chance)) continue;
+        if (m.charges != null) {
+          m.charges -= 1;
+          if (m.charges <= 0) m.duration = 0;
+        }
+        this.entry('tactic', `${this.unitName(u)}的${this.tacticName(tactic)}再次发动（跳过准备）！`, { side: u.side, uid: u.uid });
+        const rctx = Object.assign({}, ctx, {
+          recast: true, noRecast: true, noRepeat: true,
+          recastScale: m.recastScale == null ? 1 : toNum(m.recastScale, 1),
+          recastIgnoreResPct: toNum(m.ignoreResPct, 0)
+        });
+        this.fireBeforeCast(u, t, rctx);
+        if (this.isAlive(u)) this.executeTactic(u, t, kind, rctx);
+        this.fireAfterCastAll(u, t);
+        break;
       }
     }
     fireAfterCastAll(u, t) {
@@ -2102,18 +2178,14 @@
             continue;
           }
           this.entry('chase', `${this.unitName(u)}发动${this.tacticName(t.tactic)}！`, { side: u.side, uid: u.uid });
-          this.fireBeforeCast(u, t, { attackTarget: target });
-          if (this.isAlive(u)) this.executeTactic(u, t, 'chase', { attackTarget: target });
-          this.fireAfterCastAll(u, t);
-          if (this.isAlive(u) && this.isAlive(target) && this.hasState(u, 'repeatCast')) {
+          let chRe = false;
+          if (this.hasState(u, 'repeatCast')) {
+            chRe = true;
             const rst = this.getState(u, 'repeatCast');
             if (rst) rst.duration = 0;
             u.states = u.states.filter(x => x !== rst);
-            this.entry('chase', `${this.unitName(u)}的${this.tacticName(t.tactic)}再次发动！`, { side: u.side, uid: u.uid });
-            this.fireBeforeCast(u, t, { attackTarget: target, noRepeat: true });
-            if (this.isAlive(u)) this.executeTactic(u, t, 'chase', { attackTarget: target, noRepeat: true });
-            this.fireAfterCastAll(u, t);
           }
+          this.castTacticWithTriggers(u, t, 'chase', { attackTarget: target }, chRe);
         } else {
           this.entry('chase', `${this.unitName(u)}未发动${this.tacticName(t.tactic)}`, { side: u.side, uid: u.uid, fail: true });
         }
@@ -2182,7 +2254,7 @@
         this.tryTrigger(trig, { actionUnit: actorUnit, tactic: tacticEntry, owner: actorUnit });
       }
     }
-    phaseChanceBase(u, phase) {
+    phaseChanceBase(u, phase, trig) {
       let base = phase.chance;
       if (base == null) return null;
       if (phase.chanceGrowth && phase.chanceScale) {
@@ -2190,6 +2262,12 @@
         base += phase.chanceGrowth * ((u.stats[phase.chanceScale] || 0) - ref);
       }
       if (phase.chancePerRound) base += phase.chancePerRound * Math.max(0, this.round - 1);
+      /* 几率随累计生效次数递增（如【皇裔流离】：每生效3次后几率提升5%，可叠加） */
+      if (phase.chanceRamp && trig) {
+        const rp = phase.chanceRamp;
+        const n = toNum(trig._rampCount, 0);
+        base += toNum(rp.add, 0.05) * Math.floor(n / Math.max(1, toNum(rp.every, 3)));
+      }
       return Math.max(0, Math.min(1, base));
     }
     tryTrigger(trig, ctx) {
@@ -2212,6 +2290,15 @@
       if (phase.ifTacticKinds) {
         const tk = ctx.tactic && ctx.tactic.tactic ? ctx.tactic.tactic.kind : null;
         if (!tk || phase.ifTacticKinds.indexOf(tk) < 0) return;
+      }
+      /* 限定实际行动者身上仍带有本战法施加的增益（如【尽言直谏】：持续时间内任一战法发动） */
+      if (phase.ifActorHasOwnBuff) {
+        const au = ctx.actionUnit || null;
+        if (!au) return;
+        const tid = trig.tactic.tactic.id;
+        const has = (au.activationMods || []).some(m => m.tacticId === tid && m.duration !== 0) ||
+          (au.mods || []).some(m => m.tacticId === tid && m.duration !== 0);
+        if (!has) return;
       }
       /* 限定受击来源类型（如【垒实迎击】只在受到普通攻击伤害时触发） */
       if (phase.ifDamageKind) {
@@ -2257,6 +2344,9 @@
           const step = Math.max(1, Math.floor(toNum(phase.everyN, 1)));
           if (n % step === 0) countHit = true;
         }
+        /* 仅指定「每 N 次触发」而未单独配置 everyEffects 的阶段（如【正始之变】【蛮王御众】）：
+           未到 Nth 次时整段不结算，避免变成每次伤害都触发 */
+        if (phase.everyN && !phase.everyEffects && !countHit) return;
       }
       if (phase.everyTimes) {
         trig.unit._timesCnt = trig.unit._timesCnt || {};
@@ -2377,11 +2467,14 @@
       let independentProb = !!phase.independentProb;
       if (dmgTiers > 0) { repeat = dmgTiers; independentProb = true; }
       const logChance = () => {
-        const base = this.phaseChanceBase(trig.unit, phase);
+        const base = this.phaseChanceBase(trig.unit, phase, trig);
         const probInfo = { unit: trig.unit.hero.name, tactic: trig.tactic.tactic.name, kind: '指挥/被动生效', base };
         const chance = this.chanceWithMorale(trig.unit, base, probInfo);
         if (phase.chance !== 1) this.entry('trigger', `${this.unitName(trig.unit)}的${this.tacticName(trig.tactic.tactic)}生效几率为${pct(chance)}`, { side: trig.unit.side, uid: trig.unit.uid, fail: false, probInfo });
         return { chance, probInfo };
+      };
+      const bumpRamp = () => {
+        if (phase.chanceRamp) trig._rampCount = toNum(trig._rampCount, 0) + 1;
       };
       if (repeat > 1 && independentProb) {
         for (let r = 0; r < repeat; r++) {
@@ -2389,6 +2482,7 @@
           if (phase.chance != null) {
             const { chance } = logChance();
             if (!this.roll(chance)) continue;
+            bumpRamp();
           }
           runPhase(true);
         }
@@ -2398,6 +2492,7 @@
       if (phase.chance != null && !phase.independent) {
         const { chance } = logChance();
         if (!this.roll(chance)) return;
+        bumpRamp();
         chancePassed = true;
       }
       for (let r = 0; r < repeat; r++) {
@@ -2546,7 +2641,7 @@
        只看「对敌」类效果：有效距离内没有存活敌军 → 返回 false。 */
     tacticReachOk(u, tactic, ctx) {
       if (!tactic || !tactic.phases) return true;
-      const cd = this.tacticDistance(u, tactic);
+      const cd = ctx && ctx.tacticDistance != null ? toNum(ctx.tacticDistance, 0) : this.tacticDistance(u, tactic);
       let sawEnemySpec = false;
       let enemyInRange = null;
       const hasEnemyInRange = () => {
@@ -2590,8 +2685,15 @@
       u.statsCount.tactics++;
       this.tacticStatOf(u, tactic.id).casts++;
       const phases = tactic.phases.filter(p => p.on === (trigger === 'chase' ? 'activate' : 'activate'));
-      const defaultDistance = this.tacticDistance(u, tactic);
+      const defaultDistance = ctx && ctx.tacticDistance != null ? toNum(ctx.tacticDistance, 0) : this.tacticDistance(u, tactic);
       for (const p of phases) {
+        /* 主动/追击阶段按回合窗口判定生效（如【宣威再战】前3回合 / 第4回合起两段互斥） */
+        if (p.window && !this.inWindow(p)) continue;
+        /* 相对延迟生效（如【当阳桥】1回合后 / 2回合后，【羌帅衅敌】2回合后）：到指定回合目标行动时再结算 */
+        if (p.delayRounds != null && toNum(p.delayRounds, 0) > 0) {
+          this.scheduleDelayedPhase(u, tacticEntry, p);
+          continue;
+        }
         this.executePhase(u, tacticEntry, p, Object.assign({ kind: tactic.kind, tacticDistance: defaultDistance }, ctx || {}));
         if (this.over) return;
       }
@@ -2615,11 +2717,103 @@
         this.triggers.push({ unit: u, tactic: tacticEntry, phase: Object.assign({}, p, { window: win, linkActivateId: linkId }), on: p.on, left: p.charges == null ? null : toNum(p.charges, 1) });
       }
     }
+    /* 相对延迟生效：按当前回合 + delayRounds 排期，在目标该回合行动开始时对其结算 */
+    scheduleDelayedPhase(u, tacticEntry, phase) {
+      const tactic = tacticEntry.tactic || tacticEntry;
+      const delay = Math.max(1, Math.floor(toNum(phase.delayRounds, 1)));
+      const round = this.round + delay;
+      const dist = this.tacticDistance(u, tactic);
+      const targets = this.resolveTargets(u, phase.target || {}, { defaultDistance: dist }).filter(t => t && this.isAlive(t));
+      if (!targets.length) return;
+      for (const t of targets) {
+        const inner = {
+          target: { side: 'actionUnit', mode: 'single' },
+          effects: (phase.effects || []).map(e => Object.assign({}, e, { target: { side: 'actionUnit', mode: 'single' } })),
+          pickOne: !!phase.pickOne, chance: phase.chance, independent: phase.independent,
+          duration: phase.duration, durationMin: phase.durationMin
+        };
+        t.pendingActions = t.pendingActions || [];
+        t.pendingActions.push({ round, casterUid: u.uid, casterTarget: false, tacticEntry, label: `${this.tacticName(tactic)}·延迟效果`, phase: inner });
+      }
+      this.entry('trigger', `${this.unitName(u)}的${this.tacticName(tactic)}：延迟效果将于第${round}回合对${targets.map(x => this.unitName(x)).join('、')}生效`, { side: u.side, uid: u.uid });
+    }
+    /* 随机命中次数：hitsMin~hitsMax（含两端随机），否则取固定 hits */
+    rollHits(eff) {
+      if (eff && eff.hitsMin != null && eff.hitsMax != null) {
+        const lo = Math.max(1, Math.floor(toNum(eff.hitsMin, 1)));
+        const hi = Math.max(lo, Math.floor(toNum(eff.hitsMax, lo)));
+        return lo + Math.floor(this.rng() * (hi - lo + 1));
+      }
+      return Math.max(1, Math.floor(toNum(eff && eff.hits, 1)));
+    }
+    /* 由某战法效果随机发动的子战法（跳过准备）：如【光武中兴】随机发动落雷/落石/绝水遏敌 */
+    performExtraTactic(u, name, parentTactic, owner, ctx) {
+      if (this.over || !this.isAlive(u)) return false;
+      const raw = findTactic(name);
+      if (!raw) return false;
+      const dist = ctx && ctx.tacticDistance != null ? toNum(ctx.tacticDistance, 5) : 5;
+      const hasTarget = !raw.phases.some(p => p.on === 'activate' && (p.effects || []).some(e => {
+        const sd = (e.target || p.target || {}).side;
+        return sd === 'enemy' || sd === 'sourceEnemy';
+      })) || this.livingEnemies(u.side).some(x => !this.hasState(x, 'untargetable') && this.distanceBetween(u, x) <= dist);
+      if (!hasTarget) return false;
+      const entry = { tactic: raw, source: 'extra', lvl: 10 };
+      this.entry('tactic', `${this.unitName(u)}的${this.tacticName(parentTactic)}随机发动${this.tacticName(raw)}（跳过准备回合）！`, { side: u.side, uid: u.uid });
+      const subCtx = { tacticDistance: dist, extraCast: true };
+      if (ctx && ctx.recastScale != null) subCtx.recastScale = ctx.recastScale;
+      if (ctx && ctx.recastIgnoreResPct != null) subCtx.recastIgnoreResPct = ctx.recastIgnoreResPct;
+      this.castTacticWithTriggers(u, entry, raw.kind === 'chase' ? 'chase' : 'active', subCtx, false);
+      return true;
+    }
+    /* 记录「同一回合内指定子战法是否均已发动」，集齐后触发额外效果（如【光武中兴】三战法齐发降士气） */
+    trackExtraCast(u, parentTactic, cfg, castName, ctx) {
+      const key = (u.uid || 'u') + ':' + parentTactic.id + ':' + (cfg.trackKey || 'track');
+      u._extraTrack = u._extraTrack || {};
+      let st = u._extraTrack[key];
+      if (!st || st.round !== this.round) { st = { round: this.round, types: {}, done: false }; u._extraTrack[key] = st; }
+      st.types[castName] = true;
+      const need = cfg.trackAll || cfg.names || [];
+      if (!st.done && need.length && need.every(n => st.types[n])) {
+        st.done = true;
+        this.entry('trigger', `${this.unitName(u)}的${this.tacticName(parentTactic)}：本回合内${need.map(n => '【' + n + '】').join('')}均已发动，触发额外效果`, { side: u.side, uid: u.uid });
+        const phase = { target: cfg.trackTarget || { side: 'enemy', mode: 'all' }, effects: cfg.trackCompleteEffects || [] };
+        this.executePhase(u, { tactic: parentTactic, source: 'extra' }, phase, Object.assign({}, ctx || {}, { chancePassed: true }));
+      }
+    }
+    /* 恢复效果触发额外随机战法（如【光武中兴】每次恢复后 30% 受谋略影响追加随机战法） */
+    applyHealCastProc(u, tactic, owner, cfg, parentCtx) {
+      if (this.over || !this.isAlive(u)) return;
+      let chance = toNum(cfg.chance, 0);
+      if (cfg.growth) chance += cfg.growth * ((u.stats[cfg.scale || 'ruse'] || 0) - 80);
+      chance = clamp(chance, 0, 1);
+      if (chance <= 0) return;
+      const ch = this.chanceWithMorale(u, chance);
+      const probInfo = { unit: u.hero.name, tactic: tactic.name, kind: '恢复触发', base: chance };
+      this.entry('trigger', `${this.unitName(u)}的${this.tacticName(tactic)}：造成恢复效果后额外发动战法的几率为${pct(ch)}`, { side: u.side, uid: u.uid, probInfo });
+      if (!this.roll(ch)) return;
+      const names = cfg.names || [];
+      if (!names.length) return;
+      const name = names[Math.floor(this.rng() * names.length)];
+      const dist = cfg.castDistance != null ? toNum(cfg.castDistance, 5) : 5;
+      const subCtx = { tacticDistance: dist, extraCast: true };
+      if (parentCtx && parentCtx.recastScale != null) subCtx.recastScale = parentCtx.recastScale;
+      if (parentCtx && parentCtx.recastIgnoreResPct != null) subCtx.recastIgnoreResPct = parentCtx.recastIgnoreResPct;
+      if (this.performExtraTactic(u, name, tactic, owner, subCtx)) {
+        if (cfg.trackKey) this.trackExtraCast(u, tactic, cfg, name, {});
+      }
+    }
     executePhase(u, tacticEntry, phase, ctx) {
       if (!u || (!this.isAlive(u) && !(ctx && ctx.allowDeadOwner)) || this.over) return;
       const tactic = tacticEntry.tactic || tacticEntry;
+      if (phase.window && !this.inWindow(phase)) return;
       const pCtx = Object.assign({ tacticDistance: this.tacticDistance(u, tactic) }, ctx || {});
       pCtx.tacticOwner = pCtx.tacticOwner || u;
+      /* 持续时间浮动（如【当阳桥】混乱持续1~2回合）：本次结算内固定一个随机持续时间 */
+      if (phase.durationMin != null) {
+        const lo = Math.max(1, Math.floor(toNum(phase.durationMin, 1)));
+        const hi = Math.max(lo, Math.floor(toNum(phase.duration, lo)));
+        pCtx.rolledDuration = lo + Math.floor(this.rng() * (hi - lo + 1));
+      }
       if (phase.require && !this.requireOk(phase.require, u, pCtx)) return;
       /* 需要指定友军在场才生效（如【当阳之威XP】需友军五星刘备 / 五星赵云 / 五星张飞） */
       if (phase.requireAllyNames && phase.requireAllyNames.length) {
@@ -2722,7 +2916,7 @@
         case 'damage': {
           const isMain = tacticEntry.source === 'main' || tactic.main;
           let total = 0;
-          const hits = eff.hits || 1;
+          const hits = this.rollHits(eff);
           /* 由指定友军代为出手（如【蛮王御众】由友军攻击最高单体发动攻击） */
           let dmgSrc = u;
           if (eff.by === 'highestAttackAlly') {
@@ -2781,14 +2975,16 @@
                 if (rm.tacticNames && rm.tacticNames.indexOf(sourceName) < 0) continue;
                 baseRate += rm.value || 0;
               }
-              const rate = Math.max(0, baseRate - (eff.decay ? eff.decay * hit : 0)) + troopRateBonus;
+              let rate = Math.max(0, baseRate - (eff.decay ? eff.decay * hit : 0)) + troopRateBonus;
+              /* 「再次发动」按比例折算伤害（如【赐剑长驱】【未雨绸缪】造成原战法 50% 伤害） */
+              if (ctx.recastScale != null) rate = rate * toNum(ctx.recastScale, 1);
               const res = this.dealDamage(dmgSrc, t, {
                 kind: tactic.kind === 'chase' ? 'chase' : (tactic.kind === 'active' ? 'active' : (tactic.kind || 'active')),
                 dmgType,
                 rate, growth: (condAlt && eff.growthAlt != null) ? eff.growthAlt : (eff.growth || 0), scale: eff.scale || (dmgType === 'phys' ? 'attack' : 'ruse'),
                 tacticName: sourceName, tacticId: tactic.id, tacticOwnerUid: owner.uid, main: isMain,
                 ignoreRestraint: !!eff.ignoreRestraint, ignoreEvade: (condAlt && !!eff.ignoreEvadeAlt) || !!eff.ignoreEvade,
-                ignoreDefPct: eff.ignoreDefPct || 0, ignoreResPct: eff.ignoreResPct || 0,
+                ignoreDefPct: eff.ignoreDefPct || 0, ignoreResPct: toNum(eff.ignoreResPct, 0) + toNum(ctx.recastIgnoreResPct, 0),
                 critRate: eff.critRate != null ? eff.critRate : null,
                 element: eff.element || null, random: eff.random,
                 noDealtAura: ctx.trigger === 'dealtDamage'
@@ -2820,21 +3016,111 @@
           break;
         }
         case 'heal': {
+          const healHits = this.rollHits(eff);
           if (eff.mode === 'rest' || eff.mode === 'hot') {
             for (const t of targets) this.addHealEffect(t, eff, u, tactic, owner);
-          } else if (eff.mode === 'leech') {
-            // 「恢复相当于本次伤害 X% 的兵力」：伤害值 × 恢复率
-            const amount = ctx.damageAmount || (ctx.damageInfo && ctx.damageInfo.amount) || u._lastDamage || 0;
-            const rate = Math.max(0, this.effectRate(u, eff));
-            const healOpts = { sourceName, mode: 'leech', tacticId: tactic.id, tacticOwnerUid: owner.uid, rate, amount };
-            if (amount > 0) {
-              for (const t of targets) this.doHeal(u, t, amount, healOpts);
-            } else {
-              for (const t of targets) this.doHeal(u, t, Math.max(0, rate), { sourceName, mode: 'instant', tacticId: tactic.id, tacticOwnerUid: owner.uid });
-            }
           } else {
-            const rate = this.effectRate(u, eff);
-            for (const t of targets) this.doHeal(u, t, rate, { sourceName, mode: 'instant', ramp: eff.ramp, tacticId: tactic.id, tacticOwnerUid: owner.uid });
+            for (let hh = 0; hh < healHits; hh++) {
+              if (this.over) break;
+              let hlist = targets;
+              /* 多次恢复且「每次目标独立判定」：每一跳重新选取目标（如【三军之众】【佐命晋武】） */
+              if (eff.independent && healHits > 1) hlist = this.resolveTargets(u, spec, Object.assign({ defaultDistance: ctx.tacticDistance }, ctx));
+              for (const t of hlist) {
+                if (this.over) break;
+                if (!this.isAlive(t)) continue;
+                let amt = 0;
+                if (eff.mode === 'leech') {
+                  // 「恢复相当于本次伤害 X% 的兵力」：伤害值 × 恢复率
+                  const amount = ctx.damageAmount || (ctx.damageInfo && ctx.damageInfo.amount) || u._lastDamage || 0;
+                  const rate = Math.max(0, this.effectRate(u, eff));
+                  const healOpts = { sourceName, mode: 'leech', tacticId: tactic.id, tacticOwnerUid: owner.uid, rate, amount };
+                  if (amount > 0) amt = this.doHeal(u, t, amount, healOpts);
+                  else amt = this.doHeal(u, t, Math.max(0, rate), { sourceName, mode: 'instant', tacticId: tactic.id, tacticOwnerUid: owner.uid });
+                } else {
+                  const recastScale = ctx.recastScale == null ? 1 : toNum(ctx.recastScale, 1);
+                  const rate = this.effectRate(u, eff) * recastScale;
+                  amt = this.doHeal(u, t, rate, { sourceName, mode: 'instant', ramp: eff.ramp, tacticId: tactic.id, tacticOwnerUid: owner.uid });
+                }
+                /* 每当本次战法造成恢复效果时，有几率额外随机发动指定战法（如【光武中兴】30% 追加落雷/落石/绝水遏敌） */
+                if (amt > 0 && eff.onHealCast) this.applyHealCastProc(u, tactic, owner, eff.onHealCast, ctx);
+              }
+            }
+          }
+          break;
+        }
+        case 'recast': {
+          /* 「再次发动（跳过准备）」增益：携带者之后成功发动符合条件的战法时可再次发动一次并按比例折算 */
+          let chance = toNum(eff.chance, 1);
+          if (eff.growth) chance += eff.growth * ((u.stats[eff.scale || 'ruse'] || 0) - 80);
+          chance = clamp(chance, 0, 1);
+          const baseChance = toNum(eff.chance, 1);
+          const dur = eff.duration == null ? (phase.duration == null ? 99 : phase.duration) : eff.duration;
+          for (const t of targets) {
+            if (!t || t.dead) continue;
+            t.recastMods = t.recastMods || [];
+            const mod = {
+              chance: baseChance, growth: toNum(eff.growth, 0), statScale: eff.scale || 'ruse',
+              recastScale: eff.recastScale == null ? 1 : toNum(eff.recastScale, 1),
+              scope: eff.scope || 'active', tacticDmg: eff.tacticDmg || null,
+              firstPerRound: !!eff.firstPerRound, charges: eff.charges == null ? null : toNum(eff.charges, 1),
+              duration: dur, ignoreResPct: toNum(eff.ignoreResPct, 0),
+              sourceName, sourceKind: tactic.kind, tacticId: tactic.id, ownerUid: owner.uid
+            };
+            const existing = t.recastMods.find(m => m.sourceName === sourceName && m.tacticId === tactic.id && m.duration !== 0);
+            if (existing) {
+              Object.assign(existing, mod, { charges: eff.charges == null ? existing.charges : Math.max(toNum(existing.charges, 0), mod.charges || 1), duration: Math.max(existing.duration, dur) });
+            } else {
+              t.recastMods.push(mod);
+            }
+            this.entry('buff', `${this.unitName(t)}获得【${sourceName}】效果：发动${mod.scope === 'chase' ? '追击' : (mod.scope === 'any' ? '主动/追击' : '主动')}战法后可再次发动（跳过准备，造成${pct(mod.recastScale)}效果${chance < 1 ? '，' + pct(baseChance) + '几率' + (eff.growth ? '（受谋略属性影响）' : '') : ''}）`, { side: t.side, uid: t.uid });
+          }
+          break;
+        }
+        case 'castTactic': {
+          /* 随机发动指定战法（跳过准备）：如【光武中兴】随机发动落雷/落石/绝水遏敌；
+             并可追踪「单回合内多种战法均发动」成就后触发额外效果 */
+          const names = eff.names || [];
+          if (!names.length) break;
+          const name = names[Math.floor(this.rng() * names.length)];
+          const dist = eff.castDistance != null ? toNum(eff.castDistance, 5) : 5;
+          const extraCtx = { tacticDistance: dist };
+          if (ctx.recastScale != null) extraCtx.recastScale = ctx.recastScale;
+          if (ctx.recastIgnoreResPct != null) extraCtx.recastIgnoreResPct = ctx.recastIgnoreResPct;
+          if (this.performExtraTactic(u, name, tactic, owner, extraCtx)) {
+            if (eff.trackKey) this.trackExtraCast(u, tactic, eff, name, ctx);
+          }
+          break;
+        }
+        case 'sideBranch': {
+          /* 随机选择自身以外的单体：敌军→伤害；友军→恢复；重复若干次，每次独立判定 */
+          const times = this.rollHits(eff);
+          const recastScale = ctx.recastScale == null ? 1 : toNum(ctx.recastScale, 1);
+          for (let i = 0; i < times; i++) {
+            if (this.over) break;
+            const pool = this.livingAll().filter(x => x !== u);
+            if (!pool.length) break;
+            const t = pool[Math.floor(this.rng() * pool.length)];
+            if (t.side === u.side) {
+              const rate = this.effectRate(u, eff) * recastScale;
+              this.doHeal(u, t, rate, { sourceName, mode: 'instant', tacticId: tactic.id, tacticOwnerUid: owner.uid });
+            } else {
+              const rate = toNum(eff.rate, 0) * recastScale;
+              this.dealDamage(u, t, {
+                kind: tactic.kind === 'chase' ? 'chase' : 'active', dmgType: eff.dmg === 'phys' ? 'phys' : 'strat',
+                rate, growth: recastScale === 1 ? (eff.growth || 0) : 0, scale: eff.scale || (eff.dmg === 'phys' ? 'attack' : 'ruse'),
+                tacticName: sourceName, tacticId: tactic.id, tacticOwnerUid: owner.uid, main: tacticEntry.source === 'main' || tactic.main
+              });
+            }
+          }
+          break;
+        }
+        case 'armFlag': {
+          /* 为拥有者标记一个「下回合/若干回合后生效」的计数标记（如【尽言直谏】下回合可选3个主动战法） */
+          const offset = Math.max(1, Math.floor(toNum(eff.roundOffset, 1)));
+          for (const t of targets) {
+            t._flags = t._flags || {};
+            t._flags[eff.key] = this.round + offset;
+            this.entry('buff', `${this.unitName(t)}的【${sourceName}】已蓄势，将在第${this.round + offset}回合提升效果`, { side: t.side, uid: t.uid });
           }
           break;
         }
@@ -2906,7 +3192,8 @@
         case 'control':
           for (const t of targets) {
             if (elephantBlock(t)) continue;
-            this.addControl(t, eff.control, eff.duration == null ? phase.duration : eff.duration, {
+            const ctlDur = eff.duration != null ? eff.duration : (phase.durationMin != null && ctx.rolledDuration != null ? ctx.rolledDuration : phase.duration);
+            this.addControl(t, eff.control, ctlDur, {
               sourceName, sourceKind: tactic.kind, sourceUid: u.uid
             });
           }
@@ -2992,7 +3279,8 @@
               charges: eff.charges == null ? null : eff.charges,
               rounds: eff.rounds || null, dmg: eff.dmg || null, names: eff.names || null,
               tacticDmg: eff.tacticDmg || null, untilNextAction: !!eff.untilNextAction,
-              setTo: eff.setTo == null ? null : toNum(eff.setTo, null)
+              setTo: eff.setTo == null ? null : toNum(eff.setTo, null),
+              tacticId: tactic.id, ownerUid: owner.uid
             };
             let existing = t.activationMods.find(m => m.sourceName === sourceName && m.scope === mod.scope && m.duration !== 0);
             if (existing && eff.stacks) {
@@ -3021,6 +3309,11 @@
             this.addState(t, 'noNormalAttack', eff.duration == null ? phase.duration : eff.duration, { sourceName });
           }
           break;
+        case 'noActive':
+          for (const t of targets) {
+            this.addState(t, 'noActive', eff.duration == null ? phase.duration : eff.duration, { sourceName });
+          }
+          break;
         case 'morale': {
           const val = this.effectValue(u, eff);
           for (const t of targets) {
@@ -3029,6 +3322,7 @@
             const before = toNum(t.morale, 100);
             t.morale = Math.max(0, Math.min(200, before + val));
             this.entry('morale', `${this.unitName(t)}士气${val >= 0 ? '提高' : '降低'}${roundHalf(Math.abs(t.morale - before))}（当前${roundHalf(t.morale)}，${sourceName}）`, { side: t.side, uid: t.uid });
+            if (t.morale > before) this.fireMoraleUp(t, before);
           }
           break;
         }
@@ -3678,6 +3972,7 @@
         u.dotBoosts = expire(u.dotBoosts);
         u.activationMods = expire(u.activationMods);
         u.prepareMods = expire(u.prepareMods || []);
+        u.recastMods = expire(u.recastMods || []);
         this.recalcStats(u);
       }
     }
