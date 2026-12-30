@@ -138,6 +138,7 @@
   syncConfig(true);
 
   const POS_KEYS = ['front', 'mid', 'rear'];
+  const ROUND_START_COMMANDS = ['匠心不竭', '帝临回光', '节镇关东'];
   const POS_NAMES = { front: '前锋', mid: '中军', rear: '大营' };
   const POS_ALIAS = { 前锋: 0, 中军: 1, 大营: 2, front: 0, mid: 1, rear: 2, 0: 0, 1: 1, 2: 2 };
   const STAT_KEYS = ['attack', 'def', 'ruse', 'speed', 'siege'];
@@ -585,6 +586,9 @@
       }
     }
     applyTeamBonuses() {
+      /* 官方兵种加成：同兵系 2 人 +5%、3 人 +10%，仅加成该兵系对应的两项属性；器械无兵种加成。
+         与阵营加成一样，以核心面板（等级成长 + 自由属性点，不含宝物/兵种固有属性）为基数独立相加。 */
+      const SYSTEM_BONUS_ATTRS = { '步': ['attack', 'def'], '骑': ['attack', 'speed'], '弓': ['def', 'speed'] };
       for (const side of ['A', 'B']) {
         const team = this.teams[side];
         const cCount = {}; const sCount = {};
@@ -611,19 +615,21 @@
         }
         let bestS = null, bestSC = 0;
         for (const k in sCount) if (sCount[k] > bestSC) { bestSC = sCount[k]; bestS = k; }
-        if (bestSC >= 2) {
-          const p = bestSC === 3 ? 0.10 : 0.08;
+        const bonusAttrs = SYSTEM_BONUS_ATTRS[bestS];
+        if (bestSC >= 2 && bonusAttrs) {
+          const p = bestSC === 3 ? 0.10 : 0.05;
           team.system = bestS; team.systemCount = bestSC; team.systemPct = p;
-          this.entry('systemBonus', `${team.name}获得${systemName(bestS)}兵种加成：${systemName(bestS)}武将攻击、速度提高${pct(p)}（${bestSC === 3 ? '三' : '两'}名同兵种）`, { side });
+          const attrTxt = bonusAttrs.map(k => STAT_NAMES[k]).join('、');
+          this.entry('systemBonus', `${team.name}获得${systemName(bestS)}兵种加成：${systemName(bestS)}武将${attrTxt}提高${pct(p)}（${bestSC === 3 ? '三' : '两'}名同兵种）`, { side });
           for (const u of team.heroes) {
             if (u.system !== bestS) continue;
-            for (const k of ['attack', 'speed']) {
+            const parts = [];
+            for (const k of bonusAttrs) {
               const add = u.coreStats[k] * p;
               u.permPct[k] += p;
+              parts.push(`${STAT_NAMES[k]}+${roundHalf(add)}（${roundHalf(u.coreStats[k] + add)}）`);
             }
-            const na = roundHalf(u.coreStats.attack * (1 + p));
-            const ns = roundHalf(u.coreStats.speed * (1 + p));
-            this.entry('systemBonus', `${this.unitName(u)}：攻击+${roundHalf(u.coreStats.attack * p)}（${na}），速度+${roundHalf(u.coreStats.speed * p)}（${ns}）`, { side, uid: u.uid });
+            this.entry('systemBonus', `${this.unitName(u)}：${parts.join('，')}`, { side, uid: u.uid });
           }
         }
       }
@@ -880,13 +886,38 @@
         }
       }
     }
+    /* 官方机制：属于「回合开始」统一结算的一类指挥（持续伤害/伤害结算型） */
+    roundPhaseRoute(t, p) {
+      if (p.on !== 'roundStart' || p.windowFromActivation) return null;
+      const kind = t.tactic.kind;
+      if (kind === 'command') {
+        const desc = (t.tactic.rawDesc || '') + ' ' + (p.raw || '');
+        const forced = ROUND_START_COMMANDS.indexOf(t.tactic.name) >= 0;
+        const hasDamage = (p.effects || []).some(e => e.t === 'damage');
+        if (forced || hasDamage || desc.indexOf('回合开始') >= 0) return 'roundStart';
+        /* 阶段目标与效果目标不一致（如附加给其他友军的群体效果）的，维持原回合开始统一结算 */
+        const pt = p.target || {};
+        const simple = (p.effects || []).every(e => !e.target || e.target === pt || JSON.stringify(e.target) === JSON.stringify(pt) || e.target.side === 'phaseTarget');
+        return simple ? 'targetAction' : 'roundStart';
+      }
+      /* 被动战法在接触前生效、整场持续；主动战法只在自身行动时发动。
+         它们的「每回合…」阶段都应在该武将自己的行动前（准备流程）结算。 */
+      return 'selfAction';
+    }
     registerTriggers() {
       this.triggers = [];
       for (const u of this.units) for (const t of u.tactics) {
         t.tactic.phases.forEach((p, pi) => {
           if (p.on === 'prep' || p.on === 'activate') return;
           if (p.windowFromActivation) return;
-          this.triggers.push({ unit: u, tactic: t, phase: p, on: p.on, key: t.tactic.id + ':' + pi, left: p.charges == null ? null : toNum(p.charges, 1) });
+          const trig = { unit: u, tactic: t, phase: p, on: p.on, key: t.tactic.id + ':' + pi, left: p.charges == null ? null : toNum(p.charges, 1) };
+          const route = this.roundPhaseRoute(t, p);
+          if (route) {
+            trig.route = route;
+            /* 一类指挥（每回合判定型）在施法者阵亡后仍应生效 */
+            if (route === 'targetAction') trig.allowDeadOwner = true;
+          }
+          this.triggers.push(trig);
         });
       }
     }
@@ -1158,7 +1189,7 @@
       if (field === 'damage') entry.damageHits += 1;
       else if (field === 'heal') entry.healHits += 1;
     }
-    addDot(target, eff, source, tactic, owner) {
+    addDot(target, eff, source, tactic, owner, opt) {
       if (!target || target.dead) return;
       if (this.beforeNegative(target, 'dot', { category: 'dot', dotType: eff.dot })) return;
       const srcStat = source.stats[eff.scale || (eff.dmg === 'phys' ? 'attack' : 'ruse')] || 0;
@@ -1174,12 +1205,22 @@
         element: eff.element || null, ignoreEvade: !!eff.ignoreEvade,
         armedSeq: this.actionSeq,
         cond: eff.cond || null,
-        left: eff.maxTimes == null ? Infinity : eff.maxTimes
+        left: eff.maxTimes == null ? Infinity : eff.maxTimes,
+        /* 由「回合开始」类指挥（匠心不竭/帝临回光/节镇关东）施加的持续伤害：在回合开始时统一跳伤 */
+        roundTick: !!(opt && opt.roundTick),
+        appliedRound: this.round,
+        perm: (eff.duration === 99)
       };
       // duration 就是剩余跳数：持续 N 回合 = 结算 N 次，跳完即消失（净化也会吞掉没跳完的份数）
       target.dots = target.dots.filter(d => d.type !== dot.type || (d.duration > 0 && d.left > 0));
       const existing = target.dots.find(d => d.type === dot.type);
       if (existing) {
+        /* 同一战法重复施加的整场持续伤害（如匠心不竭每回合开始的判定）不重复刷新、不刷屏 */
+        if (existing.tacticId === dot.tacticId && existing.sourceName === dot.sourceName && existing.perm && dot.perm) {
+          existing.duration = 99;
+          existing.left = Math.max(existing.left, dot.left);
+          return;
+        }
         // 同类不叠加：数值取高的那份，持续时间一律刷新为新挂上的值
         if (rate >= existing.rate) {
           Object.assign(existing, dot);
@@ -1423,7 +1464,6 @@
         if (this.over) break;
         this.round = r;
         this.startBlock('round', '第' + r + '回合', r);
-        this.resolvePrepared();
         this.fireRoundStart();
         const order = this.actionOrder();
         this.entry('order', `第${r}回合行动顺序：${order.map(u => this.unitName(u)).join(' → ')}`, { round: r });
@@ -1447,49 +1487,65 @@
       }
       return this.result();
     }
-    resolvePrepared() {
-      const units = this.units.filter(u => this.preparing.some(p => p.unit === u));
-      for (const u of units) {
+    /* 准备战法到期发动：在该武将自己的行动时段结算（而非回合开始的统一阶段），
+       保证先于其行动的武将施加的控制 / 解控 / 中断已经生效。 */
+    resolvePreparedFor(u) {
+      if (this.over || !this.isAlive(u)) return;
+      const due = [];
+      this.preparing = this.preparing.filter(p => {
+        if (p.unit !== u) return true;
+        if (p.round <= this.round) { due.push(p); return false; }
+        return true;
+      });
+      for (const p of due) {
         if (this.over) return;
-        const due = [];
-        this.preparing = this.preparing.filter(p => {
-          if (p.unit !== u) return true;
-          if (p.round <= this.round) { due.push(p); return false; }
-          return true;
-        });
-        for (const p of due) {
-          if (!this.isAlive(u)) continue;
-          if (this.hasControl(u, 'chaos')) {
-            this.entry('tactic', `${this.unitName(u)}处于混乱状态，${this.tacticName(p.tactic.tactic)}准备中断`, { side: u.side, uid: u.uid });
-            continue;
-          }
-          if (!this.tacticReachOk(u, p.tactic.tactic, { prepared: true })) {
-            this.entry('tactic', `${this.unitName(u)}的有效距离内没有目标，准备好的${this.tacticName(p.tactic.tactic)}未能生效`, { side: u.side, uid: u.uid, fail: true });
-            continue;
-          }
-          this.entry('tactic', `${this.unitName(u)}准备好的${this.tacticName(p.tactic.tactic)}发动！`, { side: u.side, uid: u.uid });
-          this.actionSeq += 1;
-          this.executeTactic(u, p.tactic, 'active', { prepared: true });
+        if (!this.isAlive(u)) continue;
+        if (this.hasControl(u, 'chaos')) {
+          this.entry('tactic', `${this.unitName(u)}处于混乱状态，${this.tacticName(p.tactic.tactic)}准备中断`, { side: u.side, uid: u.uid });
+          continue;
+        }
+        if (!this.tacticReachOk(u, p.tactic.tactic, { prepared: true })) {
+          this.entry('tactic', `${this.unitName(u)}的有效距离内没有目标，准备好的${this.tacticName(p.tactic.tactic)}未能生效`, { side: u.side, uid: u.uid, fail: true });
+          continue;
+        }
+        this.entry('tactic', `${this.unitName(u)}准备好的${this.tacticName(p.tactic.tactic)}发动！`, { side: u.side, uid: u.uid });
+        this.actionSeq += 1;
+        this.executeTactic(u, p.tactic, 'active', { prepared: true });
+        if (this.isAlive(u)) {
+          this.fireTriggers('afterTactic', u, { owner: u, tactic: p.tactic });
+          this.fireAllyAfterTactic(u, p.tactic);
+        }
+        if (p.repeatCast && this.isAlive(u)) {
+          this.entry('tactic', `${this.unitName(u)}的${this.tacticName(p.tactic.tactic)}再次发动（跳过准备）！`, { side: u.side, uid: u.uid });
+          this.executeTactic(u, p.tactic, 'active', { noRepeat: true });
           if (this.isAlive(u)) {
             this.fireTriggers('afterTactic', u, { owner: u, tactic: p.tactic });
             this.fireAllyAfterTactic(u, p.tactic);
           }
-          if (p.repeatCast && this.isAlive(u)) {
-            this.entry('tactic', `${this.unitName(u)}的${this.tacticName(p.tactic.tactic)}再次发动（跳过准备）！`, { side: u.side, uid: u.uid });
-            this.executeTactic(u, p.tactic, 'active', { noRepeat: true });
-            if (this.isAlive(u)) {
-              this.fireTriggers('afterTactic', u, { owner: u, tactic: p.tactic });
-              this.fireAllyAfterTactic(u, p.tactic);
-            }
-          }
         }
       }
     }
+    /* 混乱打断准备：清空该武将的全部准备条目（含尚未到期的），之后需要重新准备 */
+    interruptPrepared(u) {
+      const mine = this.preparing.filter(p => p.unit === u);
+      if (!mine.length) return;
+      this.preparing = this.preparing.filter(p => p.unit !== u);
+      for (const p of mine) {
+        this.entry('tactic', `${this.unitName(u)}处于混乱状态，${this.tacticName(p.tactic.tactic)}准备中断`, { side: u.side, uid: u.uid });
+      }
+    }
     fireRoundStart() {
+      /* 回合开始先结算由「回合开始」类指挥施加的持续伤害（匠心不竭等「每回合开始时损失兵力」） */
+      this.tickRoundStartDots();
       for (const u of this.actionOrder()) {
         if (this.over) break;
         this.applyRoundTrait(u);
-        this.fireTriggers('roundStart', u, { owner: u });
+        /* 仅结算真正属于「回合开始」的一类指挥（匠心不竭、疲兵沮意、守静却敌等） */
+        const starts = this.triggers.filter(x => x.on === 'roundStart' && x.route === 'roundStart' && x.unit === u);
+        for (const trig of starts) {
+          if (this.over) break;
+          this.tryTrigger(trig, { owner: u, roundRoute: 'roundStart' });
+        }
         const armed = this.triggers.filter(x => x.on === 'countArmed' && x.unit === u && this.isAlive(u));
         for (const trig of armed) {
           const key = trig.phase.armKey || (trig.tactic.tactic.id + ':armed');
@@ -1497,6 +1553,62 @@
             delete u._armed[key];
             this.tryTrigger(trig, { owner: u });
           }
+        }
+      }
+      if (this.over) return;
+      this.tickRoundStartDots(true);
+    }
+    /* 原 roundStart 阶段中不属于「回合开始」的部分，改为在该武将自己的行动前（准备流程）结算：
+       1) 被动/主动的「每回合…」效果 → 拥有者自己行动前（selfAction）；
+       2) 一类指挥的「每回合有X%几率…」判定 → 效果适用对象各自行动前逐人判定（targetAction）。 */
+    fireUnitRoundPhases(u) {
+      if (this.over || !this.isAlive(u)) return;
+      for (const trig of this.triggers) {
+        if (this.over) break;
+        if (trig.on !== 'roundStart' || trig.route !== 'selfAction' || trig.unit !== u) continue;
+        this.tryTrigger(trig, { owner: u, actionUnit: u });
+      }
+      const targeted = this.triggers.filter(x => x.on === 'roundStart' && x.route === 'targetAction');
+      for (const trig of targeted) {
+        if (this.over) break;
+        if (!trig.unit || !this.isAlive(trig.unit)) continue;
+        if (!this.roundPhaseCoversUnit(trig, u)) continue;
+        this.tryTrigger(trig, { owner: trig.unit, actionUnit: u, forceTargets: [u] });
+      }
+    }
+    roundPhaseCoversUnit(trig, u) {
+      const phase = trig.phase;
+      const spec = phase.target || {};
+      const owner = trig.unit;
+      const side = spec.side || 'enemy';
+      if (!this.isAlive(u)) return false;
+      if (spec.selfOnly || side === 'self') return u === owner;
+      if (side === 'ally') { if (u.side !== owner.side) return false; }
+      else if (side === 'enemy') {
+        if (u.side === owner.side) return false;
+        if (this.hasState(u, 'untargetable')) return false;
+      } else if (side !== 'any' && side !== 'allUnits') return false;
+      if (spec.heroNames && spec.heroNames.indexOf(u.hero.name) < 0) return false;
+      if (spec.starMin != null && heroStar(u.hero) < spec.starMin) return false;
+      if (spec.pos && u.posKey !== spec.pos) return false;
+      if (spec.posIn && spec.posIn.indexOf(u.posKey) < 0) return false;
+      if (spec.system && u.system !== spec.system) return false;
+      const distLimit = spec.distance != null ? spec.distance : this.tacticDistance(owner, trig.tactic.tactic);
+      if (distLimit != null && distLimit > 0 && this.distanceBetween(owner, u) > distLimit) return false;
+      return true;
+    }
+    /* 回合开始时统一结算「回合开始」类指挥施加的持续伤害（每回合开始时损失一定兵力）。
+       onlyNew=true 时只结算本轮回合开始新施加的，保证第 1 回合也能出伤。 */
+    tickRoundStartDots(onlyNew) {
+      for (const u of this.actionOrder()) {
+        if (this.over) break;
+        if (!this.isAlive(u) || !u.dots.length) continue;
+        for (const d of u.dots.slice()) {
+          if (this.over || !this.isAlive(u)) break;
+          if (d.cond || !d.roundTick) continue;
+          const isNew = d.appliedRound === this.round;
+          if (onlyNew ? !isNew : isNew) continue;
+          this.resolveDot(d, u);
         }
       }
     }
@@ -1525,10 +1637,12 @@
         this.fireTriggers('actionStart', u, { owner: u, tactic: t }, t);
       }
       this.fireAllyActionStart(u);
+      this.fireUnitRoundPhases(u);
       this.tickRestHeals(u);
       this.processPendingOnActionStart(u);
       if (u.dead) return;
       if (this.hasControl(u, 'chaos')) {
+        this.interruptPrepared(u);
         this.entry('control', `${this.unitName(u)}处于混乱状态，无法执行行动`, { side: u.side, uid: u.uid });
         this.fireActionEnd(u);
         this.entry('action', `【${u.hero.name}】行动结束`, { side: u.side, uid: u.uid });
@@ -1536,6 +1650,8 @@
         u.actedRound = this.round;
         return;
       }
+      this.resolvePreparedFor(u);
+      if (u.dead) { this.entry('action', `【${u.hero.name}】无法再战`, { side: u.side, uid: u.uid, dead: true }); return; }
       const hesitate = this.hasControl(u, 'hesitate');
       if (!hesitate) this.tryActiveTactics(u);
       else this.entry('control', `${this.unitName(u)}处于犹豫状态，无法发动主动战法`, { side: u.side, uid: u.uid });
@@ -1848,7 +1964,7 @@
     }
     tryTrigger(trig, ctx) {
       if (this.over) return;
-      if (!this.isAlive(trig.unit)) return;
+      if (!this.isAlive(trig.unit) && !trig.allowDeadOwner) return;
       ctx = ctx || {};
       const phase = trig.phase;
       if (trig.left != null && trig.left <= 0) return;
@@ -1975,7 +2091,7 @@
         : (phase.actorDamaged && ctx.damaged && this.isAlive(ctx.damaged) ? ctx.damaged : trig.unit);
       const runPhase = (chancePassed) => {
         if (this.dmgDepth > 0) trig._chainId = this.dmgChainId;
-        const baseCtx = Object.assign({ kind: trig.tactic.tactic.kind, trigger: trig.on, chancePassed, eventTarget, lockedTargets: trig.tactic.lockedTargets }, ctx, { tacticOwner: trig.unit });
+        const baseCtx = Object.assign({ kind: trig.tactic.tactic.kind, trigger: trig.on, chancePassed, eventTarget, lockedTargets: trig.tactic.lockedTargets, allowDeadOwner: !!trig.allowDeadOwner }, ctx, { tacticOwner: trig.unit });
         if (phase.perTarget) {
           /* 以每个目标自身为施法者依次结算（如我方群体每人各自恢复并各抽一名敌军降伤） */
           const list = (trig.tactic.lockedTargets && trig.tactic.lockedTargets.length)
@@ -2245,13 +2361,14 @@
       }
     }
     executePhase(u, tacticEntry, phase, ctx) {
-      if (!u || !this.isAlive(u) || this.over) return;
+      if (!u || (!this.isAlive(u) && !(ctx && ctx.allowDeadOwner)) || this.over) return;
       const tactic = tacticEntry.tactic || tacticEntry;
       const pCtx = Object.assign({ tacticDistance: this.tacticDistance(u, tactic) }, ctx || {});
       pCtx.tacticOwner = pCtx.tacticOwner || u;
       if (phase.require && !this.requireOk(phase.require, u, pCtx)) return;
       if (phase.sharedTarget && phase.target) {
-        pCtx.phaseTargets = this.resolveTargets(u, phase.target, Object.assign({ defaultDistance: pCtx.tacticDistance }, pCtx));
+        if (pCtx.forceTargets && pCtx.forceTargets.length) pCtx.phaseTargets = pCtx.forceTargets.filter(t => this.isAlive(t));
+        else pCtx.phaseTargets = this.resolveTargets(u, phase.target, Object.assign({ defaultDistance: pCtx.tacticDistance }, pCtx));
       }
       if (phase.ifDmgType) {
         const info = pCtx.damageInfo;
@@ -2313,6 +2430,10 @@
       }
       let targets;
       if (spec.side === 'phaseTarget') targets = (ctx.phaseTargets || []).slice();
+      else if (ctx.forceTargets && ctx.forceTargets.length && (!eff.target || eff.target === phase.target || JSON.stringify(eff.target) === JSON.stringify(phase.target || {}))) {
+        /* 按对象逐人判定（每回合判定型指挥）：本次只作用于当前对象 */
+        targets = ctx.forceTargets.filter(t => this.isAlive(t));
+      }
       else targets = this.resolveTargets(u, spec, Object.assign({ defaultDistance: ctx.tacticDistance }, ctx));
       if (phase.excludeCasterSource && ctx.source) targets = targets.filter(t => t !== ctx.source);
       if (!targets.length) return;
@@ -2416,7 +2537,7 @@
           for (const t of targets) {
             if (!this.isAlive(t)) continue;
             if (elephantBlock(t)) continue;
-            this.addDot(t, eff, u, tactic, owner);
+            this.addDot(t, eff, u, tactic, owner, { roundTick: ctx.roundRoute === 'roundStart' });
           }
           break;
         case 'dotNow': {
@@ -3180,6 +3301,8 @@
       for (const d of u.dots.slice()) {
         if (this.over || !this.isAlive(u)) return;
         if (d.cond) continue;
+        /* roundTick：回合开始类指挥的持续伤害已在 fireRoundStart 统一结算，此处不再重复跳伤 */
+        if (d.roundTick) continue;
         if (d.armedSeq >= this.actionSeq) continue;
         this.resolveDot(d, u);
       }
