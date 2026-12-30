@@ -852,7 +852,7 @@
       }
       const commands = [];
       for (const u of sorted) for (const t of u.tactics) if (t.tactic.kind === 'command') commands.push({ u, t });
-      const isType2 = (t) => ['始计'].includes(t.name);
+      const isType2 = (t) => this.cmdClassOf(t) === 2;
       for (const { u, t } of commands) {
         const stat = this.tacticStatOf(u, t.tactic.id);
         stat.casts = Math.max(1, stat.casts);
@@ -877,6 +877,8 @@
          同一战法多个阶段共用同一次锁定结果（例如相同目标范围的效果阶段），只抽取一次。 */
       for (const u of this.units) for (const t of u.tactics) {
         t.lockedTargets = null;
+        /* 二类指挥实时选目标，不锁定战前目标 */
+        if (this.cmdClassOf(t.tactic) === 2) continue;
         const lockPhase = t.tactic.phases.find(p => p.lockTargets);
         if (!lockPhase) continue;
         const locked = this.resolveTargets(u, lockPhase.target || {}, { defaultDistance: this.tacticDistance(u, t.tactic) });
@@ -886,11 +888,22 @@
         }
       }
     }
+    /* 指挥战法分类：一类 = 准备回合锁定数值/目标，携带者阵亡后已生效效果继续；
+       二类 = 战斗中实时计算，携带者阵亡后不再产生新效果。
+       以数据层 commandClass 字段为准（1/2），缺省时按是否含 prep 阶段兜底。 */
+    cmdClassOf(tactic) {
+      if (!tactic || tactic.kind !== 'command') return 0;
+      if (tactic.commandClass === 1 || tactic.commandClass === 2) return tactic.commandClass;
+      const hasPrep = (tactic.phases || []).some(p => p.on === 'prep');
+      return hasPrep ? 1 : 2;
+    }
     /* 官方机制：属于「回合开始」统一结算的一类指挥（持续伤害/伤害结算型） */
     roundPhaseRoute(t, p) {
       if (p.on !== 'roundStart' || p.windowFromActivation) return null;
       const kind = t.tactic.kind;
       if (kind === 'command') {
+        /* 二类指挥的「每回合」阶段：拥有者自己行动前实时结算，阵亡即停 */
+        if (this.cmdClassOf(t.tactic) === 2) return 'selfAction';
         const desc = (t.tactic.rawDesc || '') + ' ' + (p.raw || '');
         const forced = ROUND_START_COMMANDS.indexOf(t.tactic.name) >= 0;
         const hasDamage = (p.effects || []).some(e => e.t === 'damage');
@@ -914,8 +927,8 @@
           const route = this.roundPhaseRoute(t, p);
           if (route) {
             trig.route = route;
-            /* 一类指挥（每回合判定型）在施法者阵亡后仍应生效 */
-            if (route === 'targetAction') trig.allowDeadOwner = true;
+            /* 一类指挥在施法者阵亡后仍应生效；二类指挥阵亡即停（不设 allowDeadOwner） */
+            if (this.cmdClassOf(t.tactic) === 1 && (route === 'targetAction' || route === 'roundStart')) trig.allowDeadOwner = true;
           }
           this.triggers.push(trig);
         });
@@ -1537,16 +1550,19 @@
     fireRoundStart() {
       /* 回合开始先结算由「回合开始」类指挥施加的持续伤害（匠心不竭等「每回合开始时损失兵力」） */
       this.tickRoundStartDots();
-      for (const u of this.actionOrder()) {
+      /* 一类指挥携带者阵亡后，其已开局的回合开始型效果仍继续结算，因此遍历包含阵亡单位 */
+      const aliveOrder = this.actionOrder();
+      const deadUnits = this.units.filter(u => !this.isAlive(u));
+      for (const u of aliveOrder.concat(deadUnits)) {
         if (this.over) break;
-        this.applyRoundTrait(u);
+        if (this.isAlive(u)) this.applyRoundTrait(u);
         /* 仅结算真正属于「回合开始」的一类指挥（匠心不竭、疲兵沮意、守静却敌等） */
         const starts = this.triggers.filter(x => x.on === 'roundStart' && x.route === 'roundStart' && x.unit === u);
         for (const trig of starts) {
           if (this.over) break;
           this.tryTrigger(trig, { owner: u, roundRoute: 'roundStart' });
         }
-        const armed = this.triggers.filter(x => x.on === 'countArmed' && x.unit === u && this.isAlive(u));
+        const armed = this.isAlive(u) ? this.triggers.filter(x => x.on === 'countArmed' && x.unit === u) : [];
         for (const trig of armed) {
           const key = trig.phase.armKey || (trig.tactic.tactic.id + ':armed');
           if (u._armed && u._armed[key] === this.round) {
@@ -1571,7 +1587,7 @@
       const targeted = this.triggers.filter(x => x.on === 'roundStart' && x.route === 'targetAction');
       for (const trig of targeted) {
         if (this.over) break;
-        if (!trig.unit || !this.isAlive(trig.unit)) continue;
+        if (!trig.unit || (!this.isAlive(trig.unit) && !trig.allowDeadOwner)) continue;
         if (!this.roundPhaseCoversUnit(trig, u)) continue;
         this.tryTrigger(trig, { owner: trig.unit, actionUnit: u, forceTargets: [u] });
       }
