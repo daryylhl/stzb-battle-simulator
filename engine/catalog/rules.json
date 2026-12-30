@@ -3783,7 +3783,531 @@
       ],
       "回合后阶段": []
     },
-    "preparedSuffix": "(预备)"
+    "preparedSuffix": "(预备)",
+    "buffScenes": {
+      "note": "『加持』场景口径唯一出处：先按加持实际发生的时机归 4 大类，再按执行路由/对象细分；每个阶段只归入一个主场景（groups），跨时点的『延迟加持/发动后起算/光环持续』列 specialScenes，概率/窗口/限额/条件/目标只是定语（modifiers）。",
+      "groups": {
+        "准备回合加持": {
+          "when": "战斗开始前的部署阶段（prep），效果在战前即生效",
+          "match": [
+            {
+              "on": [
+                "prep"
+              ]
+            }
+          ],
+          "splits": {
+            "被动战法（战前生效）": {
+              "match": [
+                {
+                  "on": [
+                    "prep"
+                  ],
+                  "kind": [
+                    "passive"
+                  ]
+                }
+              ]
+            },
+            "指挥战法（战前锁定，均为一类指挥）": {
+              "match": [
+                {
+                  "on": [
+                    "prep"
+                  ],
+                  "kind": [
+                    "command"
+                  ]
+                }
+              ]
+            }
+          },
+          "note": "原『主动/追击战法的战前效果』拆分已移除：【反击】【拔剑护主】实为主动战法发动时生效，已由 prep 改回 activate。"
+        },
+        "回合开始加持": {
+          "when": "每个正式回合开始时统一抽选目标并结算（不是武将行动时）",
+          "match": [
+            {
+              "on": [
+                "roundStart"
+              ],
+              "route": "roundStart"
+            }
+          ],
+          "splits": {
+            "对敌军": {
+              "match": [
+                {
+                  "on": [
+                    "roundStart"
+                  ],
+                  "route": "roundStart",
+                  "targetSide": [
+                    "enemy"
+                  ]
+                }
+              ]
+            },
+            "对我军": {
+              "match": [
+                {
+                  "on": [
+                    "roundStart"
+                  ],
+                  "route": "roundStart",
+                  "targetSide": [
+                    "ally",
+                    "lockedAlly"
+                  ]
+                }
+              ]
+            },
+            "对自身": {
+              "match": [
+                {
+                  "on": [
+                    "roundStart"
+                  ],
+                  "route": "roundStart",
+                  "targetSide": [
+                    "self"
+                  ]
+                }
+              ]
+            }
+          },
+          "note": "原按『必然/几率/指定回合窗口』拆分与 modifiers 的概率判定/回合窗口 重复且互相重叠（必然∩窗口 23 阶段、几率∩窗口 3 阶段），已删除，改为按作用对象互斥拆分。数据 on=roundStart 但路由为 targetAction/selfAction 的阶段归『行动阶段加持』。"
+        },
+        "行动阶段加持": {
+          "when": "武将行动时加持（行动开始 / 自身行动前 / 目标行动前 / 主动或追击战法发动时）",
+          "match": [
+            {
+              "on": [
+                "actionStart"
+              ]
+            },
+            {
+              "on": [
+                "roundStart"
+              ],
+              "route": [
+                "targetAction",
+                "selfAction"
+              ]
+            },
+            {
+              "on": [
+                "activate"
+              ]
+            }
+          ],
+          "splits": {
+            "行动开始时（行动开始触发）": {
+              "match": [
+                {
+                  "on": [
+                    "actionStart"
+                  ]
+                }
+              ]
+            },
+            "自身行动前（每回合类被动/二类指挥）": {
+              "match": [
+                {
+                  "on": [
+                    "roundStart"
+                  ],
+                  "route": "selfAction"
+                }
+              ]
+            },
+            "目标行动前（每回合类一类指挥）": {
+              "match": [
+                {
+                  "on": [
+                    "roundStart"
+                  ],
+                  "route": "targetAction"
+                }
+              ]
+            },
+            "主动战法发动时": {
+              "match": [
+                {
+                  "on": [
+                    "activate"
+                  ],
+                  "kind": [
+                    "active"
+                  ]
+                }
+              ]
+            },
+            "追击战法发动时": {
+              "match": [
+                {
+                  "on": [
+                    "activate"
+                  ],
+                  "kind": [
+                    "chase"
+                  ]
+                }
+              ]
+            }
+          },
+          "note": "原『主动（瞬发）』与『主动（准备）』是同一发动时点，仅差是否需要准备，已合并，是否需要准备见 modifiers.准备战法。activate 只对应发动时；开始准备时另见触发时点加持/开始准备战法时（prepareStart）。已把【存嗣流愿】【猜忌】【列营守险】【密谋定蜀】误挂的非发动时点（damaged/roundStart/attemptTactic）拆正：发动时效果归 activate，后续触发另起阶段。"
+        },
+        "触发时点加持": {
+          "when": "战斗中由事件触发，不是固定阶段",
+          "match": [
+            {
+              "on": [
+                "damaged",
+                "beforeDamaged",
+                "dealtDamage",
+                "enemyDamaged",
+                "afterNormal",
+                "afterTactic",
+                "attemptTactic",
+                "prepareStart",
+                "hpThreshold",
+                "beforeNegative",
+                "healReceived",
+                "attrUp",
+                "attrDown",
+                "appliedDot",
+                "moraleUp",
+                "sharedExhaust",
+                "roundEnd",
+                "actionEnd"
+              ]
+            }
+          ],
+          "splits": {
+            "受到伤害后": {
+              "match": [
+                {
+                  "on": [
+                    "damaged"
+                  ]
+                }
+              ]
+            },
+            "受到伤害前": {
+              "match": [
+                {
+                  "on": [
+                    "beforeDamaged"
+                  ]
+                }
+              ]
+            },
+            "造成伤害后": {
+              "match": [
+                {
+                  "on": [
+                    "dealtDamage"
+                  ]
+                }
+              ]
+            },
+            "敌方受击后": {
+              "match": [
+                {
+                  "on": [
+                    "enemyDamaged"
+                  ]
+                }
+              ]
+            },
+            "普通攻击后": {
+              "match": [
+                {
+                  "on": [
+                    "afterNormal"
+                  ]
+                }
+              ]
+            },
+            "战法发动后": {
+              "match": [
+                {
+                  "on": [
+                    "afterTactic"
+                  ]
+                }
+              ]
+            },
+            "尝试发动战法时": {
+              "match": [
+                {
+                  "on": [
+                    "attemptTactic"
+                  ]
+                }
+              ]
+            },
+            "开始准备战法时": {
+              "match": [
+                {
+                  "on": [
+                    "prepareStart"
+                  ]
+                }
+              ]
+            },
+            "兵力低于阈值": {
+              "match": [
+                {
+                  "on": [
+                    "hpThreshold"
+                  ]
+                }
+              ]
+            },
+            "受到负面效果前": {
+              "match": [
+                {
+                  "on": [
+                    "beforeNegative"
+                  ]
+                }
+              ]
+            },
+            "受到恢复时": {
+              "match": [
+                {
+                  "on": [
+                    "healReceived"
+                  ]
+                }
+              ]
+            },
+            "属性提高时": {
+              "match": [
+                {
+                  "on": [
+                    "attrUp"
+                  ]
+                }
+              ]
+            },
+            "属性降低时": {
+              "match": [
+                {
+                  "on": [
+                    "attrDown"
+                  ]
+                }
+              ]
+            },
+            "施加持续伤害时": {
+              "match": [
+                {
+                  "on": [
+                    "appliedDot"
+                  ]
+                }
+              ]
+            },
+            "士气提升时": {
+              "match": [
+                {
+                  "on": [
+                    "moraleUp"
+                  ]
+                }
+              ]
+            },
+            "共享次数耗尽时": {
+              "match": [
+                {
+                  "on": [
+                    "sharedExhaust"
+                  ]
+                }
+              ]
+            },
+            "回合结束时": {
+              "match": [
+                {
+                  "on": [
+                    "roundEnd"
+                  ]
+                }
+              ]
+            },
+            "行动结束时": {
+              "match": [
+                {
+                  "on": [
+                    "actionEnd"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "specialScenes": {
+        "延迟加持": {
+          "when": "触发时只登记/排期，真正加持发生在之后的回合或行动",
+          "match": [
+            {
+              "effect": "pending"
+            },
+            {
+              "phaseField": "delayRounds"
+            }
+          ],
+          "splits": {
+            "延迟控制（下一次行动时施加）": {
+              "match": [
+                {
+                  "effect": "pending",
+                  "effectFields": [
+                    "controls",
+                    "control",
+                    "when"
+                  ]
+                }
+              ],
+              "note": "如【俭仪蹈和】【云垂】【竭忠尽智】"
+            },
+            "延迟结算（指定回合/相对回合）": {
+              "match": [
+                {
+                  "effect": "pending",
+                  "effectFields": [
+                    "atRound",
+                    "atRoundOffset"
+                  ]
+                },
+                {
+                  "phaseField": "delayRounds"
+                }
+              ],
+              "note": "如【西乡武功】【明慧通透】【未雨绸缪】【当阳桥】"
+            }
+          },
+          "note": "原口径把所有 pending 都说成按 atRound/atRoundOffset 决定生效回合，漏了 controls/when=control 这类延迟控制，已拆成两类。"
+        },
+        "发动后起算窗口": {
+          "when": "战法发动成功时才登记触发器，生效窗口从发动回合起算，准备回合不注册",
+          "match": [
+            {
+              "phaseField": "windowFromActivation"
+            }
+          ],
+          "note": "当前为【鬼谋XP】第2阶段（每回合40%随机控制）与【猜忌】第2阶段（每回合开始移除激活时锁定目标的有益状态，sameTarget+linkedTargets）；数据 on=roundStart 但不走回合开始统一结算，此前因登记触发器缺少 route 而从未触发，已在引擎补 route=roundStart。"
+        },
+        "光环持续加持": {
+          "when": "每回合自动持续作用于范围内目标，不是一次性施加",
+          "match": [
+            {
+              "phaseField": "aura"
+            },
+            {
+              "phaseField": "allyAura"
+            },
+            {
+              "phaseField": "auraOpponent"
+            }
+          ]
+        }
+      },
+      "notScene": {
+        "锁定/共享目标": {
+          "note": "属于选目标口径，不是时机口径，不得混入加持场景",
+          "phaseFields": [
+            "sharedTarget",
+            "lockTargets",
+            "lockTarget",
+            "sameTarget"
+          ],
+          "targetSides": [
+            "lockedAlly",
+            "linkedTargets",
+            "phaseTarget"
+          ]
+        }
+      },
+      "modifiers": {
+        "概率判定": {
+          "note": "有几率判定、非必然",
+          "phaseFields": [
+            "chance",
+            "chanceRamp",
+            "chanceScale",
+            "chanceGrowth",
+            "chanceLv",
+            "chanceBaseAttr",
+            "independent",
+            "independentProb"
+          ],
+          "effectFields": [
+            "pChance"
+          ]
+        },
+        "回合窗口": {
+          "note": "前N回合/指定回合/第N回合起/每N回合；windowFromActivation 另计入 specialScenes.发动后起算窗口",
+          "phaseFields": [
+            "window",
+            "windowFromActivation"
+          ]
+        },
+        "次数限额": {
+          "note": "仅首次/每N次/次数上限；firstPerRound 实际是效果级字段（【赐剑长驱】recast 效果），不是阶段字段",
+          "phaseFields": [
+            "charges",
+            "everyN",
+            "countKey",
+            "oncePerRound",
+            "oncePerRoundPerTarget"
+          ],
+          "effectFields": [
+            "firstPerRound"
+          ]
+        },
+        "准备战法": {
+          "note": "主动战法是否需准备（不等于准备回合 prep；也不等于开始准备战法时 prepareStart）",
+          "phaseFields": [
+            "prepare"
+          ]
+        },
+        "触发条件": {
+          "note": "if* 条件字段与 require 类筛选；require 关键字支持 systemsDiffer/baseDistancesDiffer/posFront/posMid/posRear/allFemale/onlyBowAndCavalry/enemyMoraleLower/moraleHigh",
+          "phaseFields": [
+            "require",
+            "requireSameTroop",
+            "requireOwnMod",
+            "requireAllyNames",
+            "jointAllyNames",
+            "actorSource",
+            "actorDamaged",
+            "selfDamagedOnly",
+            "damagedPos",
+            "posOnly",
+            "posIn",
+            "actedOnly",
+            "threshold"
+          ],
+          "phaseFieldsPrefix": "if"
+        },
+        "目标侧": {
+          "note": "加持对象：ally/enemy/self/attackTarget/source/damagedEnemy/... 阶段与效果合计共 15 种（linkedTargets 表示沿用同一次发动激活时锁定的目标）",
+          "phaseFields": [
+            "target.side"
+          ]
+        }
+      },
+      "reserved": {
+        "beforeCast": {
+          "note": "引擎已支持 beforeCast（成功发动、效果结算前）触发器，当前 648 个战法 0 阶段使用，暂不列为场景；一旦有数据应归入 行动阶段加持·主动/追击战法发动前"
+        }
+      }
+    }
   },
   "reportIndent": {
     "note": "真实战报缩进口径（展示层唯一出处）：父行开启一级缩进作用域，其直接结算明细行缩进一个制表符；遇到下一个顶层行或阶段标题时关闭作用域",
@@ -3930,18 +4454,36 @@
   "controlStates": {
     "policy": "fourDistinctStates",
     "source": "网易《率土之滨》官网战法页/战法调整预告与官网攻略（大神《关于控制战法,你知道多少?》《看不懂战法?一文教你看懂战法中所有词条》《控制战法专篇(四)》）：怯战、犹豫、混乱、暴走为四种相互独立控制，即时型与预备型分开计时；洞察免疫混乱、犹豫、怯战、暴走与挑衅",
-    "words": ["混乱", "犹豫", "怯战", "暴走"],
+    "words": [
+      "混乱",
+      "犹豫",
+      "怯战",
+      "暴走"
+    ],
     "effects": {
       "混乱": "使武将无法行动，不能施放主动战法，也不能普通攻击（覆盖犹豫+怯战，追击无从触发）",
       "犹豫": "无法施放主动战法（含试图发动与打断准备），普通攻击与追击照常",
       "怯战": "无法进行普通攻击（追击无从触发），主动战法照常",
       "暴走": "不剥夺行动；有效距离内普通攻击与战法目标在敌我双方（不含施放者自身）随机选取"
     },
-    "noAction": ["混乱"],
-    "noActiveSkill": ["混乱", "犹豫"],
-    "noNormalAttack": ["混乱", "怯战"],
-    "randomizeTarget": ["暴走"],
-    "interruptPrepare": ["混乱", "犹豫"],
+    "noAction": [
+      "混乱"
+    ],
+    "noActiveSkill": [
+      "混乱",
+      "犹豫"
+    ],
+    "noNormalAttack": [
+      "混乱",
+      "怯战"
+    ],
+    "randomizeTarget": [
+      "暴走"
+    ],
+    "interruptPrepare": [
+      "混乱",
+      "犹豫"
+    ],
     "version": 1
   }
 }

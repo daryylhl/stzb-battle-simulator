@@ -412,8 +412,20 @@ def _rows_from_ref(ref_result):
         normal_dmg = round((ts.get("normal") or {}).get("damage") or 0)
         dmg_done = round(st.get("dealt") or 0)
         skill_stats = []
+        # 先按携带顺序列出全部战法（含未生效/0 次的战法），再补入统计里额外的战法条目
+        seen = set()
+        for t in u.get("tactics") or []:
+            k = str(t.get("id"))
+            v = ts.get(k) or {}
+            skill_stats.append({
+                "id": k, "name": t.get("name"), "quality": t.get("quality") or "",
+                "type": t.get("kind") or "",
+                "casts": v.get("casts", 0), "dmg": round(v.get("damage") or 0),
+                "heal": round(v.get("heal") or 0),
+            })
+            seen.add(k)
         for k, v in ts.items():
-            if k == "normal":
+            if k == "normal" or k in seen:
                 continue
             info = _tactic_info(k)
             skill_stats.append({
