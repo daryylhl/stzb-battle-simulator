@@ -266,7 +266,7 @@
   /* 战法等级复刻：源数据同时给了 1 级和满级两套数值。
    * 实测 642 个战法的两级描述，比例固定为 1 级 50% → 满级 100%；
    * 只有带「受XX影响」的数值和百分比会缩放，固定属性点数（如三军夺帅 +10 攻击）不随等级变化。 */
-  const LEVEL_SCALED_FIELDS = ['rate', 'heal', 'chance', 'extraTargetChance'];
+  const LEVEL_SCALED_FIELDS = ['rate', 'rateAlt', 'heal', 'chance', 'extraTargetChance'];
   function tacticLevelMax() { return Math.max(1, Math.floor(RULES.tacticLevel.max)); }
   function tacticLevelRatio(lv) {
     const mx = tacticLevelMax();
@@ -285,16 +285,24 @@
     const eff = p ? p.min + (p.max - p.min) * r : p;
     const out = Object.assign({}, t, {
       probability: p ? { min: eff, max: eff, raw: p.raw } : p,
-      phases: (t.phases || []).map(ph => Object.assign({}, ph, {
-        effects: (ph.effects || []).map(e => {
-          const clone = Object.assign({}, e);
-          for (const k of LEVEL_SCALED_FIELDS) if (typeof clone[k] === 'number') clone[k] = clone[k] * num;
-          // mod 的 value 是增减伤百分比；stat 的 value 只在受属性影响时随等级走
-          if (typeof clone.value === 'number' &&
-            (clone.t === 'mod' || (clone.growth && Number(clone.growth) !== 0))) clone.value = clone.value * num;
-          return clone;
-        })
-      }))
+      phases: (t.phases || []).map(ph => {
+        const nph = Object.assign({}, ph, {
+          effects: (ph.effects || []).map(e => {
+            const clone = Object.assign({}, e);
+            for (const k of LEVEL_SCALED_FIELDS) if (typeof clone[k] === 'number') clone[k] = clone[k] * num;
+            // mod 的 value 是增减伤百分比；stat 的 value 只在受属性影响或显式 lvScale 时随等级走
+            if (typeof clone.value === 'number' &&
+              (clone.t === 'mod' || clone.lvScale || (clone.growth && Number(clone.growth) !== 0))) clone.value = clone.value * num;
+            return clone;
+          })
+        });
+        // 阶段级几率默认不随等级缩放；显式 chanceLv 的阶段（如青丘媚祸）1 级为满级的一半
+        if (ph.chanceLv) {
+          if (typeof ph.chance === 'number') nph.chance = ph.chance * num;
+          if (typeof ph.chanceGrowth === 'number') nph.chanceGrowth = ph.chanceGrowth * num;
+        }
+        return nph;
+      })
     });
     delete out._byLevel;
     cache[rounded] = out;
@@ -1026,6 +1034,7 @@
         vsPos: opt.vsPos, vsMostTroops: !!opt.vsMostTroops, vsLeastTroops: !!opt.vsLeastTroops,
         minRound: opt.minRound, maxRound: opt.maxRound, terrain: opt.terrain,
         mainTacticOnly: !!opt.mainTacticOnly, dmgType: opt.dmgType || null,
+        tacticNames: opt.tacticNames || null,
         requireSelfDot: opt.requireSelfDot || null,
         charges: opt.charges == null ? null : opt.charges,
         untilNextAction: !!opt.untilNextAction,
@@ -1042,8 +1051,9 @@
         let txt;
         if (m.side === 'taken') txt = `${this.unitName(target)}受到的${dtypeName(m.dtype)}伤害${val >= 0 ? '提高' : '降低'}${pct(Math.abs(val))}`;
         else if (m.side === 'healReceive') txt = `${this.unitName(target)}受到的恢复效果提高${pct(val)}`;
+        else if (m.side === 'rateAdd') txt = `${this.unitName(target)}的${m.sourceName || '战法'}伤害率${val >= 0 ? '提高' : '降低'}${pct(Math.abs(val))}`;
         else txt = `${this.unitName(target)}造成的${dtypeName(m.dtype)}伤害${val >= 0 ? '提高' : '降低'}${pct(Math.abs(val))}`;
-        this.entry('buff', txt + (m.sourceName ? '（' + m.sourceName + '）' : ''), { side: target.side, uid: target.uid });
+        this.entry('buff', txt + (m.sourceName && m.side !== 'rateAdd' ? '（' + m.sourceName + '）' : ''), { side: target.side, uid: target.uid });
       }
       return m;
     }
@@ -1122,10 +1132,10 @@
     purgeUnit(u, sourceName) {
       const had = u.states.filter(s => !NEGATIVE_STATES.includes(s.state) && s.state !== 'cleanse').length +
         u.statMods.filter(m => m.value > 0).length +
-        u.mods.filter(m => (m.side === 'dealt' && m.value > 0) || (m.side === 'taken' && m.value < 0) || (m.side === 'healReceive' && m.value > 0)).length;
+        u.mods.filter(m => (m.side === 'dealt' && m.value > 0) || (m.side === 'taken' && m.value < 0) || (m.side === 'healReceive' && m.value > 0) || (m.side === 'rateAdd' && m.value > 0)).length;
       u.states = u.states.filter(s => NEGATIVE_STATES.includes(s.state));
       u.statMods = u.statMods.filter(m => !(m.value > 0));
-      u.mods = u.mods.filter(m => !((m.side === 'dealt' && m.value > 0) || (m.side === 'taken' && m.value < 0) || (m.side === 'healReceive' && m.value > 0)));
+      u.mods = u.mods.filter(m => !((m.side === 'dealt' && m.value > 0) || (m.side === 'taken' && m.value < 0) || (m.side === 'healReceive' && m.value > 0) || (m.side === 'rateAdd' && m.value > 0)));
       this.recalcStats(u);
       this.entry('buff', `${this.unitName(u)}的${had}个有益效果被移除${sourceName ? '（' + sourceName + '）' : ''}`, { side: u.side, uid: u.uid });
     }
@@ -1192,6 +1202,15 @@
         this.tryTrigger(trig, { damaged: target, source, dotType: dot.type });
       }
     }
+    /* 恢复效果实际生效后触发（如【守静却敌】：我军武将每受到一次恢复效果叠一层增伤） */
+    fireHealReceived(target, source, amount, opts) {
+      if (this.over || !(amount > 0)) return;
+      const list = this.triggers.filter(x => x.on === 'healReceived' && this.isAlive(x.unit) && x.unit.side === target.side);
+      for (const trig of list) {
+        if (this.over) return;
+        this.tryTrigger(trig, { healed: target, source, amount, healOpts: opts || null });
+      }
+    }
     addHealEffect(target, eff, source, tactic, owner) {
       if (!target || target.dead) return;
       const srcStat = source.stats[eff.scale || 'ruse'] || 0;
@@ -1224,6 +1243,14 @@
     livingAll() { return this.units.filter(u => this.isAlive(u)); }
     livingTeam(side) { return this.teams[side].heroes.filter(u => this.isAlive(u)); }
     livingEnemies(side) { return this.livingTeam(side === 'A' ? 'B' : 'A'); }
+    /* 条件判定辅助：敌方全员（须为完整 3 人）处于某控制状态 / 敌方任意单体带有某类持续伤害 */
+    allEnemiesInControl(u, ctrl) {
+      const es = this.livingEnemies(u.side);
+      return es.length === 3 && es.every(e => this.hasControl(e, ctrl));
+    }
+    anyEnemyHasDot(u, type) {
+      return this.livingEnemies(u.side).some(e => (e.dots || []).some(d => d.type === type && d.duration > 0 && (d.left == null || d.left > 0)));
+    }
     livingRank(u) {
       if (!this.isAlive(u)) return u.posIndex;
       return this.teams[u.side].heroes.filter(x => this.isAlive(x) && x.posIndex < u.posIndex).length;
@@ -1278,6 +1305,9 @@
         pool = this.livingAll();
       } else if (side === 'lockedAlly') {
         pool = (ctx.lockedTargets || []).filter(x => this.isAlive(x));
+      } else if (side === 'healed') {
+        const h = ctx.healed;
+        pool = h && this.isAlive(h) ? [h] : [];
       } else if (side === 'adjacentDamagedEnemy') {
         const d = ctx.damaged;
         pool = d ? this.teams[d.side].heroes.filter(x => this.isAlive(x) && x !== d && Math.abs(x.posIndex - d.posIndex) === 1) : [];
@@ -1824,9 +1854,11 @@
       if (trig.left != null && trig.left <= 0) return;
       if (!this.inWindow(phase)) return;
       if (phase.require && !this.requireOk(phase.require, trig.unit)) return;
-      if (phase.posOnly) {
-        const posUnit = ctx.actionUnit || ctx.damaged || null;
-        if (!posUnit || posUnit.posKey !== phase.posOnly) return;
+      if (phase.posOnly || phase.posIn) {
+        const posUnit = ctx.actionUnit || ctx.damaged || ctx.owner || trig.unit;
+        if (!posUnit) return;
+        if (phase.posOnly && posUnit.posKey !== phase.posOnly) return;
+        if (phase.posIn && phase.posIn.indexOf(posUnit.posKey) < 0) return;
       }
       if (phase.ifTacticKinds) {
         const tk = ctx.tactic && ctx.tactic.tactic ? ctx.tactic.tactic.kind : null;
@@ -2036,7 +2068,7 @@
       const list = this.triggers.filter(x => x.on === 'damaged' && (x.unit.side === target.side));
       for (const trig of list) {
         if (this.over) return;
-        if (trig.phase.target && trig.phase.target.selfOnly && trig.unit !== target) continue;
+        if ((trig.phase.selfDamagedOnly || (trig.phase.target && trig.phase.target.selfOnly)) && trig.unit !== target) continue;
         if (trig.phase.damagedPos && target.posKey !== trig.phase.damagedPos) continue;
         this.tryTrigger(trig, { damaged: target, source, damageInfo: info });
       }
@@ -2318,6 +2350,17 @@
           const origRate = (ctx.damageInfo && ctx.damageInfo.opts && ctx.damageInfo.opts.rate) || 1;
           const origType = (ctx.damageInfo && ctx.damageInfo.opts && ctx.damageInfo.opts.dmgType) || 'phys';
           const dmgType = eff.dmg === 'same' ? origType : (eff.dmg === 'phys' ? 'phys' : 'strat');
+          /* 条件强化：敌方全员处于指定控制状态 / 敌方存在指定持续伤害时，改用强化伤害率并可无视规避。
+             条件按本次战法结算开始时的战场状态一次性判定，同一次战法的全部目标口径一致。 */
+          let condAlt = false, condDesc = '';
+          if (eff.ifAllEnemiesControl && this.allEnemiesInControl(dmgSrc, eff.ifAllEnemiesControl)) {
+            condAlt = true;
+            condDesc = `敌军全体3人均处于${CONTROL_NAMES[eff.ifAllEnemiesControl] || eff.ifAllEnemiesControl}状态`;
+          } else if (eff.ifAnyEnemyDot && this.anyEnemyHasDot(dmgSrc, eff.ifAnyEnemyDot)) {
+            condAlt = true;
+            condDesc = `敌军存在${DOT_NAMES[eff.ifAnyEnemyDot] || eff.ifAnyEnemyDot}状态`;
+          }
+          let condLogged = false;
           for (let hit = 0; hit < hits; hit++) {
             if (this.over) break;
             let list = targets;
@@ -2325,14 +2368,27 @@
             for (const t of list) {
               if (!this.isAlive(t) || this.over) continue;
               if (elephantBlock(t)) { this.entry('damage', `${this.unitName(t)}【象兵】不受敌方指挥战法影响`, { side: t.side, uid: t.uid }); continue; }
-              const baseRate = eff.rateFromOriginal ? origRate * toNum(eff.rateMultiplier, 1) : toNum(eff.rate, 1);
+              if (condAlt && !condLogged) {
+                condLogged = true;
+                const altRate = eff.rateAlt != null ? eff.rateAlt : eff.rate;
+                this.entry('trigger', `${this.unitName(dmgSrc)}的${sourceName}：${condDesc}，${eff.ignoreEvadeAlt ? '本次攻击无视规避，' : ''}伤害率提升至${pct(altRate)}`, { side: dmgSrc.side, uid: dmgSrc.uid });
+              }
+              const effRate = condAlt && eff.rateAlt != null ? eff.rateAlt : eff.rate;
+              let baseRate = eff.rateFromOriginal ? origRate * toNum(eff.rateMultiplier, 1) : toNum(effRate, 1);
+              /* 战法自身伤害率的逐次叠加（如【自擅江表】：每次发动后本战法伤害率提高） */
+              for (const rm of dmgSrc.mods) {
+                if (rm.side !== 'rateAdd' || rm.duration === 0) continue;
+                if (rm.dtype && rm.dtype !== 'all' && rm.dtype !== dmgType) continue;
+                if (rm.tacticNames && rm.tacticNames.indexOf(sourceName) < 0) continue;
+                baseRate += rm.value || 0;
+              }
               const rate = Math.max(0, baseRate - (eff.decay ? eff.decay * hit : 0)) + troopRateBonus;
               const res = this.dealDamage(dmgSrc, t, {
                 kind: tactic.kind === 'chase' ? 'chase' : (tactic.kind === 'active' ? 'active' : (tactic.kind || 'active')),
                 dmgType,
-                rate, growth: eff.growth || 0, scale: eff.scale || (dmgType === 'phys' ? 'attack' : 'ruse'),
+                rate, growth: (condAlt && eff.growthAlt != null) ? eff.growthAlt : (eff.growth || 0), scale: eff.scale || (dmgType === 'phys' ? 'attack' : 'ruse'),
                 tacticName: sourceName, tacticId: tactic.id, tacticOwnerUid: owner.uid, main: isMain,
-                ignoreRestraint: !!eff.ignoreRestraint, ignoreEvade: !!eff.ignoreEvade,
+                ignoreRestraint: !!eff.ignoreRestraint, ignoreEvade: (condAlt && !!eff.ignoreEvadeAlt) || !!eff.ignoreEvade,
                 ignoreDefPct: eff.ignoreDefPct || 0, ignoreResPct: eff.ignoreResPct || 0,
                 critRate: eff.critRate != null ? eff.critRate : null,
                 element: eff.element || null, random: eff.random,
@@ -2486,6 +2542,7 @@
               procChance: eff.procChance == null ? null : eff.procChance,
               mainTacticOnly: eff.mainTacticOnly, terrain: eff.terrain, vsSystem: eff.vsSystem,
               fromSystem: eff.fromSystem, fromSystems: eff.fromSystems, vsPos: eff.vsPos, vsMostTroops: eff.vsMostTroops,
+              tacticNames: eff.tacticNames || null,
               minRound: eff.minRound, maxRound: eff.maxRound, exceptFire: eff.exceptFire, perDistance: eff.perDistance,
               decayOnStrat: eff.decayOnStrat || null,
               ignoreCommandGroup: !!eff.ignoreCommandGroup, untilNextAction: !!eff.untilNextAction,
@@ -2640,6 +2697,8 @@
           if (lowest !== target) return false;
         }
         if (m.dmgType && opts.dmgType !== m.dmgType) return false;
+        // 限定只对指定战法生效（如【守静却敌】受恢复时叠层的增伤只作用于本战法伤害）
+        if (m.tacticNames && (!opts.tacticName || m.tacticNames.indexOf(opts.tacticName) < 0)) return false;
         // 「敌方（此处指伤害来源）存在妖术等持续伤害效果时」才生效
         if (m.requireSelfDot && !(source.dots || []).some(d => d.type === m.requireSelfDot)) return false;
         if (m.condition === 'controlled' && !this.isControlled(target)) return false;
@@ -3078,6 +3137,7 @@
         side: target.side, uid: target.uid, sourceUid: source ? source.uid : null, amount, remaining: target.troops,
         healInfo: { amount, remaining: target.troops, boost, items: healItems }
       });
+      this.fireHealReceived(target, source, amount, opts);
       return amount;
     }
 
