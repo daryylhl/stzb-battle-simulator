@@ -51,7 +51,7 @@
       rateRoundBias: 0.1
     },
     tacticLevel: { max: 10, minRatio: 0.5 },
-    trigger: { hpThresholds: [0.9, 0.8, 0.7, 0.6], togetherShareRatio: 0.15 }
+    trigger: { hpThresholds: [0.9, 0.8, 0.7, 0.6], togetherShareRatio: 0.15, maxDamageChain: 6 }
   };
   function cloneJson(o) { return JSON.parse(JSON.stringify(o)); }
   const RULES = cloneJson(DEFAULT_RULES);
@@ -1853,6 +1853,9 @@
       const phase = trig.phase;
       if (trig.left != null && trig.left <= 0) return;
       if (!this.inWindow(phase)) return;
+      /* 同一次伤害连锁中同一触发条目只触发一次：防止两个「受击反击」战法互相触发无限对轰。
+         新的顶层伤害事件（每次结算伤害）都会开启新的连锁编号，因此正常的逐次反伤不受影响。 */
+      if (this.dmgDepth > 0 && trig._chainId === this.dmgChainId) return;
       if (phase.require && !this.requireOk(phase.require, trig.unit)) return;
       if (phase.posOnly || phase.posIn) {
         const posUnit = ctx.actionUnit || ctx.damaged || ctx.owner || trig.unit;
@@ -1971,6 +1974,7 @@
       const actor = phase.actorSource && ctx.source && this.isAlive(ctx.source) ? ctx.source
         : (phase.actorDamaged && ctx.damaged && this.isAlive(ctx.damaged) ? ctx.damaged : trig.unit);
       const runPhase = (chancePassed) => {
+        if (this.dmgDepth > 0) trig._chainId = this.dmgChainId;
         const baseCtx = Object.assign({ kind: trig.tactic.tactic.kind, trigger: trig.on, chancePassed, eventTarget, lockedTargets: trig.tactic.lockedTargets }, ctx, { tacticOwner: trig.unit });
         if (phase.perTarget) {
           /* 以每个目标自身为施法者依次结算（如我方群体每人各自恢复并各抽一名敌军降伤） */
@@ -2361,10 +2365,15 @@
             condDesc = `敌军存在${DOT_NAMES[eff.ifAnyEnemyDot] || eff.ifAnyEnemyDot}状态`;
           }
           let condLogged = false;
+          /* 伤害不得落到施法者一方：未显式声明 allowAllyDamage 时过滤掉己方单位（含自身），
+             防止「受击触发对伤害来源反击」类战法因目标配置错误而自伤并引发递归连锁。 */
+          const allowAllyDmg = !!eff.allowAllyDamage;
+          if (!allowAllyDmg) targets = targets.filter(t => t.side !== dmgSrc.side);
+          if (!targets.length && !spec.independent) break;
           for (let hit = 0; hit < hits; hit++) {
             if (this.over) break;
             let list = targets;
-            if (spec.independent) list = this.resolveTargets(u, spec, Object.assign({ defaultDistance: ctx.tacticDistance }, ctx));
+            if (spec.independent) list = this.resolveTargets(u, spec, Object.assign({ defaultDistance: ctx.tacticDistance }, ctx)).filter(t => allowAllyDmg || t.side !== dmgSrc.side);
             for (const t of list) {
               if (!this.isAlive(t) || this.over) continue;
               if (elephantBlock(t)) { this.entry('damage', `${this.unitName(t)}【象兵】不受敌方指挥战法影响`, { side: t.side, uid: t.uid }); continue; }
@@ -2897,7 +2906,27 @@
         if (m.charges <= 0) m.duration = 0;
       }
     }
+    /* 伤害连锁深度保护：任何「受击 → 反击 / 分摊 / 追加伤害 → 再次受击」的递归链
+       都会被限制在 RULES.trigger.maxDamageChain 层以内，避免数据异常时无限递归爆栈。 */
     dealDamage(source, target, opts) {
+      const depth = this.dmgDepth || 0;
+      if (depth === 0) this.dmgChainId = (this.dmgChainId || 0) + 1; // 新的顶层伤害事件：开启一轮伤害连锁
+      const cap = Math.max(1, toNum(RULES.trigger.maxDamageChain, 6));
+      if (depth >= cap) {
+        if (!this._dmgChainAborted) {
+          this._dmgChainAborted = true;
+          this.entry('system', `伤害连锁已达 ${cap} 层上限，本次连锁伤害中止`, { side: target && target.side, uid: target && target.uid });
+        }
+        return { hit: false, applied: 0, aborted: true };
+      }
+      this.dmgDepth = depth + 1;
+      try {
+        return this._dealDamageInner(source, target, opts);
+      } finally {
+        this.dmgDepth = depth;
+      }
+    }
+    _dealDamageInner(source, target, opts) {
       if (!this.isAlive(target) || this.over) return { hit: false, applied: 0 };
       opts = opts || {};
       if (!opts.noBeforeDamaged) {
