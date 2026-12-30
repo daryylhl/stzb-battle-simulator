@@ -869,7 +869,7 @@
     .rec-acts .btn{flex:1 1 auto;text-align:center}
   }
 </style>
-  <script src="pyodide-boot.js?v=20261230b"></script>
+  <script src="pyodide-boot.js?v=20261230c"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -1217,6 +1217,7 @@
 
 <script>
 const POS = ["前锋","中军","大营"];
+const POS_VIEW = [2,1,0]; // 界面展示顺序：大营（左）→ 中军 → 前锋（右）
 /* 同名武将（如新旧「孙权」100030 / 100808）必须按 heroId 精确匹配卡图，
    避免按姓名建索引时后一条覆盖前一条导致结果页显示旧卡图。 */
 function heroViewOf(obj, name){
@@ -2733,8 +2734,9 @@ function renderTeams(){
     return;
   }
   box.innerHTML = S.teams.map((t,ti)=>{
-    const rows = (t.slots||[]).map((s,i)=>{
-      const h = S.heroMap[s.heroId];
+    const rows = POS_VIEW.map(i=>{
+      const s = (t.slots||[])[i];
+      const h = s && S.heroMap[s.heroId];
       if(!h) return `<div class="gcard emptyh"><div>${POS[i]}<br/>未配置</div></div>`;
       return renderCard(h, s);
     }).join("");
@@ -4326,7 +4328,8 @@ async function recLoad(){
 }
 function recSlotCards(r){
   const slots = Array.isArray(r.slots) ? r.slots : [];
-  return POS.map((pos,i)=>{
+  return POS_VIEW.map(i=>{
+    const pos = POS[i];
     const s = Object.assign({level:40, advance:0}, slots[i]||{}, {position:pos});
     const h = s.heroId ? S.heroMap[s.heroId] : null;
     if(!h) return `<div class="gcard emptyh"><div>${pos}<br/>未配置</div></div>`;
