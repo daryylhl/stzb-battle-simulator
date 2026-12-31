@@ -882,7 +882,7 @@
     .rec-acts .btn{flex:1 1 auto;text-align:center}
   }
 </style>
-  <script src="pyodide-boot.js?v=20261231c"></script>
+  <script src="pyodide-boot.js?v=20261231f"></script>
 </head>
 <body>
 <div class="mobilebar">
@@ -2232,7 +2232,7 @@ function brDetailHtml(r, tab){
     lines.push(`<div class="brline">${who}士气为<span class="calcLink morale" data-morale="${mi}">${p.morale}</span>，</div>`);
     return lines.join("");
   }).join("");
-  const ROUND_STAGES = ["回合开始与指挥结算","行动顺序","武将行动","回合末结算"];
+  const ROUND_STAGES = ["回合前阶段","行动顺序","武将行动","回合末结算"];
   const roundStageRank = e=>{
     const k = e.kind||"";
     if(k==="summary"||k==="end") return 3;
@@ -2244,15 +2244,25 @@ function brDetailHtml(r, tab){
     // 官方 9：第{D1}回合；准备阶段官方写作「准备回合」
     const title = rn===0 ? "准备回合" : `第${rn}回合`;
     let html = `<div class="br-sep round${rn===0?"":""}">${title}</div>`;
-    let stage = -1, inAction = false, actionSide = "", subDepth = 0;
+    let stage = -1, inAction = false, actionSide = "", subDepth = 0, prepOpen = false;
     const closeAction = ()=>{ if(inAction){ html += `</div>`; inAction = false; } subDepth = 0; };
+    const closePrep = ()=>{ if(prepOpen){ html += `</div>`; prepOpen = false; } };
     const stageLabel = k=> rn===0
       ? (k===0 ? "阵容与武将登记" : "战前加成与战法结算")
       : ROUND_STAGES[k];
     for(const e of arr){
       if(rn===0){
-        // 准备回合按官方样式连续输出，不再插入阶段小标题
-      }else{
+        // 准备回合：按 阵容/设施/阵营/兵种/兵种特性/宝物/被动/指挥 分段，用行动块样式隔断
+        if((e.kind||"")==="stage"){
+          closePrep();
+          html += `<div class="br-action">` + `<div class="brline hdr">${esc(e.text||"")}</div>`;
+          prepOpen = true;
+          continue;
+        }
+        html += renderBrLine(e, Number(e.indent)||0);
+        continue;
+      }
+      {
         let rank = roundStageRank(e);
         if(rank>stage){ closeAction(); stage = rank; html += `<div class="br-sep stage">${esc(stageLabel(stage))}</div>`; }
       }
@@ -2269,9 +2279,8 @@ function brDetailHtml(r, tab){
         if(isEnd) closeAction();
         continue;
       }
-      if(!inAction || rn===0){
+      if(!inAction){
         html += renderBrLine(e, 0);
-        if(inAction && isEnd) closeAction();
         continue;
       }
       if(isEnd){
@@ -2290,6 +2299,7 @@ function brDetailHtml(r, tab){
       html += renderBrLine(e, ind);
     }
     closeAction();
+    closePrep();
     return html;
   };
   const log = `<div class="brlog">

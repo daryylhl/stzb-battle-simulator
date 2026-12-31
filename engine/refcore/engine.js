@@ -545,6 +545,7 @@
 
     /* ---------------- 阵容与准备 ---------------- */
     prepComposition() {
+      this.stageMark('阵容加载');
       for (const side of ['A', 'B']) {
         const team = this.teams[side];
         this.entry('team', `${team.name}阵容（士气 ${team.morale}）`, { side });
@@ -560,7 +561,6 @@
         }
         for (const u of order) {
           if (u.troopDef) this.entry('troop', `${this.unitName(u)}兵种为${u.troopDef.name}（${systemName(u.system)}）${u.troopDef.desc ? '：' + u.troopDef.desc : ''}`, { side, uid: u.uid });
-          for (const tr of u.traitDefs) this.entry('trait', `${this.unitName(u)}携带兵种特性【${tr.name}】：${tr.desc}`, { side, uid: u.uid });
           for (const t of u.tactics) this.entry('tactic', `${this.unitName(u)}${t.source === 'main' ? '自带' : '学习'}战法【${t.tactic.name}】（${kindName(t.tactic.kind)}，发动率${t.tactic.probability ? pct(t.tactic.probability.max) : '—'}）`, { side, uid: u.uid });
         }
       }
@@ -572,6 +572,7 @@
       return this.teams[side].heroes.slice().sort((a, b) => b.stats.speed - a.stats.speed).map(u => this.unitName(u));
     }
     applyFacilities() {
+      this.stageMark('设施加载');
       for (const side of ['A', 'B']) {
         const team = this.teams[side];
         if (!team.facilities.length) continue;
@@ -601,17 +602,51 @@
         }
       }
     }
+    stageMark(title) { this.entry('stage', title, {}); }
+    /* 准备阶段加载顺序：先攻方后守方，同方内按行动顺序（速度、站位） */
+    prepSideOrder() {
+      const ord = this.actionOrder();
+      return ['A', 'B'].flatMap(s => ord.filter(u => u.side === s));
+    }
+    /* 伤害/属性增减去向的官方化文本片段：taken/dealt + dtype → 伤害类别 */
+    prepDmgLabels(dtype) {
+      const map = { all: ['攻击', '策略攻击'], phys: ['攻击'], strat: ['策略攻击'], normal: ['普通攻击'], chase: ['追击战法'], active: ['主动战法'], passive: ['被动战法'] };
+      return map[dtype || 'all'] || ['全部'];
+    }
+    prepEffectLines(unit, tag, mods, opts) {
+      const lines = [];
+      const uname = this.unitName(unit);
+      for (const m of mods || []) {
+        const verb = m.value >= 0 ? '提高' : '降低';
+        const v = pct(Math.abs(m.value));
+        const cond = [];
+        if (m.terrain === 'garrison') cond.push('驻守时');
+        else if (m.terrain === 'field') cond.push('野外战斗时');
+        else if (m.terrain === 'city') cond.push('城池/要塞内');
+        if (m.minRound != null) cond.push(`第${m.minRound}回合起`);
+        if (m.maxRound != null) cond.push(`前${m.maxRound}回合`);
+        if (m.fromSystem) cond.push(`受到${m.fromSystem}兵`);
+        if (m.fromSystems) cond.push(`受到${m.fromSystems.join('、')}兵`);
+        if (m.vsSystem) cond.push(`对${m.vsSystem}兵`);
+        if (m.vsPos) cond.push(`对敌方${m.vsPos.map(x => ({ front: '前锋', mid: '中军', rear: '大营' }[x] || x)).join('、')}`);
+        const condTxt = cond.length ? `（${cond.join('，')}）` : '';
+        for (const nm of this.prepDmgLabels(m.dtype)) {
+          if (m.side === 'taken') lines.push(`${uname}${tag}使${uname}受到${nm}伤害${verb}${v}${condTxt}`);
+          else if (m.side === 'dealt') lines.push(`${uname}${tag}使${uname}造成的${nm}伤害${verb}${v}${condTxt}`);
+        }
+      }
+      return lines;
+    }
     applyTeamBonuses() {
       /* 官方兵种加成：同兵系 2 人 +5%、3 人 +10%，仅加成该兵系对应的两项属性；器械无兵种加成。
-         与阵营加成一样，以核心面板（等级成长 + 自由属性点，不含宝物/兵种固有属性）为基数独立相加。 */
+         与阵营加成一样，以核心面板（等级成长 + 自由属性点，不含宝物/兵种固有属性）为基数独立相加。
+         加载顺序：先攻守双方阵营加成，再攻守双方兵种加成。 */
       const SYSTEM_BONUS_ATTRS = { '步': ['attack', 'def'], '骑': ['attack', 'speed'], '弓': ['def', 'speed'] };
+      this.stageMark('阵营加载');
       for (const side of ['A', 'B']) {
         const team = this.teams[side];
-        const cCount = {}; const sCount = {};
-        for (const u of team.heroes) {
-          cCount[u.hero.country] = (cCount[u.hero.country] || 0) + 1;
-          sCount[u.system] = (sCount[u.system] || 0) + 1;
-        }
+        const cCount = {};
+        for (const u of team.heroes) cCount[u.hero.country] = (cCount[u.hero.country] || 0) + 1;
         let bestC = null, bestCC = 0;
         for (const k in cCount) if (cCount[k] > bestCC) { bestCC = cCount[k]; bestC = k; }
         if (bestCC >= 2) {
@@ -629,6 +664,12 @@
             this.entry('faction', `${this.unitName(u)}：${parts.join('，')}`, { side, uid: u.uid });
           }
         }
+      }
+      this.stageMark('兵种加载');
+      for (const side of ['A', 'B']) {
+        const team = this.teams[side];
+        const sCount = {};
+        for (const u of team.heroes) sCount[u.system] = (sCount[u.system] || 0) + 1;
         let bestS = null, bestSC = 0;
         for (const k in sCount) if (sCount[k] > bestSC) { bestSC = sCount[k]; bestS = k; }
         const bonusAttrs = SYSTEM_BONUS_ATTRS[bestS];
@@ -651,24 +692,31 @@
       }
     }
     applyStaticUnitBonuses() {
-      for (const u of this.units) {
-        if (u.troopDef) {
-          const st = u.troopDef.static || {};
-          for (const k of STAT_KEYS) if (st[k]) {
-            u.permFlat[k] += st[k];
-            this.entry('troop', `${this.unitName(u)}【${u.troopDef.name}】${STAT_NAMES[k]}${st[k] >= 0 ? '+' : ''}${st[k]}`, { side: u.side, uid: u.uid });
-          }
-          for (const m of u.troopDef.mods || []) {
-            this.addMod(u, {
-              side: m.side, dtype: m.dtype, value: m.value, duration: 99,
-              sourceName: u.troopDef.name, sourceKind: 'troop', terrain: m.terrain,
-              vsSystem: m.vsSystem, fromSystem: m.fromSystem, fromSystems: m.fromSystems,
-              vsPos: m.vsPos, vsMostTroops: m.vsMostTroops, minRound: m.minRound, maxRound: m.maxRound,
-              condition: m.condition, exceptFire: m.exceptFire
-            }, { silent: true });
-          }
-          this.applyTroopSpecial(u);
+      const ordered = this.prepSideOrder();
+      /* 兵种：高级兵种的兵种基础属性（如重步兵【披甲】【负重】）先于兵种特性加载 */
+      for (const u of ordered) {
+        if (!u.troopDef) continue;
+        const st = u.troopDef.static || {};
+        for (const k of STAT_KEYS) if (st[k]) u.permFlat[k] += st[k];
+        for (const m of u.troopDef.mods || []) {
+          this.addMod(u, {
+            side: m.side, dtype: m.dtype, value: m.value, duration: 99,
+            sourceName: u.troopDef.name, sourceKind: 'troop', terrain: m.terrain,
+            vsSystem: m.vsSystem, fromSystem: m.fromSystem, fromSystems: m.fromSystems,
+            vsPos: m.vsPos, vsMostTroops: m.vsMostTroops, minRound: m.minRound, maxRound: m.maxRound,
+            condition: m.condition, exceptFire: m.exceptFire
+          }, { silent: true });
         }
+        this.applyTroopSpecial(u);
+        this.recalcStats(u);
+        for (const ex of (u.troopDef.exclusive || [])) {
+          this.entry('troop', `${this.unitName(u)}获得【${ex.name}】`, { side: u.side, uid: u.uid });
+          for (const line of this.troopExclusiveLines(u, ex)) this.entry('troop', line, { side: u.side, uid: u.uid, indent: 1 });
+        }
+      }
+      /* 兵种特性加载：先攻方后守方，先输出「获得【特性】」，再逐条输出具体效果 */
+      this.stageMark('兵种特性加载');
+      for (const u of ordered) {
         for (const tr of u.traitDefs) {
           for (const m of tr.mods || []) {
             this.addMod(u, {
@@ -678,13 +726,30 @@
               vsPos: m.vsPos, vsMostTroops: m.vsMostTroops, minRound: m.minRound, maxRound: m.maxRound,
               condition: m.condition, exceptFire: m.exceptFire
             }, { silent: true });
-            this.entry('trait', `${this.unitName(u)}【${tr.name}】效果已施加（${tr.desc}）`, { side: u.side, uid: u.uid });
           }
+          this.entry('trait', `${this.unitName(u)}获得【${tr.name}】`, { side: u.side, uid: u.uid });
+          let lines = this.prepEffectLines(u, `【${tr.name}】`, tr.mods);
+          const ownSpecial = (tr.special || []).some(x => ['blade', 'geLi', 'gallop'].indexOf(x) >= 0);
+          if (!lines.length && !ownSpecial && tr.desc) lines = [`${this.unitName(u)}【${tr.name}】${tr.desc}`];
+          for (const line of lines) this.entry('trait', line, { side: u.side, uid: u.uid, indent: 1 });
           this.applyTraitSpecial(u, tr);
         }
       }
       const order = this.actionOrder();
       this.entry('speed', `准备阶段速度排序：${order.map(u => this.unitName(u) + '（' + u.stats.speed + '）').join(' → ')}`, {});
+    }
+    /* 高级兵种基础属性的具体效果行（desc 形如「受到的主动战法伤害降低12%」「战斗中速度属性降低15」） */
+    troopExclusiveLines(u, ex) {
+      const uname = this.unitName(u);
+      const desc = String(ex.desc || '');
+      const m = /^(?:战斗中)?(.+?属性)(降低|提高)(\d+(?:\.\d+)?)$/.exec(desc);
+      if (m) {
+        const key = { '攻击属性': 'attack', '防御属性': 'def', '谋略属性': 'ruse', '速度属性': 'speed', '攻城属性': 'siege' }[m[1]];
+        const total = key && u.stats[key] != null ? roundHalf(u.stats[key]) : null;
+        return [`${uname}【${ex.name}】的效果使${uname}的${m[1]}${m[2]}了${m[3]}${total == null ? '' : `(${total})`}`];
+      }
+      if (desc.startsWith('受到')) return [`${uname}【${ex.name}】使${uname}${desc}`];
+      return [`${uname}【${ex.name}】${desc}`];
     }
     applyTroopSpecial(u) {
       const sp = u.specials;
@@ -725,23 +790,24 @@
       if (tr.special && tr.special.includes('blade')) {
         const count = u.tactics.filter(t => t.tactic.kind !== 'active').length;
         u.permFlat.attack += 22 * count;
-        this.entry('trait', `${this.unitName(u)}【利刃】携带${count}个非主动战法，攻击+${22 * count}`, { side: u.side, uid: u.uid });
+        this.entry('trait', `${this.unitName(u)}【利刃】携带${count}个非主动战法，攻击+${22 * count}`, { side: u.side, uid: u.uid, indent: 1 });
       }
       if (tr.special && tr.special.includes('geLi')) {
         const add = { front: { def: 24 }, mid: { def: 10, ruse: 10 }, rear: { def: 6, ruse: 6, attack: 6 } }[u.posKey] || {};
         for (const k in add) u.permFlat[k] += add[k];
         const txt = Object.keys(add).map(k => STAT_NAMES[k] + '+' + add[k]).join('，');
-        this.entry('trait', `${this.unitName(u)}【地利】位于${u.posName}，${txt}`, { side: u.side, uid: u.uid });
+        this.entry('trait', `${this.unitName(u)}【地利】位于${u.posName}，${txt}`, { side: u.side, uid: u.uid, indent: 1 });
       }
       if (tr.special && tr.special.includes('gallop')) {
         this.addState(u, 'first', 3, { source: '疾行' });
-        this.entry('trait', `${this.unitName(u)}【疾行】战斗前3回合获得先手`, { side: u.side, uid: u.uid });
+        this.entry('trait', `${this.unitName(u)}【疾行】战斗前3回合获得先手`, { side: u.side, uid: u.uid, indent: 1 });
       }
       if (tr.special && tr.special.includes('straightShot')) u.straightShot = true;
       if (tr.special && tr.special.includes('scatter')) u.scatterTrait = true;
     }
     applyTreasures() {
-      for (const u of this.units) {
+      this.stageMark('宝物效果加载');
+      for (const u of this.prepSideOrder()) {
         const tr = findTreasure(u.config.treasureId != null ? u.config.treasureId : u.config.treasure);
         if (!tr) continue;
         u.treasure = tr;
@@ -797,6 +863,7 @@
           if (u.config.treasureFourth != null) pending.push('第四词条');
           if (pending.length) this.entry('treasure', `${this.unitName(u)}的宝物『${tr.name}』强化+${level}，${pending.join('、')}需强化至10级生效`, { side: u.side, uid: u.uid });
         }
+        const pendingStat = [];
         for (const aff of activeAffixes) {
           const sourceName = '宝物·' + tr.name + '·' + aff.name;
           for (const e of aff.effects || []) {
@@ -805,22 +872,32 @@
               const val = toNum(e.value, 0) * aff.mult;
               if (e.mode === 'pct') {
                 u.permPct[e.stat] += val;
-                this.entry('treasure', `${this.unitName(u)}的宝物『${tr.name}』${STAT_NAMES[e.stat]}提高${pct(val)}`, { side: u.side, uid: u.uid });
+                pendingStat.push({ stat: e.stat, mode: 'pct', pctVal: val });
               } else {
                 u.permFlat[e.stat] += val;
-                this.entry('treasure', `${this.unitName(u)}的宝物『${tr.name}』${STAT_NAMES[e.stat]}提高${Math.round(val * 10) / 10}`, { side: u.side, uid: u.uid });
+                pendingStat.push({ stat: e.stat, mode: 'flat', val: val });
               }
             } else if (e.t === 'mod') {
+              const mv = toNum(e.value, 0) * aff.mult;
               this.addMod(u, {
-                side: e.side, dtype: e.dtype || 'all', value: toNum(e.value, 0) * aff.mult, duration: 99,
+                side: e.side, dtype: e.dtype || 'all', value: mv, duration: 99,
                 sourceName: sourceName, sourceKind: 'treasure', condition: e.condition,
                 mainTacticOnly: e.mainTacticOnly, charges: e.charges,
                 perDistance: e.perDistance ? e.perDistance * aff.mult : 0,
                 minRound: e.minRound, maxRound: e.maxRound,
                 dmgType: e.dmgType, vsLeastTroops: e.vsLeastTroops
               }, { silent: true });
+              if (e.side === 'taken') {
+                const label = ({ all: '全部', phys: '攻击', strat: '策略攻击', normal: '普通攻击', chase: '追击战法', active: '主动战法', passive: '被动战法' })[e.dtype || 'all'] || '全部';
+                this.entry('treasure', `${this.unitName(u)}受到${label}伤害${mv >= 0 ? '提高' : '降低'}${pct(Math.abs(mv))}`, { side: u.side, uid: u.uid, indent: 1 });
+              } else if (e.side === 'dealt') {
+                const label = ({ all: '全部', phys: '攻击', strat: '策略攻击', normal: '普通攻击', chase: '追击战法', active: '主动战法', passive: '被动战法' })[e.dtype || 'all'] || '全部';
+                this.entry('treasure', `${this.unitName(u)}造成的${label}伤害${mv >= 0 ? '提高' : '降低'}${pct(Math.abs(mv))}`, { side: u.side, uid: u.uid, indent: 1 });
+              }
             } else if (e.t === 'range') {
-              this.addRangeMod(u, { key: e.key || 'distance', value: Math.round(toNum(e.value, 0) * aff.mult), duration: 99, sourceName: sourceName });
+              const rv = Math.round(toNum(e.value, 0) * aff.mult);
+              this.addRangeMod(u, { key: e.key || 'distance', value: rv, duration: 99, sourceName: sourceName });
+              this.entry('treasure', `${this.unitName(u)}的攻击距离提高${rv}`, { side: u.side, uid: u.uid, indent: 1 });
             } else if (e.t === 'pierce') {
               u.pierces.push({ defPct: (e.defPct || 0) * aff.mult, resPct: (e.resPct || 0) * aff.mult, duration: 99, sourceName: sourceName });
             } else if (e.t === 'dotBoost') {
@@ -828,7 +905,26 @@
             } else if (e.t === 'activation') {
               const val = toNum(e.value, 0) * aff.mult;
               u.activationMods.push({ value: val, scope: e.scope || 'all', duration: 99, sourceName, dmg: e.dmg || null, rounds: e.rounds || null, charges: null });
-              this.entry('treasure', `${this.unitName(u)}的宝物『${tr.name}·${aff.name}』使${aff.name}限定战法的发动率提高${pct(val)}`, { side: u.side, uid: u.uid });
+              this.entry('treasure', `${this.unitName(u)}的【${aff.name}】限定战法发动率提高${pct(val)}`, { side: u.side, uid: u.uid, indent: 1 });
+            } else if (e.t === 'guard') {
+              const rear = this.teams[u.side] && this.teams[u.side].rear;
+              const t = rear && this.isAlive(rear) ? rear : null;
+              if (t) {
+                this.addState(t, 'guard', e.duration == null ? 2 : e.duration, { protectNames: [u.hero.name], sourceName: sourceName });
+                this.entry('treasure', `${this.unitName(t)}被${this.unitName(u)}援护中`, { side: t.side, uid: t.uid, indent: 1 });
+              }
+            }
+          }
+        }
+        if (pendingStat.length) {
+          this.recalcStats(u);
+          for (const ps of pendingStat) {
+            const total = roundHalf(u.stats[ps.stat] || 0);
+            if (ps.mode === 'pct') {
+              const delta = roundHalf((u.coreStats[ps.stat] || 0) * ps.pctVal);
+              this.entry('treasure', `${this.unitName(u)}的${STAT_NAMES[ps.stat]}属性提高了${pct(ps.pctVal)}(${delta})(${total})`, { side: u.side, uid: u.uid, indent: 1 });
+            } else {
+              this.entry('treasure', `${this.unitName(u)}的${STAT_NAMES[ps.stat]}属性提高了${roundHalf(ps.val)}(${total})`, { side: u.side, uid: u.uid, indent: 1 });
             }
           }
         }
@@ -846,7 +942,7 @@
       for (const u of this.units) this.recalcStats(u);
     }
     applyPrepPassivesAndCommands() {
-      const sorted = this.actionOrder();
+      const sorted = this.prepSideOrder();
       /* 一类指挥战法的「战前指定目标」：准备阶段选定的目标集合固定整场，不随之后受伤/随机重新抽人。
          同一战法多个阶段共用同一次锁定结果（例如相同目标范围的效果阶段），只抽取一次。
          必须在执行 prep 阶段之前完成，这样 prep 阶段自身也作用于锁定目标。 */
@@ -862,6 +958,7 @@
           this.entry('command', `${this.unitName(u)}的${this.tacticName(t.tactic)}战前指定目标：${locked.map(x => this.unitName(x)).join('、')}`, { side: u.side, uid: u.uid });
         }
       }
+      this.stageMark('被动战法加载');
       for (const u of sorted) {
         for (const t of u.tactics) {
           if (t.tactic.kind !== 'passive') continue;
@@ -883,6 +980,7 @@
         }
       }
       const commands = [];
+      this.stageMark('指挥战法加载');
       for (const u of sorted) for (const t of u.tactics) if (t.tactic.kind === 'command') commands.push({ u, t });
       const isType2 = (t) => this.cmdClassOf(t) === 2;
       for (const { u, t } of commands) {
@@ -893,10 +991,12 @@
         if (prep.length) stat.casts = Math.max(1, stat.casts);
         if (isType2(t.tactic)) {
           this.entry('command', `${this.unitName(u)}发动${this.tacticName(t.tactic)}（二类指挥，动态结算）`, { side: u.side, uid: u.uid });
+          this.entry('command', `${this.unitName(u)}的${this.tacticName(t.tactic)}效果已施加`, { side: u.side, uid: u.uid });
           this.announcePreparedAuras(u, t);
           continue;
         }
         this.entry('command', `${this.unitName(u)}发动${this.tacticName(t.tactic)}`, { side: u.side, uid: u.uid });
+        this.entry('command', `${this.unitName(u)}的${this.tacticName(t.tactic)}效果已施加`, { side: u.side, uid: u.uid });
         for (const p of prep) this.executePhase(u, t, p, { kind: 'command', prepOnly: true, forceTargets: p.lockTargets && t.lockedTargets && t.lockedTargets.length ? t.lockedTargets.slice() : undefined });
         this.announcePreparedAuras(u, t);
       }
@@ -1259,6 +1359,7 @@
         if (rate != null) existing.rate = Math.max(existing.rate || 0, rate);
         if (opt.tacticId != null) existing.tacticId = opt.tacticId;
         if (opt.tacticOwnerUid) existing.tacticOwnerUid = opt.tacticOwnerUid;
+        if (state === 'insight') this.clearInsightImmuneControls(u, opt);
         if (!opt.silent) this.entry('buff', `${this.unitName(u)}的${STATE_NAMES[state] || state}状态已刷新`, { side: u.side, uid: u.uid });
         return true;
       }
@@ -1275,6 +1376,7 @@
           };
         }
       }
+      if (state === 'insight') this.clearInsightImmuneControls(u, opt);
       u.states.push({
         state, duration: duration == null ? 1 : duration, stacks, rate: rate == null ? null : rate, sourceName: opt.sourceName || '',
         tacticId: opt.tacticId == null ? null : opt.tacticId, tacticOwnerUid: opt.tacticOwnerUid || null,
@@ -1286,6 +1388,17 @@
       });
       if (!opt.silent) this.entry('buff', `${this.unitName(u)}获得${STATE_NAMES[state] || state}状态${duration ? '，持续' + duration + '回合' : ''}${opt.sourceName ? '（' + opt.sourceName + '）' : ''}`, { side: u.side, uid: u.uid });
       return true;
+    }
+    /* 洞察免疫混乱、犹豫、怯战、暴走、挑衅：进入/刷新洞察时解除已存在的同类硬控 */
+    clearInsightImmuneControls(u, opt) {
+      const immune = u.controls.filter(c => HARD_CONTROLS.includes(c.control) && c.duration !== 0);
+      if (!immune.length) return;
+      u.controls = u.controls.filter(c => !(HARD_CONTROLS.includes(c.control) && c.duration !== 0));
+      if (!(opt && opt.silent)) {
+        for (const c of immune) {
+          this.entry('control', `${this.unitName(u)}的洞察状态解除了${CONTROL_NAMES[c.control] || c.control}状态`, { side: u.side, uid: u.uid });
+        }
+      }
     }
     cleanse(u, sourceName) {
       const before = u.controls.length + u.dots.length;
@@ -1693,12 +1806,34 @@
       }
       return this.result();
     }
+    /* 处于会阻断准备战法的硬控（混乱/犹豫）时，先结算「开始准备战法」触发（如【谋定后动】获得洞察），
+       使洞察解除这些控制后，再进入混乱中断/行动判定。
+       同一回合同一战法已提前触发过的，不再重复触发；其它准备战法仍可正常触发。 */
+    firePrepareStartRescue(u) {
+      if (this.over || !this.isAlive(u)) return;
+      if (!this.hasControl(u, 'chaos') && !this.hasControl(u, 'hesitate')) return;
+      const trigs = this.triggers.filter(x => x.on === 'prepareStart' && x.unit === u && (x.left == null || x.left > 0));
+      if (!trigs.length) return;
+      const due = this.preparing.find(p => p.unit === u && p.round <= this.round);
+      const eligible = (t) => t.tactic && t.tactic.kind === 'active' && toNum(t.tactic.prepare, 0) > 0 &&
+        !this.preparing.some(p => p.unit === u && p.tactic === t);
+      const entry = due ? due.tactic :
+        (u.tactics.find(t => t.source === 'main' && eligible(t)) || u.tactics.find(eligible));
+      if (!entry) return;
+      for (const trig of trigs) {
+        if (this.over) return;
+        trig._rescueRound = this.round;
+        trig._rescueTacticId = entry.tactic.id;
+        this.tryTrigger(trig, { owner: u, actionUnit: u, tactic: entry, rescue: true });
+      }
+    }
     /* 准备战法到期发动：在该武将自己的行动时段结算（而非回合开始的统一阶段），
        保证先于其行动的武将施加的控制 / 解控 / 中断已经生效。
        准备期间每个回合该武将行动时，还会对「跳过N回合准备时间」判定一次（每回合仅一次）：
        判定成功则缩短准备排期，减到当前回合即本回合立即发动（提前1回合）。 */
     resolvePreparedFor(u) {
       if (this.over || !this.isAlive(u)) return;
+      this.firePrepareStartRescue(u);
       const mine = this.preparing.filter(p => p.unit === u);
       for (const p of mine) {
         if (this.over) return;
@@ -1730,7 +1865,37 @@
         this.entry('tactic', `${this.unitName(u)}处于混乱状态，${this.tacticName(p.tactic.tactic)}准备中断`, { side: u.side, uid: u.uid });
       }
     }
+    /* 指挥战法「预施加」：首回合前阶段，施法者执行一次，并把战法效果挂到每名受术者身上（整场仅一次） */
+    announceCommandPreApply() {
+      for (const u of this.prepSideOrder()) {
+        for (const t of u.tactics) {
+          if (t.tactic.kind !== 'command') continue;
+          const targets = this.commandPreApplyTargets(u, t.tactic);
+          if (!targets.length) continue;
+          this.entry('trigger', `${this.unitName(u)}执行来自${this.unitName(u)}的${this.tacticName(t.tactic)}效果！`, { side: u.side, uid: u.uid, targetUid: u.uid });
+          for (const x of targets) {
+            this.entry('command', `${this.unitName(x)}的${this.tacticName(t.tactic)}效果已施加`, { side: x.side, uid: x.uid });
+          }
+        }
+      }
+    }
+    commandPreApplyTargets(u, tactic) {
+      const out = [];
+      const add = (list) => { for (const x of list || []) if (x && this.isAlive(x) && out.indexOf(x) < 0) out.push(x); };
+      const phases = (tactic.phases || []).filter(p => p.on !== 'prep' && p.on !== 'activate');
+      for (const p of phases) {
+        const spec = p.target || {};
+        if (spec.side === 'self' || spec.selfOnly) add([u]);
+        else if ((spec.side === 'ally' || spec.side === 'lockedAlly') && spec.mode === 'all') add(this.livingTeam(u.side));
+        else if ((spec.side === 'enemy' || spec.side === 'lockedEnemy') && spec.mode === 'all') add(this.livingEnemies(u.side));
+        else if (spec.side === 'any' || spec.side === 'allUnits' || spec.side === 'all') add(this.livingAll());
+        else if (spec.side === 'ally' && spec.mode === 'single' && spec.selfOnly) add([u]);
+      }
+      if (!out.length) add([u]);
+      return out;
+    }
     fireRoundStart() {
+      if (this.round === 1) this.announceCommandPreApply();
       /* 回合开始先结算由「回合开始」类指挥施加的持续伤害（匠心不竭等「每回合开始时损失兵力」） */
       this.tickRoundStartDots();
       /* 一类指挥携带者阵亡后，其已开局的回合开始型效果仍继续结算，因此遍历包含阵亡单位 */
@@ -1840,6 +2005,7 @@
       this.tickRestHeals(u);
       this.processPendingOnActionStart(u);
       if (u.dead) return;
+      this.firePrepareStartRescue(u);
       if (this.hasControl(u, 'chaos')) {
         this.interruptPrepared(u);
         this.entry('control', `${this.unitName(u)}处于混乱状态，无法执行行动`, { side: u.side, uid: u.uid });
@@ -2338,6 +2504,8 @@
       const phase = trig.phase;
       if (trig.left != null && trig.left <= 0) return;
       if (!this.inWindow(phase)) return;
+      if (phase.on === 'prepareStart' && !ctx.rescue && trig._rescueRound === this.round &&
+        (trig._rescueTacticId == null || (ctx.tactic && ctx.tactic.tactic && String(ctx.tactic.tactic.id) === String(trig._rescueTacticId)))) return;
       /* 同一次伤害连锁中同一触发条目只触发一次：防止两个「受击反击」战法互相触发无限对轰。
          新的顶层伤害事件（每次结算伤害）都会开启新的连锁编号，因此正常的逐次反伤不受影响。 */
       if (this.dmgDepth > 0 && trig._chainId === this.dmgChainId) return;

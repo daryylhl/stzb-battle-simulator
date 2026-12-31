@@ -349,16 +349,26 @@ class OfficialTextRenderer:
             return self._hidden()
         if kind == "morale" and "当前" not in t:
             return self._hidden()
+        if kind == "stage":
+            return self._hidden()
         if kind in ("troop", "trait"):
+            # 兵种/兵种特性的逐条效果明细（获得【特性】+ 具体效果行）走客户端本地文本
+            if ev.get("indent") or "获得【" in t:
+                return self._custom(t, ctx)
             m = re.match(r"^.{0,1}?[『【]?([^』】]+?)[』】]?携带兵种特性【([^】]+)】", t)
             if m:
                 return self.render(330, {1: slot_self or self._slot_name(m.group(1), ctx), 2: m.group(2)}, ctx)
             return self._hidden()
         if kind == "treasure":
+            if ev.get("indent"):
+                return self._custom(t, ctx)
             m = re.match(r"^.{0,1}?[『【]?([^』】]+?)[』】]?的宝物『([^』]+)』强化\+(\d+)", t)
             if m:
                 return self.render(406, {1: slot_self or self._slot_name(m.group(1), ctx), 2: m.group(2)}, ctx)
             return self._hidden()
+        # 指挥战法预施加行：{武将}的【战法】效果已施加
+        if kind in ("command", "trigger", "buff") and "的战法" not in t and re.match(r"^.{0,1}?[『【]?[^』】]+?[』】]?的【[^】]+】效果已施加$", t):
+            return self._custom(t, ctx)
 
         # ---------- 状态发动/施加/刷新/叠加 ----------
         m = re.match(r"^.{0,1}?[『【]?([^』】]+?)[』】]?(?:进入|处于|获得)" + r"(混乱|犹豫|暴走|怯战|洞察|规避|连击|先攻|先手|援护|分兵)状态[^（]*?（([^）]+)）$", t)
@@ -583,6 +593,9 @@ class OfficialTextRenderer:
         m = re.match(r"^.*?处于洞察状态，免疫(.+)$", t)
         if m:
             return self.render(109, {1: slot_self, 2: m.group(1)}, ctx)
+        # 洞察解除已存在的硬控（官方 ActionDescDict 无对应段码，按客户端本地文本输出）
+        if "洞察状态解除了" in t and "状态" in t:
+            return self._custom(t, ctx)
         m = re.match(r"^.*?免疫(混乱|暴走|犹豫|怯战)$", t)
         if m:
             aid = {"混乱": 337, "暴走": 338, "犹豫": 339, "怯战": 340}[m.group(1)]
