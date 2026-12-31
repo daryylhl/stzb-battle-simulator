@@ -1725,13 +1725,31 @@
         }
         return sorted.slice(0, count);
       }
-      if (spec.mode === 'single') return [pool[Math.floor(this.rng() * pool.length)]];
+      if (spec.mode === 'single') return this.applyTargetRedirect(unit, [pool[Math.floor(this.rng() * pool.length)]], spec);
       if (spec.independent) {
         const out = [];
         for (let i = 0; i < count; i++) out.push(pool[Math.floor(this.rng() * pool.length)]);
         return out;
       }
-      return sample(pool, count, this.rng);
+      return this.applyTargetRedirect(unit, sample(pool, count, this.rng), spec);
+    }
+    /* 目标概率改选指定站位（如【定军山】：首次攻击有几率选中敌军大营） */
+    applyTargetRedirect(unit, targets, spec) {
+      if (!unit || !unit.targetRedirects || !unit.targetRedirects.length || !targets || !targets.length) return targets;
+      if (spec && spec.side && spec.side !== 'enemy' && spec.side !== 'damagedEnemy') return targets;
+      const live = unit.targetRedirects.filter(r => r.remaining == null || r.remaining > 0);
+      if (!live.length) return targets;
+      const r = live[0];
+      const foe = this.teams[unit.side === 'A' ? 'B' : 'A'];
+      const cand = foe ? foe.heroes.filter(x => this.isAlive(x) && x.posKey === r.pos && !this.hasState(x, 'untargetable')) : [];
+      const consume = () => { if (r.remaining != null) { r.remaining -= 1; unit.targetRedirects = unit.targetRedirects.filter(x => x.remaining == null || x.remaining > 0); } };
+      if (!cand.length) { consume(); return targets; }
+      if (!this.roll(r.chance)) { consume(); return targets; }
+      const out = targets.slice();
+      out[0] = cand[0];
+      consume();
+      this.entry('trigger', `${this.unitName(unit)}的【${r.sourceName || ''}】使本次目标选中${this.unitName(cand[0])}`, { side: unit.side, uid: unit.uid });
+      return out;
     }
     attackDistance(u) { return Math.max(0, u.distance); }
     selectNormalTarget(u) {
@@ -1744,6 +1762,10 @@
       } else {
         const cand = this.livingEnemies(u.side).filter(x => !this.hasState(x, 'untargetable') && this.distanceBetween(u, x) <= this.attackDistance(u));
         target = this.pick(cand);
+      }
+      if (target && u.targetRedirects && u.targetRedirects.length) {
+        const rr = this.applyTargetRedirect(u, [target], { side: 'enemy' });
+        if (rr && rr[0]) target = rr[0];
       }
       if (target) {
         const guards = this.teams[target.side].heroes.filter(x => {
@@ -2540,6 +2562,12 @@
         const pt = ctx.tactic && ctx.tactic.tactic ? toNum(ctx.tactic.tactic.prepare, 0) : 0;
         if (!(pt > 0)) return;
       }
+      if (phase.ifHpBelow != null) {
+        /* 按受触发对象（受击者/行动者/施法者）当前兵力占初始比例判定 */
+        const hu = ctx.damaged || ctx.actionUnit || ctx.caster || ctx.owner || trig.unit;
+        const ratio = hu && hu.initialTroops ? hu.troops / hu.initialTroops : 1;
+        if (ratio >= toNum(phase.ifHpBelow, 1)) return;
+      }
       if (phase.ifActorNames) {
         const au = ctx.actionUnit || ctx.caster || ctx.owner || null;
         if (!au) return;
@@ -3063,6 +3091,8 @@
     }
     executePhase(u, tacticEntry, phase, ctx) {
       if (!u || (!this.isAlive(u) && !(ctx && ctx.allowDeadOwner)) || this.over) return false;
+      if (phase.posIn && u.posKey && phase.posIn.indexOf(u.posKey) < 0) return false;
+      if (phase.posOnly && u.posKey && u.posKey !== phase.posOnly) return false;
       const tactic = tacticEntry.tactic || tacticEntry;
       if (phase.window && !this.inWindow(phase)) return false;
       const pCtx = Object.assign({ tacticDistance: this.tacticDistance(u, tactic) }, ctx || {});
@@ -3243,7 +3273,7 @@
                 this.entry('trigger', `${this.unitName(dmgSrc)}的${sourceName}：${condDesc}，${eff.ignoreEvadeAlt ? '本次攻击无视规避，' : ''}伤害率提升至${pct(altRate)}`, { side: dmgSrc.side, uid: dmgSrc.uid });
               }
               const effRate = condAlt && eff.rateAlt != null ? eff.rateAlt : eff.rate;
-              let baseRate = eff.rateFromOriginal ? origRate * toNum(eff.rateMultiplier, 1) : toNum(effRate, 1);
+              let baseRate = eff.rateFromOriginal ? origRate * (toNum(eff.rateMultiplier, 1) + toNum(eff.rateMultiplierGrowth, 0) * Math.max(0, this.round - 1)) : toNum(effRate, 1);
               /* 战法自身伤害率的逐次叠加（如【自擅江表】：每次发动后本战法伤害率提高） */
               for (const rm of dmgSrc.mods) {
                 if (rm.side !== 'rateAdd' || rm.duration === 0) continue;
@@ -3292,6 +3322,22 @@
           break;
         }
         case 'heal': {
+          if (eff.consumeStacks) {
+            const keys = eff.consumeStacks.stackKeys || [];
+            let removed = false;
+            for (const key of keys) {
+              const idx = targets.length && targets[0] ? targets[0].mods.findIndex(m => m.stackKey === key && m.duration !== 0) : -1;
+              if (idx >= 0) {
+                const holder = targets[0];
+                if (eff.consumeStacks.count != null && eff.consumeStacks.count > 1) {
+                  let left = toNum(eff.consumeStacks.count, 1);
+                  holder.mods = holder.mods.filter(m => !(m.stackKey === key && m.duration !== 0 && left-- > 0));
+                } else holder.mods.splice(idx, 1);
+                removed = true;
+              }
+            }
+            if (!removed) break;
+          }
           const healHits = this.rollHits(eff);
           if (eff.mode === 'rest' || eff.mode === 'hot') {
             for (const t of targets) this.addHealEffect(t, eff, u, tactic, owner);
@@ -3465,15 +3511,17 @@
           }
           break;
         }
-        case 'control':
+        case 'control': {
+          const ctlPick = eff.controls && eff.controls.length ? eff.controls[Math.floor(this.rng() * eff.controls.length)] : eff.control;
           for (const t of targets) {
             if (elephantBlock(t)) continue;
             const ctlDur = eff.duration != null ? eff.duration : (phase.durationMin != null && ctx.rolledDuration != null ? ctx.rolledDuration : phase.duration);
-            this.addControl(t, eff.control, ctlDur, {
+            this.addControl(t, ctlPick, ctlDur, {
               sourceName, sourceKind: tactic.kind, sourceUid: u.uid
             });
           }
           break;
+        }
         case 'state': {
           let protectNames = eff.protectNames || null;
           if (eff.protectHeroNames) {
@@ -3513,6 +3561,25 @@
               consumeOnCast: eff.consumeOnCast || null,
               tacticId: tactic.id, ownerUid: owner.uid
             });
+          }
+          break;
+        }
+        case 'speedStack': {
+          for (const t of targets) {
+            if (!t || t.dead) continue;
+            let hits = 0;
+            for (const o of this.units) {
+              if (o === t || !this.isAlive(o)) continue;
+              const higher = (t.stats.speed || 0) > (o.stats.speed || 0);
+              const p = toNum(higher ? eff.higherChance : eff.lowerChance, 0);
+              if (p > 0 && this.roll(p)) hits++;
+            }
+            for (let i = 0; i < hits; i++) {
+              this.addMod(t, { side: eff.side || 'dealt', dtype: eff.dtype || 'all', value: toNum(eff.value, 0.08),
+                duration: eff.duration == null ? 99 : eff.duration, stacks: eff.stacks == null ? 9 : eff.stacks,
+                scale: eff.scale || 'ruse', sourceName, sourceKind: tactic.kind, tacticId: tactic.id, ownerUid: owner.uid }, { silent: false });
+            }
+            if (hits) this.entry('buff', `${this.unitName(t)}【${sourceName}】按速度差额外叠加${hits}层`, { side: t.side, uid: t.uid });
           }
           break;
         }
@@ -3643,6 +3710,81 @@
               });
             }
           }
+          break;
+        }
+        case 'targetRedirect': {
+          for (const t of targets) {
+            if (!t || t.dead) continue;
+            t.targetRedirects = t.targetRedirects || [];
+            t.targetRedirects.push({ chance: toNum(eff.redirectChance, 0.4), pos: eff.pos || 'rear', remaining: eff.times == null ? 1 : toNum(eff.times, 1), sourceName });
+            this.entry('buff', `${this.unitName(t)}获得【${sourceName}】效果：下次攻击有${pct(toNum(eff.redirectChance, 0.4))}几率选中敌军${{ rear: '大营', mid: '中军', front: '前锋' }[eff.pos || 'rear']}`, { side: t.side, uid: t.uid });
+          }
+          break;
+        }
+        case 'stackOnBoost': {
+          /* 友军进行指定类型攻击时，按本次增伤幅度累计，每达到 per 给拥有者叠 1 层（上限 max） */
+          this.boostWatchers = this.boostWatchers || [];
+          this.boostWatchers.push({ owner: u, side: u.side, per: toNum(eff.per, 0.4), max: eff.max == null ? 20 : toNum(eff.max, 20), scope: eff.scope || 'normal', key: eff.key || 'boost', acc: 0, sourceName, tacticId: tactic.id });
+          break;
+        }
+        case 'layerComboAttack': {
+          /* 普攻后消耗叠层：每消耗 cost 层额外发动一次普通攻击，直至不足 */
+          if (u._inLayerCombo) break;
+          const key = eff.key; const cost = Math.max(1, Math.floor(toNum(eff.cost, 4)));
+          u._layers = u._layers || {}; u._layers[key] = toNum(u._layers[key], 0);
+          let guard = 0;
+          while (u._layers[key] >= cost && guard++ < 12 && this.isAlive(u)) {
+            u._layers[key] -= cost;
+            u._inLayerCombo = true;
+            const tgt = this.selectNormalTarget(u);
+            if (tgt) { this.entry('attack', `${this.unitName(u)}的【${sourceName}】消耗${cost}层，额外发动普通攻击`, { side: u.side, uid: u.uid }); this.performNormalHit(u, tgt, 1); }
+            u._inLayerCombo = false;
+          }
+          break;
+        }
+        case 'shareLedger': {
+          /* 记录「伤害分担」台账：友军受伤时按 share 比例记入拥有者名下 */
+          this.shareLedgers = this.shareLedgers || [];
+          if (!this.shareLedgers.some(x => x.owner === u)) this.shareLedgers.push({ owner: u, side: u.side, share: toNum(eff.share, 0.32) });
+          break;
+        }
+        case 'ledgerRebate': {
+          /* 按台账对拥有者回结伤害：比例随回合上升（每回合 +step） */
+          const led = (this.shareLedgers || []).find(x => x.owner === u);
+          if (!led) break;
+          const total = led.total || 0;
+          led.total = 0;
+          const startR = eff.startRound == null ? 2 : toNum(eff.startRound, 2);
+          if (this.round < startR || total <= 0) break;
+          const ratio = Math.min(1, toNum(eff.baseRatio, 0.5) + toNum(eff.step, 0.1) * (this.round - startR));
+          const dmg = Math.round(total * ratio);
+          if (dmg > 0 && this.isAlive(u)) {
+            const real = Math.min(dmg, u.troops);
+            u.troops -= real;
+            u.wounded += Math.round(real * 0.95);
+            this.entry('trigger', `${this.unitName(u)}受到【${sourceName}】反噬，损失了${real}兵力`, { side: u.side, uid: u.uid, amount: real });
+          }
+          break;
+        }
+        case 'grantAllyTactics': {
+          /* 每回合使自身习得的指定被动战法效果对友军 min~max 名随机目标生效一次 */
+          const names = eff.names || [];
+          if (!names.length) break;
+          const pool = this.livingTeam(u.side).filter(x => x !== u);
+          const minT = Math.max(1, Math.floor(toNum(eff.minTargets, 1)));
+          const maxT = Math.max(minT, Math.floor(toNum(eff.maxTargets, 2)));
+          const k = minT + Math.floor(this.rng() * (maxT - minT + 1));
+          const chosen = sample(pool.length ? pool : [u], Math.min(k, Math.max(1, pool.length || 1)), this.rng);
+          for (const nm of names) {
+            const raw = findTactic(nm);
+            if (!raw) continue;
+            const entry = { tactic: raw, source: 'extra', lvl: 10 };
+            for (const ph of (raw.phases || [])) {
+              if (ph.on !== 'roundStart' && ph.on !== 'prep') continue;
+              this.executePhase(u, entry, ph, { kind: 'passive', forceTargets: chosen.slice(), tacticDistance: 5 });
+            }
+          }
+          if (chosen.length) this.entry('trigger', `${this.unitName(u)}的【${sourceName}】使${names.map(x => '【' + x + '】').join('')}对${chosen.map(x => this.unitName(x)).join('、')}生效`, { side: u.side, uid: u.uid });
           break;
         }
         case 'pending': {
@@ -3941,11 +4083,34 @@
     _dealDamageInner(source, target, opts) {
       if (!this.isAlive(target) || this.over) return { hit: false, applied: 0 };
       opts = opts || {};
+      this._pendingLedger = { target, kind: opts.kind };
       if (!opts.noBeforeDamaged) {
         this.fireBeforeDamaged(target, source, { damageOpts: opts });
         if (this.over || !this.isAlive(target)) return { hit: false, applied: 0 };
       }
       const calc = this.calcDamage(source, target, opts);
+      /* 伤害分担台账：友军受伤时按 share 把「被承担部分」记到拥有者名下 */
+      if (this.shareLedgers && this.shareLedgers.length) {
+        for (const led of this.shareLedgers) {
+          if (!this.isAlive(led.owner) || target.side !== led.side) continue;
+          led.total = toNum(led.total, 0) + Math.max(0, toNum(calc.raw, 0)) * toNum(led.share, 0.32);
+        }
+      }
+      /* 增伤幅度叠层监测：友军普通攻击的增伤合计每达到 per 给拥有者叠 1 层 */
+      if (this.boostWatchers && this.boostWatchers.length && (opts.kind || '') === 'normal') {
+        for (const bw of this.boostWatchers) {
+          if (!this.isAlive(bw.owner) || source.side !== bw.side) continue;
+          bw.acc = toNum(bw.acc, 0) + Math.max(0, toNum(calc.modSum, 0));
+          while (bw.acc >= bw.per) {
+            bw.acc -= bw.per;
+            bw.owner._layers = bw.owner._layers || {};
+            const cur = toNum(bw.owner._layers[bw.key], 0);
+            if (cur >= bw.max) { bw.acc = 0; break; }
+            bw.owner._layers[bw.key] = cur + 1;
+            this.entry('buff', `${this.unitName(bw.owner)}获得1层【${bw.sourceName}】（${cur + 1}/${bw.max}）`, { side: bw.owner.side, uid: bw.owner.uid });
+          }
+        }
+      }
       let hit = true, evaded = false, absorbed = 0;
       const ignoreEvade = !!opts.ignoreEvade || this.hasState(source, 'ignoreEvade');
       if (!ignoreEvade) {

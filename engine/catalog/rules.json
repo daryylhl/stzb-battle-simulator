@@ -4485,5 +4485,23 @@
       "犹豫"
     ],
     "version": 1
+  },
+  "developmentRules": {
+    "noHardcode": "战法、武将、宝物等效果必须通过通用引擎机制 + 数据字段实现，禁止在引擎代码里按战法名/战法ID/武将名做特判硬编码；新增效果先补机制与字段，再改数据。",
+    "mechanismFirst": "同效果多战法共用一套机制；若只能靠战法特判实现，视为机制缺失，应先补机制。"
+  },
+  "engineMechanisms": {
+    "controlControls": "control 效果支持 controls 数组：每次触发随机选择一种控制",
+    "ifHpBelow": "phase.ifHpBelow：触发对象(受击者/行动者/施法者)当前兵力占初始兵力比例低于该值才触发",
+    "posIn_posOnly": "executePhase 对阶段按执行者位置过滤：phase.posIn 数组/phase.posOnly 单值",
+    "rateMultiplierGrowth": "damage.rateFromOriginal 支持 rateMultiplierGrowth：原伤害率倍率 += growth*(round-1)",
+    "speedStack": "speedStack 效果：按与每名其他存活武将速度比较，分别以 higherChance/lowerChance 概率叠加层数",
+    "healConsumeStacks": "heal 支持 consumeStacks{stackKeys,count}：先消耗匹配 stackKey 的叠层，无可消耗则不治疗",
+    "decayOnStrat": "mod.decayOnStrat：每次受到策略伤害后按 decayBase*decayOnStrat 衰减",
+    "targetRedirect": "targetRedirect 效果：为受术者登记「下次攻击按 redirectChance 概率改选 pos 站位目标」",
+    "stackOnBoost": "stackOnBoost 效果：同侧友军指定类型攻击的增伤幅度每达 per 给拥有者叠 1 层（上限 max），存入 _layers",
+    "layerComboAttack": "layerComboAttack 效果：普攻后每次消耗 cost 层 _layers 额外发动一次普攻，直至不足",
+    "shareLedger_ledgerRebate": "shareLedger 记录友军受伤的承担台账；ledgerRebate 在指定回合起按 baseRatio+step×(round-startRound) 回结给拥有者",
+    "grantAllyTactics": "grantAllyTactics：每回合使指定名称的被动效果对友军 min~max 名随机目标执行一次"
   }
 }
